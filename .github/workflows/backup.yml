@@ -26,7 +26,7 @@ jobs:
           URL="$(printf '%s' "$URL" | tr -d '[:space:]')"; URL="${URL%/}"
           KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
           mkdir -p backup
-          for t in places routes photo_sessions photos; do
+          for t in places routes photo_sessions photos stops settings; do
             AUTH=()
             case "$KEY" in sb_*) ;; *) AUTH=(-H "Authorization: Bearer $KEY") ;; esac
             code=$(curl -s -o "backup/$t.raw" -w '%{http_code}' "$URL/rest/v1/$t?select=*" \
