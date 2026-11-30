@@ -67,53 +67,30 @@ export default function Login() {
   }
 
   return (
-    <main className="wrap narrow">
-      <h1>Wszystko nowe</h1>
-      <form onSubmit={onSubmit} className="stack">
-        {step === "email" ? (
-          <>
-            <label htmlFor="email">Adres e-mail</label>
-            <input
-              id="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <button type="submit" disabled={busy}>{busy ? "Wysyłam…" : "Wyślij kod"}</button>
-          </>
-        ) : (
-          <>
-            <label htmlFor="code">Kod z maila</label>
-            <input
-              id="code"
-              className="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6,10}"
-              maxLength={10}
-              required
-              autoFocus
-              placeholder="000000"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            />
-            <button type="submit" disabled={busy || code.length < 6}>{busy ? "Sprawdzam…" : "Zaloguj"}</button>
-            <button type="button" className="link" onClick={() => { setStep("email"); setMsg(null); }}>
-              Zmień adres
-            </button>
-          </>
-        )}
-        {msg && (
-          <p className={msg.kind === "err" ? "err" : "muted"} role={msg.kind === "err" ? "alert" : "status"}>
-            {msg.text}
-          </p>
-        )}
-        {msg?.resend && (
-          <button type="button" onClick={sendCode} disabled={busy}>Wyślij nowy kod</button>
-        )}
-      </form>
-    </main>
+    <div className="wn-app login">
+      <main className="login-main">
+        <h1>Wszystko nowe</h1>
+        <form onSubmit={onSubmit}>
+          {step === "email" ? (
+            <>
+              <label htmlFor="email">Adres e-mail</label>
+              <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <button className="wn-btn primary block" type="submit" disabled={busy}>{busy ? "Wysyłam…" : "Wyślij kod"}</button>
+            </>
+          ) : (
+            <>
+              <label htmlFor="code">Kod z maila</label>
+              <input id="code" className="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" maxLength={10}
+                required autoFocus placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+              <button className="wn-btn primary block" type="submit" disabled={busy || code.length < 6}>{busy ? "Sprawdzam…" : "Zaloguj"}</button>
+              <button type="button" className="wn-link" style={{ justifySelf: "start" }} onClick={() => { setStep("email"); setMsg(null); }}>Zmień adres</button>
+            </>
+          )}
+          {msg && <p className={msg.kind === "err" ? "err" : "info"} role={msg.kind === "err" ? "alert" : "status"}>{msg.text}</p>}
+          {msg?.resend && <button type="button" className="wn-btn secondary block" onClick={sendCode} disabled={busy}>Wyślij nowy kod</button>}
+        </form>
+      </main>
+      <footer className="login-band">Atlas nowych obiektów w Polsce: mapa, wyjazdy i archiwum sesji.</footer>
+    </div>
   );
 }

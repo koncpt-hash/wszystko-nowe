@@ -1,0 +1,268 @@
+// Główny widok atlasu (SPEC: Układ ekranu, Wersja desktopowa, Wersja na telefon).
+// Desktop: filtry | lista | mapa z panelem miejsca. Telefon: nagłówek, Nadchodzące,
+// przyklejony blok sterowania, lista albo mapa, karta miejsca od dołu.
+
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { supabase, VOIVODESHIPS, type Place } from "./supabase";
+import { navigateUrl, routeUrl, useAtlasData, useLocation } from "./data";
+import {
+  activeCount, chips as chipsOf, facetCounts, headerStats, openingYears, resultCount, tabCounts,
+  upcomingBar, visiblePlaces, type Context, type Filters,
+} from "./logic/filters";
+import { categories, categoryLabel, STATUS_LABEL, STATUSES } from "./logic/labels";
+import { effectiveSort, sortMenu, sortPlaces } from "./logic/sort";
+import { searchSuggestions } from "./logic/search";
+import { initialState, reducer, type Action } from "./logic/state";
+import Icon from "./Icon";
+import Import from "./Import";
+import {
+  Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option,
+} from "./parts";
+
+function useIsPhone() {
+  const q = "(max-width: 899px)";
+  const [phone, setPhone] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setPhone(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return phone;
+}
+
+/** Opcje pięciu grup filtrów, w kolejności ze specyfikacji. */
+function filterGroups(places: Place[], f: Filters, facets: ReturnType<typeof facetCounts>, routes: { id: string; name: string }[]) {
+  const years: Option[] = [
+    { key: "upcoming", label: "Nadchodzące", n: facets.upcoming, checked: f.upcoming },
+    ...openingYears(places).map((y) => ({ key: String(y), label: String(y), n: facets.years.get(y) ?? 0, checked: f.years.includes(y) })),
+  ];
+  const statuses: Option[] = STATUSES.map((s) => ({ key: s, label: STATUS_LABEL[s], n: facets.statuses.get(s) ?? 0, checked: f.statuses.includes(s) }));
+  const cats: Option[] = categories(places).map((c) => ({ key: c, label: categoryLabel(c), n: facets.cats.get(c) ?? 0, checked: f.cats.includes(c), icon: c }));
+  const voivs: Option[] = VOIVODESHIPS.map((v) => ({ key: v, label: v, n: facets.voivodeships.get(v) ?? 0, checked: f.voivodeships.includes(v) }));
+  const rts: Option[] = routes.map((r) => ({ key: r.id, label: r.name, n: facets.routes.get(r.id) ?? 0, checked: f.routes.includes(r.id) }));
+  return { years, statuses, cats, voivs, rts };
+}
+
+function toggleAction(group: string, key: string): Action {
+  switch (group) {
+    case "years": return key === "upcoming" ? { type: "toggleUpcoming" } : { type: "toggleYear", value: Number(key) };
+    case "statuses": return { type: "toggleStatus", value: key as Place["status"] };
+    case "cats": return { type: "toggleCat", value: key };
+    case "voivs": return { type: "toggleVoivodeship", value: key as (typeof VOIVODESHIPS)[number] };
+    default: return { type: "toggleRoute", value: key };
+  }
+}
+
+function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGroups>; onToggle: (group: string, key: string) => void }) {
+  return (
+    <>
+      <FilterGroup title="Data otwarcia" options={groups.years} onToggle={(k) => onToggle("years", k)} />
+      <FilterGroup title="Status" options={groups.statuses} onToggle={(k) => onToggle("statuses", k)} />
+      <FilterGroup title="Typ" options={groups.cats} onToggle={(k) => onToggle("cats", k)} />
+      <FilterGroup title="Lokalizacja" options={groups.voivs} onToggle={(k) => onToggle("voivs", k)} />
+      <FilterGroup title="Trasy" options={groups.rts} onToggle={(k) => onToggle("rts", k)} />
+    </>
+  );
+}
+
+export default function Atlas() {
+  const { places, routes, stops, error, toggleStop, clearStops } = useAtlasData();
+  const located = useLocation();
+  const phone = useIsPhone();
+  const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [phoneView, setPhoneView] = useState<"list" | "map">("list");
+  const [phoneSearch, setPhoneSearch] = useState(false);
+  const [draft, setDraft] = useState<Filters | null>(null); // warstwa filtrów na telefonie
+  const touched = useRef(false);
+  const now = useMemo(() => new Date(), []);
+
+  // Widok startowy: województwo z geolokalizacji, dopóki użytkownik nie zmienił filtrów (KA-W1).
+  useEffect(() => {
+    if (located.status === "ok" && located.voivodeship && !touched.current) {
+      dispatch({ type: "replaceFilters", filters: initialState(located.voivodeship).filters });
+    }
+  }, [located.status, located.voivodeship]);
+
+  const act = (a: Action) => { if (a.type !== "setTab" && a.type !== "setSort") touched.current = true; dispatch(a); };
+
+  useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(t); }, [notice]);
+
+  const here = located.position;
+  const ctx: Context = { now, routes, routeRadiusKm: 10 };
+
+  if (error) return <main className="wn-app center"><p className="err">Nie udało się wczytać bazy: {error}</p></main>;
+  if (!places) return <main className="wn-app center"><p className="wn-muted">Ładuję atlas…</p></main>;
+
+  const f = state.filters;
+  const sortKey = effectiveSort(state.tab, state.sortByTab[state.tab], here !== null, f.upcoming);
+  const menu = sortMenu(state.tab, here !== null, f.upcoming);
+  const visible = visiblePlaces(places, state.tab, f, ctx);
+  const list = f.upcoming ? visible : sortPlaces(visible, sortKey, { now, location: here, lastSession: new Map() });
+  const counts = tabCounts(places, f, ctx);
+  const count = resultCount(places, state.tab, f, ctx);
+  const chips = chipsOf(f, routes);
+  const groups = filterGroups(places, draft ?? f, facetCounts(places, state.tab, draft ?? f, ctx), routes);
+  const stopIds = new Set(stops.map((s) => s.place_id));
+  const stopPlaces = stops.map((s) => places.find((p) => p.id === s.place_id)).filter((p): p is Place => !!p);
+  const selected = places.find((p) => p.id === selectedId) ?? null;
+  const reviewed = places.reduce<string | null>((best, p) => {
+    const k = (p.updated ?? "").split(".").reverse().join(".");
+    return !best || k > best.split(".").reverse().join(".") ? (p.updated ?? best) : best;
+  }, null);
+  const suggestions = searchSuggestions(places, query, state.tab);
+
+  const onStop = async (id: string) => { const msg = await toggleStop(id); if (msg) setNotice(msg); };
+  const open = (p: Place) => { setSelectedId(p.id); setSuggestOpen(false); };
+  const pickSuggestion = (p: Place) => { act({ type: "pickSuggestion", place: p }); open(p); };
+  const submitSearch = () => { act({ type: "setSearch", query }); setSuggestOpen(false); setPhoneSearch(false); };
+  const clearSearch = () => { setQuery(""); act({ type: "setSearch", query: null }); };
+
+  const search = (
+    <Search value={query} onChange={(v) => { setQuery(v); setSuggestOpen(true); }} onSubmit={submitSearch} onClear={clearSearch}
+      suggestions={suggestions} onPick={pickSuggestion} open={suggestOpen} autoFocus={phone && phoneSearch} />
+  );
+
+  const sortRow = (
+    <div className="sortrow">
+      <label htmlFor="sort">Sortuj:</label>
+      <select id="sort" value={sortKey} disabled={menu.disabled} onChange={(e) => act({ type: "setSort", sort: e.target.value as typeof sortKey })}>
+        {menu.options.map((o) => <option key={o.key} value={o.key} disabled={o.disabled}>{o.label}{o.note ? ` (${o.note})` : ""}</option>)}
+      </select>
+      {menu.note && <span className="wn-muted">{menu.note}</span>}
+    </div>
+  );
+
+  const cards = list.length ? (
+    <div className="cards">
+      {list.map((p) => (
+        <PlaceCard key={p.id} place={p} here={here} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
+          onOpen={() => open(p)} onStop={() => onStop(p.id)} />
+      ))}
+    </div>
+  ) : (
+    <Empty>
+      <p>Brak miejsc dla tych filtrów</p>
+      <button className="wn-btn secondary" onClick={() => act({ type: "clearFilters" })}>Wyczyść filtry</button>
+    </Empty>
+  );
+
+  const mapArea = (
+    <div className="mapzone" aria-label="Mapa">
+      <div className="mapzone-note">
+        <Icon name="mapa" l />
+        <span>Mapa pojawi się w kolejnym kroku. Do tego czasu {count.shown} {count.shown === 1 ? "miejsce jest" : "miejsc jest"} na liście.</span>
+      </div>
+    </div>
+  );
+
+  const sheet = selected && (
+    <PlaceSheet place={selected} here={here} isStop={stopIds.has(selected.id)} bottom={phone}
+      voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected)}
+      onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} />
+  );
+
+  const stopsBar = stopPlaces.length > 0 && (
+    <div className="stopsdock"><StopsBar count={stopPlaces.length} href={routeUrl(stopPlaces)} onClear={clearStops} /></div>
+  );
+
+  const menuPop = menuOpen && (
+    <div className="menupop" role="menu" onMouseLeave={() => setMenuOpen(false)}>
+      <button role="menuitem" onClick={() => { setImportOpen(true); setMenuOpen(false); }}><Icon name="eksport" />Import danych</button>
+      <button role="menuitem" onClick={() => supabase.auth.signOut()}><Icon name="zamknij" />Wyloguj</button>
+    </div>
+  );
+
+  const importModal = importOpen && (
+    <div className="modal" role="dialog" aria-label="Import danych" onClick={() => setImportOpen(false)}>
+      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        <button className="wn-btn-icon modal-x" aria-label="Zamknij" onClick={() => setImportOpen(false)}><Icon name="zamknij" l /></button>
+        <Import />
+      </div>
+    </div>
+  );
+
+  const toast = notice && <div className="toast" role="status">{notice}</div>;
+
+  // ---------------- telefon ----------------
+  if (phone) {
+    return (
+      <div className="wn-app phone">
+        <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
+        {menuPop}
+        {phoneSearch && <div className="phone-search">{search}</div>}
+        <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} />
+        <div className="control">
+          <div className="control-row">
+            <button className="wn-filters-btn" onClick={() => setDraft(f)}><Icon name="filtry" />Filtry ({activeCount(f)})</button>
+            <div className="wn-seg" role="group" aria-label="Widok">
+              <button aria-pressed={phoneView === "list"} onClick={() => setPhoneView("list")}><Icon name="lista" />Lista</button>
+              <button aria-pressed={phoneView === "map"} onClick={() => setPhoneView("map")}><Icon name="mapa" />Mapa</button>
+            </div>
+          </div>
+          <Tabs tab={state.tab} counts={counts} onTab={(t) => act({ type: "setTab", tab: t })} />
+          <div className="chiprow"><Chips chips={chips} shown={count.shown} total={count.total} onRemove={(c) => act({ type: "removeChip", chip: c })} onClear={() => act({ type: "clearFilters" })} /></div>
+        </div>
+        {phoneView === "list" ? <main className="phone-list">{sortRow}{cards}</main> : mapArea}
+        {stopsBar}
+        {sheet && <div className="sheetdock" onClick={() => setSelectedId(null)}><div onClick={(e) => e.stopPropagation()}>{sheet}</div></div>}
+        {draft && (
+          <div className="filters-layer" role="dialog" aria-label="Filtry">
+            <div className="filters-head">
+              <button className="wn-btn-icon" aria-label="Zamknij" onClick={() => setDraft(null)}><Icon name="zamknij" l /></button>
+              <span className="title-m">Filtry</span>
+              <button className="wn-link" onClick={() => setDraft({ ...draft, upcoming: false, years: [], statuses: [], cats: [], voivodeships: [], routes: [] })}>Wyczyść</button>
+            </div>
+            <div className="filters-body">
+              <FilterPanel groups={groups} onToggle={(g, k) => setDraft(reducer({ ...state, filters: draft }, toggleAction(g, k)).filters)} />
+            </div>
+            <div className="filters-foot">
+              <button className="wn-btn primary block" onClick={() => { act({ type: "replaceFilters", filters: draft }); setDraft(null); }}>
+                Pokaż {resultCount(places, state.tab, draft, ctx).shown} wyników
+              </button>
+            </div>
+          </div>
+        )}
+        {importModal}
+        {toast}
+      </div>
+    );
+  }
+
+  // ---------------- desktop ----------------
+  return (
+    <div className="wn-app desk">
+      <Header stats={headerStats(places)} compact={false} onMenu={() => setMenuOpen((o) => !o)} />
+      {menuPop}
+      <div className="cols">
+        <aside className="col-filters" aria-label="Filtry">
+          <FilterPanel groups={groups} onToggle={(g, k) => act(toggleAction(g, k))} />
+        </aside>
+        <section className="col-list" aria-label="Lista miejsc">
+          <div className="list-head">
+            {search}
+            <Tabs tab={state.tab} counts={counts} onTab={(t) => act({ type: "setTab", tab: t })} />
+            <Chips chips={chips} shown={count.shown} total={count.total} onRemove={(c) => act({ type: "removeChip", chip: c })} onClear={() => act({ type: "clearFilters" })} />
+            {sortRow}
+          </div>
+          <div className="list-body">{cards}</div>
+        </section>
+        <section className="col-map">
+          <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} />
+          {mapArea}
+          {sheet && <div className="paneldock">{sheet}</div>}
+          {stopsBar}
+        </section>
+      </div>
+      {importModal}
+      {toast}
+    </div>
+  );
+}
+

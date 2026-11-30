@@ -16,6 +16,7 @@ export const STATUS_LABEL: Record<Status, string> = {
 // Kategorie w bazie są krótkimi słowami; tu tylko te, które w interfejsie brzmią inaczej.
 const CATEGORY_LABEL: Record<string, string> = {
   datacenter: "data center",
+  park: "park handlowy",
 };
 
 export function categoryLabel(cat: string): string {

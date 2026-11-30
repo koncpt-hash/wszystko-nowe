@@ -1,0 +1,104 @@
+/* Wszystko nowe — tokeny z design systemu (tokens.json). Nie edytuj ręcznie: zmiany wprowadzaj w design systemie. */
+:root, [data-theme="light"] {
+  --ground: #f0efea;
+  --surface: #faf9f6;
+  --surface-sunken: #e6e4dd;
+  --line: #d8d5cc;
+  --line-strong: #8c887e;
+  --ink: #161513;
+  --ink-muted: #5f5b53;
+  --on-ink: var(--ground);
+  --night: #1c1b18;
+  --night-raised: #2b2a26;
+  --on-night: #f0efea;
+  --on-night-muted: #a9a59b;
+  --status-open: #2e6a4e;
+  --status-build: #c9661a;
+  --status-plan: #5d6a78;
+  --status-shot: var(--ink);
+  --danger: #a8321f;
+  --focus: var(--ink);
+  --map-land: #ebeae4;
+  --map-water: #d3d9db;
+  --map-park: #dfe3d7;
+  --map-building: #e1dfd8;
+  --map-road: #faf9f6;
+  --map-road-major: #ffffff;
+  --map-label: #7f7b72;
+  --shadow-pin: 0 1px 2px rgba(22, 21, 19, 0.35);
+  --shadow-raised: 0 1px 2px rgba(22, 21, 19, 0.06), 0 4px 12px rgba(22, 21, 19, 0.06);
+  --shadow-panel: 0 1px 2px rgba(22, 21, 19, 0.08), 0 16px 40px rgba(22, 21, 19, 0.14);
+}
+[data-theme="dark"] {
+  --ground: #121211;
+  --surface: #1b1a18;
+  --surface-sunken: #272623;
+  --line: #34322e;
+  --line-strong: #79756c;
+  --ink: #edeae2;
+  --ink-muted: #a7a398;
+  --on-ink: var(--ground);
+  --night: #24231f;
+  --night-raised: #302f2a;
+  --on-night: #edeae2;
+  --on-night-muted: #a7a398;
+  --status-open: #3f8b67;
+  --status-build: #f2a250;
+  --status-plan: #9daab8;
+  --status-shot: var(--ink);
+  --danger: #f08a73;
+  --focus: var(--ink);
+  --map-land: #181816;
+  --map-water: #20262a;
+  --map-park: #1c211b;
+  --map-building: #1f1e1b;
+  --map-road: #2a2926;
+  --map-road-major: #38362f;
+  --map-label: #8d897f;
+  --shadow-pin: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-xs: 3px;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --radius-pill: 999px;
+  --size-tap: 44px;
+  --size-button: 48px;
+  --size-pin: 14px;
+  --size-pin-selected: 22px;
+  --size-icon: 16px;
+  --size-icon-l: 20px;
+  --size-col-filters: 256px;
+  --size-col-list: 380px;
+  --size-panel: 420px;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --font-display: "DM Serif Text", "Iowan Old Style", Georgia, serif;
+  --font-text: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+}
+.display { font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 400; letter-spacing: -0.88px; }
+.title-l { font-family: var(--font-display); font-size: 30px; line-height: 35px; font-weight: 400; letter-spacing: -0.45px; }
+.title-m { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: -0.22px; }
+.title-s { font-family: var(--font-display); font-size: 18px; line-height: 23px; font-weight: 400; letter-spacing: -0.09px; }
+.date-l { font-family: var(--font-display); font-size: 28px; line-height: 28px; font-weight: 400; letter-spacing: -0.56px; }
+.body-l { font-family: var(--font-text); font-size: 17px; line-height: 26px; font-weight: 400; }
+.body { font-family: var(--font-text); font-size: 15px; line-height: 22px; font-weight: 400; }
+.body-strong { font-family: var(--font-text); font-size: 15px; line-height: 22px; font-weight: 700; }
+.button { font-family: var(--font-text); font-size: 15px; line-height: 20px; font-weight: 500; }
+.label { font-family: var(--font-text); font-size: 13px; line-height: 18px; font-weight: 500; }
+.caption { font-family: var(--font-text); font-size: 12px; line-height: 16px; font-weight: 400; }
+.data { font-family: var(--font-data); font-size: 13px; line-height: 18px; font-weight: 400; }
+.data-s { font-family: var(--font-data); font-size: 12px; line-height: 16px; font-weight: 400; }
+.stat { font-family: var(--font-data); font-size: 14px; line-height: 18px; font-weight: 500; }
