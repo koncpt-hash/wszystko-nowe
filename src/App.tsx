@@ -9,6 +9,19 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<"places" | "import">("places");
+  // KA-L3: sesja z adresem spoza allowed_users nie dostaje widoku danych.
+  const [access, setAccess] = useState<"checking" | "ok" | "denied">("checking");
+
+  useEffect(() => {
+    if (!session) { setAccess("checking"); return; }
+    let alive = true;
+    supabase.rpc("is_allowed").then(({ data, error }) => {
+      if (!alive) return;
+      // Błąd sieci nie wylogowuje: offline aplikacja ma działać na zapisanych danych.
+      setAccess(error || data ? "ok" : "denied");
+    });
+    return () => { alive = false; };
+  }, [session?.user.id]);
 
   useEffect(() => {
     if (!configured) { setReady(true); return; }
@@ -27,6 +40,16 @@ export default function App() {
   }
   if (!ready) return <main className="wrap"><p className="muted">Ładuję…</p></main>;
   if (!session) return <Login />;
+  if (access === "checking") return <main className="wrap"><p className="muted">Ładuję…</p></main>;
+  if (access === "denied") {
+    return (
+      <main className="wrap narrow">
+        <h1>Wszystko nowe</h1>
+        <p className="err" role="alert">Ten adres nie ma dostępu</p>
+        <button onClick={() => supabase.auth.signOut()}>Wyloguj</button>
+      </main>
+    );
+  }
 
   return (
     <main className="wrap">

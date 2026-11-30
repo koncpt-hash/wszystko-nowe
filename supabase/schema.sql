@@ -42,7 +42,19 @@ create table if not exists public.places (
   updated_at  timestamptz default now()
 );
 
+-- Pola dodane w kroku 0 budowy interfejsu (bezpieczne przy ponownym uruchomieniu pliku)
+alter table public.places add column if not exists voivodeship text;
+-- Warunek nazwany i odtwarzany przy każdym uruchomieniu, żeby poprawka listy zawsze dotarła do bazy
+alter table public.places drop constraint if exists places_voivodeship_check;
+alter table public.places add constraint places_voivodeship_check
+  check (voivodeship in ('dolnośląskie', 'kujawsko-pomorskie', 'lubelskie', 'lubuskie', 'łódzkie',
+    'małopolskie', 'mazowieckie', 'opolskie', 'podkarpackie', 'podlaskie', 'pomorskie', 'śląskie',
+    'świętokrzyskie', 'warmińsko-mazurskie', 'wielkopolskie', 'zachodniopomorskie'));
+-- true = lokalizację poprawiono ręcznie w aplikacji; cotygodniowy przegląd jej nie nadpisuje
+alter table public.places add column if not exists location_manual boolean not null default false;
+
 create index if not exists places_cat_idx on public.places (cat);
+create index if not exists places_voivodeship_idx on public.places (voivodeship);
 create index if not exists places_sort_idx on public.places (sort);
 
 -- 3. Trasy (odpowiednik kolekcji "routes")
@@ -87,6 +99,48 @@ drop trigger if exists places_touch on public.places;
 create trigger places_touch before update on public.places
   for each row execute function public.touch_updated_at();
 
+-- 5b. Ochrona ręcznych zmian przed cotygodniowym przeglądem.
+--     Przegląd zapisuje kluczem service_role; dla niego trzy rzeczy są tylko do odczytu:
+--     lokalizacja poprawiona ręcznie, pole „sfotografowane” i ukryte pole „nowy budynek / adaptacja”.
+--     Zmiana współrzędnych z aplikacji (zalogowany użytkownik) sama oznacza korektę ręczną.
+create or replace function public.protect_manual_fields()
+returns trigger language plpgsql as $$
+begin
+  if current_user = 'service_role' then
+    if old.location_manual then
+      new.lat := old.lat;
+      new.lng := old.lng;
+      new.approx := old.approx;
+      new.location_manual := true;
+    end if;
+    new.shot := old.shot;
+    new.build := old.build;
+  elsif current_user = 'authenticated'
+        and (new.lat is distinct from old.lat or new.lng is distinct from old.lng) then
+    new.location_manual := true;
+    new.approx := false;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists places_protect on public.places;
+create trigger places_protect before update on public.places
+  for each row execute function public.protect_manual_fields();
+
+-- 5c. Przystanki: wspólne dla laptopa i telefonu, kolejność = kolejność dodania
+create table if not exists public.stops (
+  place_id  text primary key references public.places (id) on delete cascade,
+  added_at  timestamptz not null default now()
+);
+
+-- 5d. Ustawienia (jeden wiersz): aplikacja do nawigacji
+create table if not exists public.settings (
+  id          integer primary key default 1 check (id = 1),
+  nav_app     text not null default 'google' check (nav_app in ('google', 'apple')),
+  updated_at  timestamptz default now()
+);
+insert into public.settings (id) values (1) on conflict (id) do nothing;
+
 -- 6. Tabela dla codziennego automatu podtrzymującego bazę
 create table if not exists public.heartbeat (
   id      integer primary key default 1,
@@ -102,6 +156,8 @@ alter table public.routes         enable row level security;
 alter table public.photo_sessions enable row level security;
 alter table public.photos         enable row level security;
 alter table public.heartbeat      enable row level security;
+alter table public.stops          enable row level security;
+alter table public.settings       enable row level security;
 
 drop policy if exists "allowed read places"  on public.places;
 drop policy if exists "allowed write places" on public.places;
@@ -119,9 +175,30 @@ create policy "allowed sessions" on public.photo_sessions for all using (public.
 drop policy if exists "allowed photos" on public.photos;
 create policy "allowed photos" on public.photos for all using (public.is_allowed()) with check (public.is_allowed());
 
+drop policy if exists "allowed stops" on public.stops;
+create policy "allowed stops" on public.stops for all using (public.is_allowed()) with check (public.is_allowed());
+
+drop policy if exists "allowed settings" on public.settings;
+create policy "allowed settings" on public.settings for all using (public.is_allowed()) with check (public.is_allowed());
+
+-- Ekran logowania pyta przed wysłaniem kodu, czy adres jest na liście (komunikat „Ten adres nie ma dostępu”).
+-- Zwraca tylko tak/nie; dane i tak chronią reguły powyżej.
+create or replace function public.email_allowed(e text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.allowed_users where lower(email) = lower(trim(coalesce(e, ''))));
+$$;
+
 -- 7b. Uprawnienia: nowe projekty Supabase nie dają ich domyślnie tabelom tworzonym skryptem
 grant usage on schema public to authenticated, service_role;
-grant select, insert, update, delete on public.places, public.routes, public.photo_sessions, public.photos to authenticated;
+grant usage on schema public to anon;
+grant select, insert, update, delete on public.places, public.routes, public.photo_sessions, public.photos, public.stops to authenticated;
+grant select, update on public.settings to authenticated;
+grant execute on function public.email_allowed(text) to anon, authenticated;
 grant select on public.allowed_users to authenticated;
 grant execute on function public.is_allowed() to authenticated;
 grant all on all tables in schema public to service_role;
@@ -138,9 +215,12 @@ create policy "allowed photo files read"   on storage.objects for select using (
 create policy "allowed photo files write"  on storage.objects for insert with check (bucket_id = 'photos' and public.is_allowed());
 create policy "allowed photo files delete" on storage.objects for delete using (bucket_id = 'photos' and public.is_allowed());
 
--- 9. Zmiany w miejscach widoczne w aplikacji od razu (realtime)
+-- 9. Zmiany w miejscach i przystankach widoczne w aplikacji od razu (realtime)
 do $$ begin
   alter publication supabase_realtime add table public.places;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.stops;
 exception when duplicate_object then null; end $$;
 
 -- 10. WPISZ SWÓJ ADRES E-MAIL (ten sam, którym będziesz się logować)

@@ -7,7 +7,7 @@ Kopia dokumentu z 30.11.2026. Wersja robocza, edytowana na bieżąco: https://cl
 Aplikacja to osobisty atlas projektu fotograficznego „Wszystko nowe”: mapa nowych obiektów w Polsce (zbudowanych od 2020 lub zapowiedzianych) z planowaniem wyjazdów i archiwum zdjęć. Jedynym użytkownikiem jest autor projektu, więc interfejs ma być szybki w terenie, a nie uniwersalny.
 
 - **Adres:** wszystko-nowe.vercel.app
-- **Stos:** Vite + React + TypeScript, Supabase (baza, logowanie linkiem, magazyn zdjęć), Vercel
+- **Stos:** Vite + React + TypeScript, Supabase (baza, logowanie kodem z maila, magazyn zdjęć), Vercel
 - **Mapa:** MapLibre z jasnym stylem MapTiler lub OpenFreeMap; nazwy dzielnic bez wersalików
 - **Kierunek wizualny:** mapa w stylu Placeme (pełny ekran, lista z boku, wyciszone tło); typografia i paleta w duchu harvey.ai / jackandjill.ai (szeryfowe nagłówki, ciepłe kolory, przeplot jasnych i ciemnych sekcji)
 - **Zasady stałe:** bez tekstu wersalikami, minimum 12 px
@@ -685,6 +685,6 @@ Od otwarcia aplikacji do trasy na ekranie CarPlay wystarczają dwa stuknięcia; 
 - [x] Dorysować na makiecie wersję na telefon
 - [x] Dorysować widok Archiwum
 - [ ] Zbudować interfejs nowej aplikacji według tej specyfikacji
-- [ ] Dodać pole województwa i nauczyć przegląd je wypełniać
+- [x] Dodać pole województwa i nauczyć przegląd je wypełniać (baza wylicza je sama ze współrzędnych, supabase/voivodeships.sql)
 - [ ] Przełączyć cotygodniowy przegląd na Supabase
 - [ ] Wrócić do pracy w Figmie po odnowieniu limitu lub przejściu na plan Professional

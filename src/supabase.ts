@@ -31,7 +31,21 @@ export type Place = {
   build: "new" | "adapted" | "unknown" | null;
   shot: boolean;
   updated: string | null;
+  voivodeship: Voivodeship | null;
+  location_manual: boolean;
+  created_at: string;
 };
+
+export const VOIVODESHIPS = [
+  "dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie",
+  "małopolskie", "mazowieckie", "opolskie", "podkarpackie", "podlaskie", "pomorskie", "śląskie",
+  "świętokrzyskie", "warmińsko-mazurskie", "wielkopolskie", "zachodniopomorskie",
+] as const;
+export type Voivodeship = (typeof VOIVODESHIPS)[number];
+
+export type Stop = { place_id: string; added_at: string };
+
+export type Settings = { id: 1; nav_app: "google" | "apple" };
 
 export type Route = {
   id: string;
