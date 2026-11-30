@@ -1,6 +1,6 @@
 # Wszystko nowe — specyfikacja interfejsu
 
-Kopia dokumentu z 29.11.2026. Wersja robocza, edytowana na bieżąco: https://claude.ai/artifact/TVT2Mr7CVtei9DCx17Sv3F. Przy rozbieżnościach obowiązuje nowsza wersja; po zmianach w dokumencie trzeba odświeżyć ten plik.
+Kopia dokumentu z 30.11.2026. Wersja robocza, edytowana na bieżąco: https://claude.ai/artifact/TVT2Mr7CVtei9DCx17Sv3F. Przy rozbieżnościach obowiązuje nowsza wersja; po zmianach w dokumencie trzeba odświeżyć ten plik.
 
 ## Cel i zakres
 
@@ -25,6 +25,38 @@ Desktop służy do analizy i przeglądu, telefon do lokalizacji i nawigacji; prz
 | Pierwszeństwo | Filtry, porównywanie, eksporty, archiwum | Nawigacja, przystanki, oznaczanie sesji |
 | Typowy moment | Wieczór przy laptopie, układanie trasy | Samochód, sprzęt w bagażniku, telefon w ręce |
 | Cel interakcji | Pełny obraz | Dwa stuknięcia od otwarcia do trasy na CarPlay |
+
+## Logowanie
+
+Logowanie odbywa się bez hasła, 6-cyfrowym kodem z maila, raz na urządzenie; potem aplikacja otwiera się od razu.
+
+- **Ekran logowania:** logo, pole e-mail, przycisk „Wyślij kod”; potem pole na 6 cyfr i „Zaloguj”.
+- **Kod zamiast linku:** link z maila na iPhonie otwiera się w Safari, a aplikacja z ikony na ekranie głównym ma osobną pamięć. Kod wpisuje się w tym samym oknie, więc działa w obu miejscach.
+- **Dostęp:** tylko adresy z listy dozwolonych (tabela allowed_users). Inny adres dostaje komunikat „Ten adres nie ma dostępu”.
+- **Sesja:** zapamiętana na urządzeniu i odnawiana w tle. Ponowne logowanie tylko po „Wyloguj”, wyczyszczeniu danych przeglądarki, na nowym urządzeniu lub w nowej przeglądarce. Safari na iPhonie może usunąć dane strony nieużywanej przez około tydzień; aplikacja z ikony jest z tego zwolniona, dlatego na telefonie zalecana jest ikona.
+- **„Wyloguj”:** w menu; potrzebne rzadko, np. na cudzym komputerze.
+
+### Kryteria akceptacji: logowanie
+
+*Job story: Kiedy pierwszy raz otwieram atlas na nowym urządzeniu, chcę zalogować się raz i bez hasła, żeby potem po prostu z niego korzystać.*
+
+**KA-L1. Poprawny kod**
+
+- Zakładając, że wpisałem swój adres i dostałem kod,
+- kiedy wpisuję kod w aplikacji z ikony na ekranie głównym,
+- wtedy jestem zalogowany w tej aplikacji, a po jej zamknięciu i ponownym otwarciu nie muszę się logować.
+
+**KA-L2. Zły lub przeterminowany kod**
+
+- Zakładając, że wpisuję błędny albo przeterminowany kod,
+- kiedy naciskam „Zaloguj”,
+- wtedy widzę komunikat „Kod jest nieprawidłowy lub wygasł” i przycisk „Wyślij nowy kod”.
+
+**KA-L3. Adres spoza listy**
+
+- Zakładając, że wpisuję adres, którego nie ma w allowed_users,
+- kiedy próbuję się zalogować,
+- wtedy widzę komunikat „Ten adres nie ma dostępu” i nie mam wglądu w żadne dane.
 
 ## Układ ekranu
 
