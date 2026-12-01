@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { supabase } from "./supabase";
+import Logo from "./Logo";
 
 // Logowanie kodem z maila (SPEC: Logowanie, KA-L1–L3).
 // Kod zamiast linku: aplikacja z ikony na iPhonie ma osobną pamięć od Safari,
@@ -69,7 +70,7 @@ export default function Login() {
   return (
     <div className="wn-app login">
       <main className="login-main">
-        <h1>Wszystko nowe</h1>
+        <h1><Logo height={40} /></h1>
         <form onSubmit={onSubmit}>
           {step === "email" ? (
             <>

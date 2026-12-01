@@ -98,7 +98,8 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 /* ---------- logowanie ---------- */
 .login { min-height: 100%; display: grid; grid-template-rows: 1fr auto; }
 .login-main { display: grid; align-content: center; gap: var(--space-6); width: min(400px, 100%); margin: 0 auto; padding: var(--space-12) var(--space-4); }
-.login-main h1 { margin: 0; font: 400 44px/48px var(--font-display); letter-spacing: -0.88px; }
+.login-main h1 { margin: 0; line-height: 0; }
+.login-main h1 .wn-logo { max-width: 100%; height: auto; }
 .login-main p { margin: 0; }
 .login form { display: grid; gap: var(--space-3); }
 .login label { font: 500 13px/18px var(--font-text); color: var(--ink-muted); }
