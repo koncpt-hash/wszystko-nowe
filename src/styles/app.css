@@ -74,10 +74,16 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 
 /* ---------- telefon ---------- */
 .wn-app.phone { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-.phone .wn-header { padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top)); }
+.phone .wn-header {
+  /* Przyklejony nagłówek z pełnym tłem: Safari 26 na iOS przedłuża jego kolor pod pasek statusu
+     zamiast rozmywać treść przy górnej krawędzi (rozmyty logotyp). */
+  position: sticky; top: 0; z-index: 6;
+  padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top));
+  background: var(--ground);
+}
 .phone-search { padding: var(--space-3) var(--space-4) 0; }
 .phone .wn-band { margin: var(--space-3) var(--space-4) 0; border-radius: var(--radius-m); }
-.control { position: sticky; top: 0; z-index: 4; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); background: var(--ground); border-bottom: 1px solid var(--line); }
+.control { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 4; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); background: var(--ground); border-bottom: 1px solid var(--line); }
 .control-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
 .control .wn-tabs { gap: var(--space-4); }
 .chiprow { overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-4)); padding: 2px var(--space-4); }
