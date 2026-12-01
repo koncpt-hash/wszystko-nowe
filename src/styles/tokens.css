@@ -1,4 +1,36 @@
 /* Wszystko nowe — tokeny z design systemu (tokens.json). Nie edytuj ręcznie: zmiany wprowadzaj w design systemie. */
+@font-face {
+  font-family: "Hubot Sans";
+  src: url("../fonts/HubotSans-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Hubot Sans";
+  src: url("../fonts/HubotSans-latin-ext.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Mona Sans";
+  src: url("../fonts/MonaSans-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Mona Sans";
+  src: url("../fonts/MonaSans-latin-ext.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 :root, [data-theme="light"] {
   --ground: #f0efea; /* Tło aplikacji i paneli: kolumna filtrów, tło listy, tło karty od dołu poza treścią. Kolor świeżego tynku, nie kremu. */
   --surface: #faf9f6; /* Karty miejsc, panel miejsca, menu, pole wyszukiwania. */
@@ -84,59 +116,58 @@
   --size-panel: 420px; /* Szerokość panelu miejsca nad prawą częścią mapy. */
   --duration-fast: 120ms; /* Najechanie, wciśnięcie. */
   --duration-base: 200ms; /* Podmiana panelu, zwinięcie listy, wysunięcie karty od dołu. */
-  --font-display: "Corpo Serif", "DM Serif Text", "Iowan Old Style", Georgia, serif;
-  --font-text: "DM Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-data: "DM Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-corpo-serif: "Corpo Serif", "DM Serif Text", "Iowan Old Style", Georgia, serif;
-  --text-display: 400 44px/48px var(--font-corpo-serif); /* Tylko ekran logowania, puste stany i nagłówek Archiwum. Nie częściej niż raz na ekran. */
-  --text-title-l: 400 30px/35px var(--font-corpo-serif); /* Nazwa miejsca w panelu miejsca i w karcie od dołu (stan 2). */
-  --text-title-m: 400 22px/28px var(--font-corpo-serif); /* Nazwa miejsca w karcie od dołu (stan 1), nagłówki sekcji Archiwum. */
-  --text-title-s: 400 18px/23px var(--font-corpo-serif); /* Nazwa miejsca na karcie w liście i w pasku Nadchodzące. */
-  --text-date-l: 400 28px/28px var(--font-corpo-serif); /* Dzień i miesiąc otwarcia na kartach Nadchodzących. DM Serif Text, bez roku. */
+  --font-display: "Hubot Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+  --text-display: 800 44px/48px var(--font-display); /* Tylko ekran logowania, puste stany i nagłówek Archiwum. Nie częściej niż raz na ekran. Hubot Sans, szerokość 125. */
+  --text-title-l: 650 30px/35px var(--font-display); /* Nazwa miejsca w panelu miejsca i w karcie od dołu (stan 2). Hubot Sans, szerokość 112. */
+  --text-title-m: 600 24px/30px var(--font-display); /* Nazwa miejsca w karcie od dołu (stan 1), nagłówki sekcji Archiwum. Hubot Sans, szerokość 106. */
+  --text-title-s: 600 18px/23px var(--font-display); /* Nazwa miejsca na karcie w liście i w pasku Nadchodzące. Hubot Sans, szerokość 100. */
+  --text-date-l: 600 28px/28px var(--font-display); /* Dzień i miesiąc otwarcia na kartach Nadchodzących, bez roku. Hubot Sans, szerokość 110, cyfry tabelaryczne. */
   --text-body-l: 400 17px/26px var(--font-text); /* Notatka w panelu miejsca. */
   --text-body: 400 15px/22px var(--font-text); /* Tekst podstawowy interfejsu. */
   --text-body-strong: 700 15px/22px var(--font-text); /* Etykiety pasków, wyróżnienia w tekście. */
   --text-button: 500 15px/20px var(--font-text); /* Przyciski. */
   --text-label: 500 13px/18px var(--font-text); /* Zakładki, etykiety filtrów, opcje w panelu filtrów. */
   --text-caption: 400 12px/16px var(--font-text); /* Status i typ na karcie, dopiski. Najmniejszy rozmiar w aplikacji. */
-  --text-data: 400 13px/18px var(--font-data); /* Daty, odległości, liczniki, współrzędne. DM Sans z cyframi tabelarycznymi (tnum). */
+  --text-data: 400 13px/18px var(--font-data); /* Daty, odległości, liczniki, współrzędne. Mona Sans z cyframi tabelarycznymi (tnum). */
   --text-data-s: 400 12px/16px var(--font-data); /* Licznik wyników, liczby przy zakładkach i opcjach filtrów, km na trasie. */
-  --text-stat: 500 14px/18px var(--font-data); /* Statystyka w nagłówku: wszystkie / sfotografowane (odsetek). */
+  --text-stat: 700 16px/20px var(--font-data); /* Statystyka w nagłówku: wszystkie / sfotografowane (odsetek). */
 }
 .display {
-  font-family: var(--font-corpo-serif);
+  font-family: var(--font-display);
   font-size: 44px;
   line-height: 48px;
-  font-weight: 400;
+  font-weight: 800;
   letter-spacing: -0.88px;
 }
 .title-l {
-  font-family: var(--font-corpo-serif);
+  font-family: var(--font-display);
   font-size: 30px;
   line-height: 35px;
-  font-weight: 400;
+  font-weight: 650;
   letter-spacing: -0.45px;
 }
 .title-m {
-  font-family: var(--font-corpo-serif);
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 400;
-  letter-spacing: -0.22px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.24px;
 }
 .title-s {
-  font-family: var(--font-corpo-serif);
+  font-family: var(--font-display);
   font-size: 18px;
   line-height: 23px;
-  font-weight: 400;
-  letter-spacing: -0.09px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 .date-l {
-  font-family: var(--font-corpo-serif);
+  font-family: var(--font-display);
   font-size: 28px;
   line-height: 28px;
-  font-weight: 400;
-  letter-spacing: -0.56px;
+  font-weight: 600;
+  letter-spacing: -0.28px;
 }
 .body-l {
   font-family: var(--font-text);
@@ -196,8 +227,8 @@
 }
 .stat {
   font-family: var(--font-data);
-  font-size: 14px;
-  line-height: 18px;
-  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
   letter-spacing: 0;
 }
