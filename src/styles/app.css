@@ -10,6 +10,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .wn-app a.wn-btn, .wn-app a.wn-link, .wn-app a.go { text-decoration: none; }
 .wn-app a.wn-link { text-decoration: underline; text-decoration-color: var(--line-strong); }
 .wn-app .wn-header { position: relative; z-index: 5; }
+.wn-logo { display: block; flex: none; color: var(--ink); }
 
 /* ---------- desktop: filtry | lista | mapa ---------- */
 .wn-app.desk { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }

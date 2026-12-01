@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { Place, Route } from "./supabase";
 import Icon from "./Icon";
+import Logo from "./Logo";
 import { openingKey } from "./logic/dates";
 import { distanceKm, formatDistance, type LatLng } from "./logic/geo";
 import { categoryLabel, STATUS_LABEL } from "./logic/labels";
@@ -30,7 +31,7 @@ export function distanceText(place: Place, here: LatLng | null): string | null {
 export function Header(props: { stats: string; onMenu: () => void; onSearch?: () => void; compact: boolean }) {
   return (
     <header className="wn-header">
-      <span className="wn-wordmark">Wszystko nowe</span>
+      <Logo height={props.compact ? 20 : 22} />
       {!props.compact && <span className="wn-stat" title="wszystkie / sfotografowane (odsetek)">{props.stats}</span>}
       <span className="spacer" />
       {props.compact && props.onSearch && (
