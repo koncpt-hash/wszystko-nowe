@@ -113,7 +113,7 @@
   background: var(--ground); border-bottom: 1px solid var(--line);
 }
 .wn-wordmark { font: 400 22px/1 var(--font-display); letter-spacing: -0.2px; color: var(--ink); white-space: nowrap; }
-.wn-header .wn-stat { font: 500 14px/18px var(--font-data); color: var(--ink-muted); }
+.wn-header .wn-stat { font: 700 16px/20px var(--font-data); color: var(--ink-muted); }
 .wn-header .spacer { flex: 1; }
 .wn-shortcut {
   display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
