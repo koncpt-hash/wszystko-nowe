@@ -92,8 +92,8 @@
   font: 500 15px/20px var(--font-text); cursor: pointer; white-space: nowrap;
   transition: background-color var(--duration-fast), box-shadow var(--duration-fast);
 }
-.wn-btn.primary { background: var(--ink); color: var(--on-ink); }
-.wn-btn.primary:hover { background: color-mix(in oklab, var(--ink) 86%, var(--ground)); }
+.wn-btn.primary { background: var(--accent); color: var(--on-accent); font: 600 15px/20px var(--font-display); font-variation-settings: "wdth" 110; }
+.wn-btn.primary:hover, .wn-btn.primary:active { background: var(--accent-strong); }
 .wn-btn.secondary { background: var(--surface-sunken); color: var(--ink); }
 .wn-btn.secondary:hover { background: var(--line); }
 .wn-btn.secondary[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
@@ -271,7 +271,8 @@
 .wn-stops .lbl { font: 700 15px/22px var(--font-text); white-space: nowrap; }
 .wn-stops .seq { display: flex; gap: 3px; flex: 1; min-width: 0; overflow: hidden; }
 .wn-stops .seq b { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--night-raised); font: 500 12px/1 var(--font-data); color: var(--on-night); }
-.wn-stops .go { height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--on-night); color: var(--night); font: 500 15px/20px var(--font-text); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.wn-stops .go { height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 600 15px/20px var(--font-display); font-variation-settings: "wdth" 110; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.wn-stops .go:hover, .wn-stops .go:active { background: var(--accent-strong); }
 .wn-stops .clear { height: 40px; padding: 0 10px; border: 0; background: none; color: var(--on-night-muted); font: 500 13px/18px var(--font-text); cursor: pointer; }
 .wn-stops .clear:hover { color: var(--on-night); }
 

@@ -37,14 +37,17 @@
   --surface-sunken: #e6e4dd; /* Nieaktywne etykiety filtrów, przycisk drugorzędny, tło ikon typu, tor przełącznika Lista/Mapa. */
   --line: #d8d5cc; /* Linie podziału i obrysy kart. Nie dla obrysu kontrolek. */
   --line-strong: #8c887e; /* Obrys pól, pól wyboru i kontrolek (min. 3:1 na surface i ground). */
-  --ink: #161513; /* Tekst główny na ground, surface i surface-sunken; wypełnienie przycisku głównego. */
+  --ink: #161513; /* Tekst główny na ground, surface i surface-sunken; zaznaczenie i fokus. */
   --ink-muted: #5f5b53; /* Tekst drugorzędny: miejscowość, typ, liczniki, metadane; na ground, surface i surface-sunken. */
   --on-ink: var(--ground); /* Tekst i ikony na wypełnieniu ink (przycisk główny, skupisko pinezek, numer przystanku). */
   --night: #1c1b18; /* Ciemne pasy: pasek Nadchodzące, pasek przystanków, karta startowa Jedź. W ciemnym motywie jaśniejszy od ground, żeby przeplot dalej był widoczny. */
   --night-raised: #2b2a26; /* Karty na pasie night (karty Nadchodzących). */
   --on-night: #f0efea; /* Tekst na night i night-raised. */
   --on-night-muted: #a9a59b; /* Tekst drugorzędny na night i night-raised (daty aktualizacji, miejscowości). */
-  --status-open: #2e6a4e; /* Status otwarte: wypełnienie pinezki i kropka w etykiecie statusu. Najciemniejszy z trzech statusów, żeby różnił się od budowy jasnością, nie tylko barwą. */
+  --accent: #007a4d; /* Zieleń tablic miejscowości (RAL 6024), dostrojona do ekranu. Jedyny kolorowy akcent: przycisk główny (Nawiguj, przy miejscu Oznacz jako sfotografowane) i Nawiguj na pasku przystanków. Najwyżej jeden na ekranie; nigdy na pinezkach, statusach ani w tekście. */
+  --accent-strong: #006a43; /* Przycisk główny pod kursorem i wciśnięty. */
+  --on-accent: #ffffff; /* Tekst i ikony na accent, jak biały napis na tablicy (5,4:1 w jasnym motywie, 4,8:1 w ciemnym). */
+  --status-open: #2f5a8f; /* Status otwarte: wypełnienie pinezki i kropka w etykiecie statusu. Ciemny niebieski, najciemniejszy z trzech statusów, żeby różnił się od budowy jasnością, nie tylko barwą. Nie zielony: zieleń należy do accent. */
   --status-build: #c9661a; /* Status w budowie: wypełnienie pinezki i kropka. Pomarańcz siatki budowlanej. Nie jako kolor tekstu na jasnym tle. */
   --status-plan: #5d6a78; /* Status zapowiedziane: obrys pustej pinezki (wnętrze surface) i obrys kropki. Pusta forma = obiektu jeszcze nie ma. */
   --status-shot: var(--ink); /* Sfotografowane: czwarty kolor pinezki, niezależny od statusu. Kolor tuszu, jak wywołany negatyw. */
@@ -74,7 +77,10 @@
   --night-raised: #302f2a;
   --on-night: #edeae2;
   --on-night-muted: #a7a398;
-  --status-open: #3f8b67;
+  --accent: #008351;
+  --accent-strong: #00714a;
+  --on-accent: #ffffff;
+  --status-open: #5b88c6;
   --status-build: #f2a250;
   --status-plan: #9daab8;
   --status-shot: var(--ink);
