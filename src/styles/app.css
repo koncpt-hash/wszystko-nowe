@@ -11,6 +11,9 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .wn-app a.wn-link { text-decoration: underline; text-decoration-color: var(--line-strong); }
 .wn-app .wn-header { position: relative; z-index: 5; }
 .wn-logo { display: block; flex: none; color: var(--ink); }
+.phone .wn-header { gap: var(--space-3); }
+.phone .wn-header .wn-stat { white-space: nowrap; }
+.phone .wn-header .wn-btn-icon { width: var(--size-tap); height: var(--size-tap); margin-right: -6px; }
 
 /* ---------- desktop: filtry | lista | mapa ---------- */
 .wn-app.desk { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }

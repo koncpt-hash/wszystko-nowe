@@ -32,7 +32,7 @@ export function Header(props: { stats: string; onMenu: () => void; onSearch?: ()
   return (
     <header className="wn-header">
       <Logo height={props.compact ? 24 : 22} />
-      {!props.compact && <span className="wn-stat" title="wszystkie / sfotografowane (odsetek)">{props.stats}</span>}
+      <span className="wn-stat" title="wszystkie / sfotografowane (odsetek)">{props.stats}</span>
       <span className="spacer" />
       {props.compact && props.onSearch && (
         <button className="wn-btn-icon" aria-label="Szukaj" onClick={props.onSearch}><Icon name="szukaj" l /></button>
