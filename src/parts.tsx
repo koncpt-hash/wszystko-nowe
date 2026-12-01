@@ -156,12 +156,13 @@ export function FilterGroup({ title, options, onToggle }: { title: string; optio
 
 export function PlaceCard(props: {
   place: Place; here: LatLng | null; selected: boolean; isStop: boolean; lastSession?: string;
-  onOpen: () => void; onStop: () => void;
+  onOpen: () => void; onStop: () => void; onHover?: (on: boolean) => void;
 }) {
   const { place } = props;
   const dist = distanceText(place, props.here);
   return (
     <article className={`wn-card${props.selected ? " selected" : ""}`} onClick={props.onOpen} tabIndex={0}
+      onMouseEnter={() => props.onHover?.(true)} onMouseLeave={() => props.onHover?.(false)}
       onKeyDown={(e) => { if (e.key === "Enter") props.onOpen(); }}>
       <div className="meta"><Status place={place} /><TypeLabel cat={place.cat} /></div>
       <button className="stop" aria-pressed={props.isStop} aria-label={props.isStop ? "Usuń z przystanków" : "Dodaj przystanek"}

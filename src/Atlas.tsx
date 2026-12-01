@@ -15,6 +15,7 @@ import { searchSuggestions } from "./logic/search";
 import { initialState, reducer, type Action } from "./logic/state";
 import Icon from "./Icon";
 import Import from "./Import";
+import MapView from "./MapView";
 import {
   Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option,
 } from "./parts";
@@ -77,7 +78,9 @@ export default function Atlas() {
   const [notice, setNotice] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  const [phoneView, setPhoneView] = useState<"list" | "map">("list");
+  const [phoneView, setPhoneView] = useState<"list" | "map">("map"); // SPEC: domyślnie Mapa
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [phoneSearch, setPhoneSearch] = useState(false);
   const [draft, setDraft] = useState<Filters | null>(null); // warstwa filtrów na telefonie
   const touched = useRef(false);
@@ -119,7 +122,7 @@ export default function Atlas() {
   const suggestions = searchSuggestions(places, query, state.tab);
 
   const onStop = async (id: string) => { const msg = await toggleStop(id); if (msg) setNotice(msg); };
-  const open = (p: Place) => { setSelectedId(p.id); setSuggestOpen(false); };
+  const open = (p: Place) => { setSelectedId(p.id); setSuggestOpen(false); setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1 })); };
   const pickSuggestion = (p: Place) => { act({ type: "pickSuggestion", place: p }); open(p); };
   const submitSearch = () => { act({ type: "setSearch", query }); setSuggestOpen(false); setPhoneSearch(false); };
   const clearSearch = () => { setQuery(""); act({ type: "setSearch", query: null }); };
@@ -143,7 +146,7 @@ export default function Atlas() {
     <div className="cards">
       {list.map((p) => (
         <PlaceCard key={p.id} place={p} here={here} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
-          onOpen={() => open(p)} onStop={() => onStop(p.id)} />
+          onOpen={() => open(p)} onStop={() => onStop(p.id)} onHover={(on) => setHoveredId(on ? p.id : null)} />
       ))}
     </div>
   ) : (
@@ -153,12 +156,13 @@ export default function Atlas() {
     </Empty>
   );
 
+  const stopOrder = new Map(stopPlaces.map((p, i) => [p.id, i + 1]));
+  // Miejsce z paska Nadchodzące może leżeć poza filtrami: pokazujemy je na mapie mimo to (KA-W4).
+  const onMap = selected && !visible.some((p) => p.id === selected.id) ? [...visible, selected] : visible;
   const mapArea = (
-    <div className="mapzone" aria-label="Mapa">
-      <div className="mapzone-note">
-        <Icon name="mapa" l />
-        <span>Mapa pojawi się w kolejnym kroku. Do tego czasu {count.shown} {count.shown === 1 ? "miejsce jest" : "miejsc jest"} na liście.</span>
-      </div>
+    <div className="mapzone">
+      <MapView places={onMap} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
+        focus={focus} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); } }} />
     </div>
   );
 
