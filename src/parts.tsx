@@ -56,7 +56,7 @@ export function UpcomingStrip({ places, reviewed, onPick }: { places: Place[]; r
           const known = d <= 31;
           return (
             <button key={p.id} className="wn-up" onClick={() => onPick(p)}>
-              <span className={`d${known ? "" : " month"}`}>{known ? `${d}.${m}` : MONTHS[m - 1]}<small>{y}</small></span>
+              <span className="d">{known ? `${d}.${m}.${y}` : `${MONTHS[m - 1]} ${y}`}</span>
               <span className="t">{p.name}</span>
               <span className="c">{(p.city ?? "").split(/[,(]/)[0].trim()}</span>
             </button>
