@@ -215,8 +215,8 @@ export function PlaceSheet(props: {
         <button className="wn-btn secondary" aria-pressed={props.isStop} onClick={props.onStop}>
           <Icon name={props.isStop ? "check" : "przystanek"} l />{props.isStop ? "Przystanek" : "Dodaj przystanek"}
         </button>
-        <button className={`wn-btn ${near && !place.shot ? "primary" : "secondary"} wide`} aria-pressed={place.shot} onClick={props.onShot}>
-          <Icon name={place.shot ? "check" : "aparat"} l />{place.shot ? "Sfotografowane" : "Oznacz jako sfotografowane"}
+        <button className={`wn-btn ${near && !place.shot ? "primary" : "secondary"} wide`} onClick={props.onShot}>
+          <Icon name="aparat" l />{place.shot ? "Dodaj sesję zdjęciową" : "Oznacz jako sfotografowane"}
         </button>
       </div>
     </aside>

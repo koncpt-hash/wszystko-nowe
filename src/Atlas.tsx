@@ -15,10 +15,18 @@ import { searchSuggestions } from "./logic/search";
 import { initialState, reducer, type Action } from "./logic/state";
 import Icon from "./Icon";
 import Import from "./Import";
+import ShotDialog from "./ShotDialog";
 import MapView from "./MapView";
 import {
   Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option,
 } from "./parts";
+
+/** rrrr-mm-dd → d.m.rrrr, jak daty w całym atlasie. */
+function dmy(iso?: string): string | undefined {
+  if (!iso) return undefined;
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d}.${m}.${y}`;
+}
 
 function useIsPhone() {
   const q = "(max-width: 899px)";
@@ -68,7 +76,7 @@ function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGro
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops, toggleShot } = useAtlasData();
+  const { places, routes, stops, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -78,6 +86,7 @@ export default function Atlas() {
   const [notice, setNotice] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [shotOpen, setShotOpen] = useState(false);
   const [phoneView, setPhoneView] = useState<"list" | "map">("map"); // SPEC: domyślnie Mapa
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
@@ -107,7 +116,7 @@ export default function Atlas() {
   const sortKey = effectiveSort(state.tab, state.sortByTab[state.tab], here !== null, f.upcoming);
   const menu = sortMenu(state.tab, here !== null, f.upcoming);
   const visible = visiblePlaces(places, state.tab, f, ctx);
-  const list = f.upcoming ? visible : sortPlaces(visible, sortKey, { now, location: here, lastSession: new Map() });
+  const list = f.upcoming ? visible : sortPlaces(visible, sortKey, { now, location: here, lastSession });
   const counts = tabCounts(places, f, ctx);
   const count = resultCount(places, state.tab, f, ctx);
   const chips = chipsOf(f, routes);
@@ -122,7 +131,6 @@ export default function Atlas() {
   const suggestions = searchSuggestions(places, query, state.tab);
 
   const onStop = async (id: string) => { const msg = await toggleStop(id); if (msg) setNotice(msg); };
-  const onShot = async (id: string) => { const msg = await toggleShot(id); if (msg) setNotice(msg); };
   const open = (p: Place) => { setSelectedId(p.id); setSuggestOpen(false); setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1 })); };
   const pickSuggestion = (p: Place) => { act({ type: "pickSuggestion", place: p }); open(p); };
   const submitSearch = () => { act({ type: "setSearch", query }); setSuggestOpen(false); setPhoneSearch(false); };
@@ -146,7 +154,7 @@ export default function Atlas() {
   const cards = list.length ? (
     <div className="cards">
       {list.map((p) => (
-        <PlaceCard key={p.id} place={p} here={here} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
+        <PlaceCard key={p.id} place={p} here={here} lastSession={dmy(lastSession.get(p.id))} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
           onOpen={() => open(p)} onStop={() => onStop(p.id)} onHover={(on) => setHoveredId(on ? p.id : null)} />
       ))}
     </div>
@@ -170,7 +178,7 @@ export default function Atlas() {
   const sheet = selected && (
     <PlaceSheet place={selected} here={here} isStop={stopIds.has(selected.id)} bottom={phone}
       voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected)}
-      onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => onShot(selected.id)} />
+      onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)} />
   );
 
   const stopsBar = stopPlaces.length > 0 && (
@@ -191,6 +199,12 @@ export default function Atlas() {
         <Import />
       </div>
     </div>
+  );
+
+  const shotDialog = shotOpen && selected && (
+    <ShotDialog place={selected} onClose={() => setShotOpen(false)}
+      onSave={async (date, files, progress) => saveSession(selected.id, date, files, progress)}
+      onUnmark={async () => { const msg = await unmarkShot(selected.id); if (msg) setNotice(msg); }} />
   );
 
   const toast = notice && <div className="toast" role="status">{notice}</div>;
@@ -235,6 +249,7 @@ export default function Atlas() {
           </div>
         )}
         {importModal}
+        {shotDialog}
         {toast}
       </div>
     );
@@ -266,6 +281,7 @@ export default function Atlas() {
         </section>
       </div>
       {importModal}
+      {shotDialog}
       {toast}
     </div>
   );

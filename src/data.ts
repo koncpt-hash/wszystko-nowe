@@ -14,6 +14,7 @@ export function useAtlasData() {
   const [places, setPlaces] = useState<Place[] | null>(null);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [stops, setStops] = useState<Stop[]>([]);
+  const [sessions, setSessions] = useState<{ place_id: string; shot_on: string }[]>([]);
   const [error, setError] = useState("");
 
   const loadPlaces = useCallback(async () => {
@@ -35,6 +36,7 @@ export function useAtlasData() {
     }
     loadPlaces();
     loadStops();
+    supabase.from("photo_sessions").select("place_id, shot_on").then(({ data }) => data && setSessions(data));
     supabase.from("routes").select("*").order("order").then(({ data }) => data && setRoutes(data as Route[]));
     const ch = supabase
       .channel("atlas")
@@ -65,25 +67,48 @@ export function useAtlasData() {
     loadStops();
   }, [loadStops]);
 
-  /** Oznacza miejsce jako sfotografowane (z sesją z dzisiejszą datą) albo cofa oznaczenie. Sesje zostają w archiwum. */
-  const toggleShot = useCallback(async (placeId: string): Promise<string | null> => {
-    const place = places?.find((p) => p.id === placeId);
-    if (!place) return null;
-    const shot = !place.shot;
-    setPlaces((cur) => cur && cur.map((p) => (p.id === placeId ? { ...p, shot } : p)));
-    if (DEMO) return null;
-    const { error } = await supabase.from("places").update({ shot }).eq("id", placeId);
-    if (error) { loadPlaces(); return `Nie udało się zapisać: ${error.message}`; }
-    if (shot) {
-      const d = new Date();
-      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      const { error: e2 } = await supabase.from("photo_sessions").insert({ place_id: placeId, shot_on: today });
-      if (e2) return `Oznaczono, ale sesja nie zapisała się: ${e2.message}`;
+  /** Zapisuje sesję zdjęciową z wybraną datą i zdjęciami; miejsce staje się sfotografowane (KA-S). */
+  const saveSession = useCallback(async (placeId: string, shotOn: string, files: File[], onProgress: (done: number) => void): Promise<string | null> => {
+    const markShot = () => setPlaces((cur) => cur && cur.map((p) => (p.id === placeId ? { ...p, shot: true } : p)));
+    const addSession = () => setSessions((cur) => [...cur, { place_id: placeId, shot_on: shotOn }]);
+    if (DEMO) {
+      for (let i = 0; i < files.length; i++) { await new Promise((r) => setTimeout(r, 150)); onProgress(i + 1); }
+      markShot(); addSession(); return null;
     }
-    return null;
-  }, [places, loadPlaces]);
+    const { data: session, error } = await supabase.from("photo_sessions").insert({ place_id: placeId, shot_on: shotOn }).select("id").single();
+    if (error || !session) return `Nie udało się zapisać sesji: ${error?.message ?? "brak odpowiedzi"}`;
+    const failed: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      try {
+        const img = await prepareImage(files[i]);
+        const path = `${placeId}/${session.id}/${String(i + 1).padStart(3, "0")}-${safeName(files[i].name)}.${img.ext}`;
+        const up = await supabase.storage.from("photos").upload(path, img.blob, { contentType: img.blob.type, upsert: false });
+        if (up.error) throw up.error;
+        const row = await supabase.from("photos").insert({ session_id: session.id, path, width: img.width, height: img.height });
+        if (row.error) throw row.error;
+      } catch { failed.push(files[i].name); }
+      onProgress(i + 1);
+    }
+    const { error: e2 } = await supabase.from("places").update({ shot: true }).eq("id", placeId);
+    if (e2) { loadPlaces(); return `Sesja zapisana, ale nie udało się oznaczyć miejsca: ${e2.message}`; }
+    markShot(); addSession();
+    return failed.length ? `Nie wysłano ${failed.length} z ${files.length} zdjęć: ${failed.join(", ")}` : null;
+  }, [loadPlaces]);
 
-  return { places, routes, stops, error, toggleStop, clearStops, toggleShot };
+  /** Cofa oznaczenie; sesje i zdjęcia zostają w archiwum. */
+  const unmarkShot = useCallback(async (placeId: string): Promise<string | null> => {
+    setPlaces((cur) => cur && cur.map((p) => (p.id === placeId ? { ...p, shot: false } : p)));
+    if (DEMO) return null;
+    const { error } = await supabase.from("places").update({ shot: false }).eq("id", placeId);
+    if (error) { loadPlaces(); return `Nie udało się zapisać: ${error.message}`; }
+    return null;
+  }, [loadPlaces]);
+
+  /** Data ostatniej sesji (rrrr-mm-dd) dla każdego miejsca. */
+  const lastSession = new Map<string, string>();
+  for (const s of sessions) if ((lastSession.get(s.place_id) ?? "") < s.shot_on) lastSession.set(s.place_id, s.shot_on);
+
+  return { places, routes, stops, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };
@@ -121,4 +146,31 @@ export function routeUrl(points: LatLng[]): string {
   const dest = points[points.length - 1];
   const via = points.slice(0, -1).map(at).join("|");
   return `https://www.google.com/maps/dir/?api=1&destination=${at(dest)}${via ? `&waypoints=${encodeURIComponent(via)}` : ""}&travelmode=driving`;
+}
+
+// ---------- zdjęcia ----------
+
+/** Dłuższy bok zdjęcia w archiwum. Oryginały zostają u Ciebie; tu trafia kopia do przeglądania. */
+const MAX_EDGE = 2560;
+
+function safeName(name: string): string {
+  return name.replace(/\.[^.]+$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 60) || "zdjecie";
+}
+
+/** Zmniejsza zdjęcie do MAX_EDGE (JPEG 0,85). Gdy przeglądarka nie umie go odczytać (np. HEIC), wysyła oryginał. */
+async function prepareImage(file: File): Promise<{ blob: Blob; width: number | null; height: number | null; ext: string }> {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
+    const width = Math.round(bmp.width * scale), height = Math.round(bmp.height * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, width, height);
+    bmp.close();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    if (!blob) throw new Error("toBlob");
+    return { blob, width, height, ext: "jpg" };
+  } catch {
+    return { blob: file, width: null, height: null, ext: (file.name.split(".").pop() || "bin").toLowerCase() };
+  }
 }
