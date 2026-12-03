@@ -65,7 +65,25 @@ export function useAtlasData() {
     loadStops();
   }, [loadStops]);
 
-  return { places, routes, stops, error, toggleStop, clearStops };
+  /** Oznacza miejsce jako sfotografowane (z sesją z dzisiejszą datą) albo cofa oznaczenie. Sesje zostają w archiwum. */
+  const toggleShot = useCallback(async (placeId: string): Promise<string | null> => {
+    const place = places?.find((p) => p.id === placeId);
+    if (!place) return null;
+    const shot = !place.shot;
+    setPlaces((cur) => cur && cur.map((p) => (p.id === placeId ? { ...p, shot } : p)));
+    if (DEMO) return null;
+    const { error } = await supabase.from("places").update({ shot }).eq("id", placeId);
+    if (error) { loadPlaces(); return `Nie udało się zapisać: ${error.message}`; }
+    if (shot) {
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const { error: e2 } = await supabase.from("photo_sessions").insert({ place_id: placeId, shot_on: today });
+      if (e2) return `Oznaczono, ale sesja nie zapisała się: ${e2.message}`;
+    }
+    return null;
+  }, [places, loadPlaces]);
+
+  return { places, routes, stops, error, toggleStop, clearStops, toggleShot };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };

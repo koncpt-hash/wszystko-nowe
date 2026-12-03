@@ -184,7 +184,7 @@ export function PlaceCard(props: {
 
 export function PlaceSheet(props: {
   place: Place; here: LatLng | null; isStop: boolean; bottom: boolean; voivodeship: string | null;
-  navigateHref: string; onClose: () => void; onStop: () => void;
+  navigateHref: string; onClose: () => void; onStop: () => void; onShot: () => void;
 }) {
   const { place } = props;
   const dist = distanceText(place, props.here);
@@ -215,8 +215,8 @@ export function PlaceSheet(props: {
         <button className="wn-btn secondary" aria-pressed={props.isStop} onClick={props.onStop}>
           <Icon name={props.isStop ? "check" : "przystanek"} l />{props.isStop ? "Przystanek" : "Dodaj przystanek"}
         </button>
-        <button className={`wn-btn ${near ? "primary" : "secondary"} wide`} disabled title="Oznaczanie sesji pojawi się w kolejnym kroku">
-          <Icon name="aparat" l />Oznacz jako sfotografowane
+        <button className={`wn-btn ${near && !place.shot ? "primary" : "secondary"} wide`} aria-pressed={place.shot} onClick={props.onShot}>
+          <Icon name={place.shot ? "check" : "aparat"} l />{place.shot ? "Sfotografowane" : "Oznacz jako sfotografowane"}
         </button>
       </div>
     </aside>

@@ -68,7 +68,7 @@ function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGro
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops } = useAtlasData();
+  const { places, routes, stops, error, toggleStop, clearStops, toggleShot } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -122,6 +122,7 @@ export default function Atlas() {
   const suggestions = searchSuggestions(places, query, state.tab);
 
   const onStop = async (id: string) => { const msg = await toggleStop(id); if (msg) setNotice(msg); };
+  const onShot = async (id: string) => { const msg = await toggleShot(id); if (msg) setNotice(msg); };
   const open = (p: Place) => { setSelectedId(p.id); setSuggestOpen(false); setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1 })); };
   const pickSuggestion = (p: Place) => { act({ type: "pickSuggestion", place: p }); open(p); };
   const submitSearch = () => { act({ type: "setSearch", query }); setSuggestOpen(false); setPhoneSearch(false); };
@@ -169,7 +170,7 @@ export default function Atlas() {
   const sheet = selected && (
     <PlaceSheet place={selected} here={here} isStop={stopIds.has(selected.id)} bottom={phone}
       voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected)}
-      onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} />
+      onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => onShot(selected.id)} />
   );
 
   const stopsBar = stopPlaces.length > 0 && (
