@@ -284,13 +284,75 @@ export function PlaceSheet(props: {
 
 // ---------- przystanki ----------
 
-export function StopsBar({ count, href, onClear }: { count: number; href: string; onClear: () => void }) {
+export function StopsBar({ count, href, onGo, onClear }: { count: number; href: string; onGo?: () => void; onClear: () => void }) {
   return (
     <div className="wn-stops">
       <span className="lbl">Przystanki ({count})</span>
       <span className="seq">{Array.from({ length: count }, (_, i) => <b key={i}>{i + 1}</b>)}</span>
       <button className="clear" onClick={onClear}>Wyczyść</button>
-      <a className="go" href={href} target="_blank" rel="noreferrer"><Icon name="nawiguj" />Nawiguj</a>
+      {onGo
+        ? <button className="go" onClick={onGo}><Icon name="nawiguj" />Nawiguj</button>
+        : <a className="go" href={href} target="_blank" rel="noreferrer"><Icon name="nawiguj" />Nawiguj</a>}
+    </div>
+  );
+}
+
+// ---------- karta startowa „Jedź” (telefon) ----------
+
+/** Polska odmiana: 1 przystanek, 3 przystanki, 5 przystanków. */
+export function stopsLabel(n: number): string {
+  const last = n % 10, tens = n % 100;
+  return `${n} ${n === 1 ? "przystanek" : last >= 2 && last <= 4 && (tens < 12 || tens > 14) ? "przystanki" : "przystanków"}`;
+}
+
+/**
+ * Na górze ekranu, nad Nadchodzącymi (SPEC: Karta startowa na telefonie, KA-C1, KA-C2).
+ * Z przystankami: „Jedź” z liczbą przystanków. Bez nich: najbliższe miejsce z Do zrobienia.
+ */
+export function StartCard(props:
+  | { kind: "stops"; stops: Place[]; href: string; onGo?: () => void }
+  | { kind: "nearest"; place: Place; distance: string; href: string; onOpen: () => void }) {
+  if (props.kind === "stops") {
+    return (
+      <section className="wn-start" aria-label="Jedź">
+        <div className="txt">
+          <span className="lbl">Jedź</span>
+          <strong>{stopsLabel(props.stops.length)}</strong>
+          <span className="sub">{props.stops.map((p) => p.name).join(" → ")}</span>
+        </div>
+        {props.onGo
+          ? <button className="go" onClick={props.onGo}><Icon name="nawiguj" l />Jedź</button>
+          : <a className="go" href={props.href} target="_blank" rel="noreferrer"><Icon name="nawiguj" l />Jedź</a>}
+      </section>
+    );
+  }
+  const city = (props.place.city ?? "").split(/[,(]/)[0].trim();
+  return (
+    <section className="wn-start" aria-label="Najbliżej">
+      <button className="txt" onClick={props.onOpen}>
+        <span className="lbl">Najbliżej</span>
+        <strong>{props.place.name}</strong>
+        <span className="sub">{city}{city ? " · " : ""}<span className="wn-num">{props.distance}</span></span>
+      </button>
+      <a className="go" href={props.href} target="_blank" rel="noreferrer"><Icon name="nawiguj" l />Nawiguj</a>
+    </section>
+  );
+}
+
+// ---------- Apple Mapy i kilka przystanków (KA-C4) ----------
+
+export function AppleRouteChoice(props: { googleHref: string; appleFirstHref: string; onClose: () => void }) {
+  return (
+    <div className="modal" role="dialog" aria-label="Trasa z przystankami" onClick={props.onClose}>
+      <div className="modal-card route-choice" onClick={(e) => e.stopPropagation()}>
+        <button className="wn-btn-icon modal-x" aria-label="Zamknij" onClick={props.onClose}><Icon name="zamknij" l /></button>
+        <h2>Trasa z przystankami otworzy się w Google Maps</h2>
+        <p className="muted">Apple Mapy prowadzą tylko do jednego miejsca.</p>
+        <div className="stack">
+          <a className="wn-btn primary block" href={props.googleHref} target="_blank" rel="noreferrer" onClick={props.onClose}><Icon name="nawiguj" l />Otwórz w Google Maps</a>
+          <a className="wn-btn secondary block" href={props.appleFirstHref} target="_blank" rel="noreferrer" onClick={props.onClose}>Tylko pierwszy przystanek w Apple Mapach</a>
+        </div>
+      </div>
     </div>
   );
 }

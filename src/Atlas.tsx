@@ -12,6 +12,7 @@ import {
 import { categories, categoryLabel, STATUS_LABEL, STATUSES } from "./logic/labels";
 import { effectiveSort, sortMenu, sortPlaces } from "./logic/sort";
 import { searchSuggestions } from "./logic/search";
+import { distanceKm } from "./logic/geo";
 import { initialState, reducer, type Action } from "./logic/state";
 import Icon from "./Icon";
 import Import from "./Import";
@@ -20,7 +21,7 @@ import { Archive, dmy, SessionStrip, Viewer, type ViewerState } from "./Archive"
 import type { PhotoSession } from "./data";
 import MapView from "./MapView";
 import {
-  Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option, type SheetState,
+  AppleRouteChoice, Chips, distanceText, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StartCard, StopsBar, Tabs, UpcomingStrip, type Option, type SheetState,
 } from "./parts";
 
 function useIsPhone() {
@@ -86,6 +87,7 @@ export default function Atlas() {
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [sheetState, setSheetState] = useState<SheetState>("half");
+  const [routeChoice, setRouteChoice] = useState(false); // KA-C4
   const [phoneView, setPhoneView] = useState<"list" | "map">("map"); // SPEC: domyślnie Mapa
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
@@ -192,9 +194,24 @@ export default function Atlas() {
       sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onAddPhotos={setAddTo} />} />
   );
 
+  // Trasa przez przystanki zawsze w Google Maps; przy Apple Mapach i kilku przystankach pytamy (KA-C4).
+  const routeHref = stopPlaces.length === 0 ? "" : stopPlaces.length === 1 ? navigateUrl(stopPlaces[0], navApp) : routeUrl(stopPlaces);
+  const askRoute = navApp === "apple" && stopPlaces.length > 1 ? () => setRouteChoice(true) : undefined;
   const stopsBar = stopPlaces.length > 0 && (
-    <div className="stopsdock"><StopsBar count={stopPlaces.length} href={routeUrl(stopPlaces)} onClear={clearStops} /></div>
+    <div className="stopsdock"><StopsBar count={stopPlaces.length} href={routeHref} onGo={askRoute} onClear={clearStops} /></div>
   );
+  const routeChoiceModal = routeChoice && stopPlaces.length > 0 && (
+    <AppleRouteChoice googleHref={routeUrl(stopPlaces)} appleFirstHref={navigateUrl(stopPlaces[0], "apple")} onClose={() => setRouteChoice(false)} />
+  );
+
+  // Karta startowa na telefonie (KA-C1, KA-C2); bez zgody na lokalizację się nie pokazuje.
+  const nearest = here ? places.filter((p) => !p.shot).reduce<{ p: Place; d: number } | null>((best, p) => {
+    const d = distanceKm(here, p);
+    return !best || d < best.d ? { p, d } : best;
+  }, null) : null;
+  const startCard = !here ? null : stopPlaces.length > 0
+    ? <StartCard kind="stops" stops={stopPlaces} href={routeHref} onGo={askRoute} />
+    : nearest && <StartCard kind="nearest" place={nearest.p} distance={distanceText(nearest.p, here) ?? ""} href={navigateUrl(nearest.p, navApp)} onOpen={() => open(nearest.p)} />;
 
   const menuPop = menuOpen && (
     <div className="menupop" role="menu" onMouseLeave={() => setMenuOpen(false)}>
@@ -247,6 +264,7 @@ export default function Atlas() {
         <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
+        {startCard}
         <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} />
         <div className="control">
           <div className="control-row">
@@ -282,6 +300,7 @@ export default function Atlas() {
         {importModal}
         {archive}
         {shotDialog}
+        {routeChoiceModal}
         {viewerLayer}
         {toast}
       </div>
@@ -316,6 +335,7 @@ export default function Atlas() {
       {importModal}
       {archive}
       {shotDialog}
+      {routeChoiceModal}
       {viewerLayer}
       {toast}
     </div>

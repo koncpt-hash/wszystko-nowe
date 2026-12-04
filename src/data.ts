@@ -174,6 +174,9 @@ export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | 
 export function useLocation(): Located {
   const [state, setState] = useState<Located>({ status: "pending", position: null, voivodeship: null });
   useEffect(() => {
+    // Tylko lokalnie: `?demo&here=52.23,21.01` udaje lokalizację (testy karty startowej i odległości).
+    const fake = DEMO ? new URLSearchParams(window.location.search).get("here")?.split(",").map(Number) : null;
+    if (fake && fake.length === 2 && fake.every(Number.isFinite)) { setState({ status: "ok", position: { lat: fake[0], lng: fake[1] }, voivodeship: null }); return; }
     if (!("geolocation" in navigator)) { setState({ status: "denied", position: null, voivodeship: null }); return; }
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {

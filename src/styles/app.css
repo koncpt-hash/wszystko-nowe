@@ -228,3 +228,10 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 @keyframes wn-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 .sheetdock .wn-sheet { animation: wn-sheet-in .32s cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .sheetdock .wn-sheet { animation: none; } }
+.phone .wn-start { margin: var(--space-3) var(--space-4) 0; }
+.route-choice { display: grid; gap: var(--space-3); width: min(420px, 100%); }
+.route-choice h2 { text-wrap: balance; }
+.route-choice .muted { margin: 0; }
+.route-choice .stack { margin-top: var(--space-2); }
+.route-choice { min-width: 0; }
+.route-choice .wn-btn { white-space: normal; height: auto; min-height: var(--size-button); padding-top: 10px; padding-bottom: 10px; text-align: center; }
