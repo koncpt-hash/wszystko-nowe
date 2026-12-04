@@ -102,7 +102,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .sheetdock .wn-sheet { width: 100%; pointer-events: auto; transition: height .24s cubic-bezier(.2, .8, .2, 1); will-change: height; }
 /* Te same ułamki co SHEET_HALF i SHEET_FULL w sheetDrag.ts. */
 .sheetdock.half .wn-sheet { height: 50dvh; }
-.sheetdock.full .wn-sheet { height: 80dvh; }
+.sheetdock.full .wn-sheet { height: 85dvh; }
 .sheetdock .wn-sheet-actions { padding-bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
 
 .filters-layer { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--ground); }

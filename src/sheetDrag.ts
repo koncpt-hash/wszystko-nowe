@@ -1,5 +1,5 @@
 // Gesty karty od dołu na telefonie (SPEC KA-T5–T8): karta idzie za palcem, po puszczeniu
-// dociąga do stanu 1 (połowa), stanu 2 (8/10 ekranu) albo się zamyka. Liczy się też prędkość:
+// dociąga do stanu 1 (połowa), stanu 2 (85% ekranu) albo się zamyka. Liczy się też prędkość:
 // zdecydowany ruch w dół zamyka kartę z każdego stanu, szybki ruch w górę ją rozwija.
 
 import { useEffect, useRef, type RefObject } from "react";
@@ -8,7 +8,7 @@ export type SheetState = "half" | "full";
 
 /** Wysokości stanów jako ułamek ekranu; te same wartości są w app.css (.sheetdock). */
 export const SHEET_HALF = 0.5;
-export const SHEET_FULL = 0.8;
+export const SHEET_FULL = 0.85;
 
 const SNAP_MS = 240;
 const EASE = `height ${SNAP_MS}ms cubic-bezier(.2, .8, .2, 1)`;
