@@ -184,7 +184,7 @@ export function PlaceCard(props: {
 
 export function PlaceSheet(props: {
   place: Place; here: LatLng | null; isStop: boolean; bottom: boolean; voivodeship: string | null;
-  navigateHref: string; onClose: () => void; onStop: () => void; onShot: () => void;
+  navigateHref: string; onClose: () => void; onStop: () => void; onShot: () => void; sessions?: ReactNode;
 }) {
   const { place } = props;
   const dist = distanceText(place, props.here);
@@ -209,6 +209,7 @@ export function PlaceSheet(props: {
         </dl>
         {place.note && <p className="wn-note">{place.note}</p>}
         {place.src && <div className="wn-links"><a className="wn-link" href={place.src} target="_blank" rel="noreferrer">Pokaż źródło<Icon name="zrodlo" /></a></div>}
+        {props.sessions}
       </div>
       <div className="wn-sheet-actions">
         <a className={`wn-btn ${near ? "secondary" : "primary"}`} href={props.navigateHref} target="_blank" rel="noreferrer"><Icon name="nawiguj" l />Nawiguj</a>

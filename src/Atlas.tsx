@@ -16,17 +16,12 @@ import { initialState, reducer, type Action } from "./logic/state";
 import Icon from "./Icon";
 import Import from "./Import";
 import ShotDialog from "./ShotDialog";
+import { Archive, dmy, SessionStrip, Viewer, type ViewerState } from "./Archive";
+import type { PhotoSession } from "./data";
 import MapView from "./MapView";
 import {
   Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option,
 } from "./parts";
-
-/** rrrr-mm-dd → d.m.rrrr, jak daty w całym atlasie. */
-function dmy(iso?: string): string | undefined {
-  if (!iso) return undefined;
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d}.${m}.${y}`;
-}
 
 function useIsPhone() {
   const q = "(max-width: 899px)";
@@ -76,7 +71,7 @@ function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGro
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession } = useAtlasData();
+  const { places, routes, stops, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession, sessions } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -87,6 +82,9 @@ export default function Atlas() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [shotOpen, setShotOpen] = useState(false);
+  const [addTo, setAddTo] = useState<PhotoSession | null>(null); // „Dodaj zdjęcia” do istniejącej sesji
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [phoneView, setPhoneView] = useState<"list" | "map">("map"); // SPEC: domyślnie Mapa
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
@@ -148,6 +146,7 @@ export default function Atlas() {
         {menu.options.map((o) => <option key={o.key} value={o.key} disabled={o.disabled}>{o.label}{o.note ? ` (${o.note})` : ""}</option>)}
       </select>
       {menu.note && <span className="wn-muted">{menu.note}</span>}
+      {state.tab === "shot" && <button className="wn-link archive-link" onClick={() => setArchiveOpen(true)}><Icon name="archiwum" />Archiwum</button>}
     </div>
   );
 
@@ -178,7 +177,8 @@ export default function Atlas() {
   const sheet = selected && (
     <PlaceSheet place={selected} here={here} isStop={stopIds.has(selected.id)} bottom={phone}
       voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected)}
-      onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)} />
+      onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)}
+      sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onAddPhotos={setAddTo} />} />
   );
 
   const stopsBar = stopPlaces.length > 0 && (
@@ -187,6 +187,7 @@ export default function Atlas() {
 
   const menuPop = menuOpen && (
     <div className="menupop" role="menu" onMouseLeave={() => setMenuOpen(false)}>
+      <button role="menuitem" onClick={() => { setArchiveOpen(true); setMenuOpen(false); }}><Icon name="archiwum" />Archiwum</button>
       <button role="menuitem" onClick={() => { setImportOpen(true); setMenuOpen(false); }}><Icon name="eksport" />Import danych</button>
       <button role="menuitem" onClick={() => supabase.auth.signOut()}><Icon name="zamknij" />Wyloguj</button>
     </div>
@@ -201,10 +202,22 @@ export default function Atlas() {
     </div>
   );
 
-  const shotDialog = shotOpen && selected && (
+  const addPlace = addTo && places.find((p) => p.id === addTo.place_id);
+  const shotDialog = addTo && addPlace ? (
+    <ShotDialog place={addPlace} session={addTo} onClose={() => setAddTo(null)} onUnmark={() => {}}
+      onSave={async (date, files, progress) => saveSession(addPlace.id, date, files, progress, addTo.id)} />
+  ) : shotOpen && selected && (
     <ShotDialog place={selected} onClose={() => setShotOpen(false)}
       onSave={async (date, files, progress) => saveSession(selected.id, date, files, progress)}
       onUnmark={async () => { const msg = await unmarkShot(selected.id); if (msg) setNotice(msg); }} />
+  );
+
+  const archive = archiveOpen && (
+    <Archive sessions={sessions} places={places} onOpen={setViewer} onAddPhotos={setAddTo} onClose={() => setArchiveOpen(false)}
+      onPlace={(p) => { setArchiveOpen(false); open(p); }} />
+  );
+  const viewerLayer = viewer && (
+    <Viewer state={viewer} place={places.find((p) => p.id === viewer.session.place_id)} onClose={() => setViewer(null)} />
   );
 
   const toast = notice && <div className="toast" role="status">{notice}</div>;
@@ -249,7 +262,9 @@ export default function Atlas() {
           </div>
         )}
         {importModal}
+        {archive}
         {shotDialog}
+        {viewerLayer}
         {toast}
       </div>
     );
@@ -281,7 +296,9 @@ export default function Atlas() {
         </section>
       </div>
       {importModal}
+      {archive}
       {shotDialog}
+      {viewerLayer}
       {toast}
     </div>
   );

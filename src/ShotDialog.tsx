@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Place } from "./supabase";
+import type { PhotoSession } from "./data";
 import Icon from "./Icon";
 
 function isoDay(d: Date): string {
@@ -10,13 +11,14 @@ function isoDay(d: Date): string {
 
 export default function ShotDialog(props: {
   place: Place;
-  lastSession?: string;
+  /** Dokładanie zdjęć do istniejącej sesji: data jest stała. */
+  session?: PhotoSession;
   onSave: (shotOn: string, files: File[], onProgress: (done: number) => void) => Promise<string | null>;
   onUnmark: () => void;
   onClose: () => void;
 }) {
   const today = useMemo(() => isoDay(new Date()), []);
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(props.session?.shot_on ?? today);
   const [files, setFiles] = useState<File[]>([]);
   const [done, setDone] = useState<number | null>(null);
   const [err, setErr] = useState("");
@@ -33,6 +35,7 @@ export default function ShotDialog(props: {
   };
 
   const save = async () => {
+    if (props.session && !files.length) { setErr("Wybierz co najmniej jedno zdjęcie"); return; }
     if (!date || date > today) { setErr("Wybierz datę sesji, nie późniejszą niż dziś"); return; }
     setErr(""); setDone(0);
     const msg = await props.onSave(date, files, setDone);
@@ -41,15 +44,15 @@ export default function ShotDialog(props: {
   };
 
   return (
-    <div className="modal" role="dialog" aria-label="Oznacz jako sfotografowane" onClick={() => !busy && props.onClose()}>
+    <div className="modal shot-modal" role="dialog" aria-label="Oznacz jako sfotografowane" onClick={() => !busy && props.onClose()}>
       <div className="modal-card shot-dialog" onClick={(e) => e.stopPropagation()}>
         <button className="wn-btn-icon modal-x" aria-label="Zamknij" disabled={busy} onClick={props.onClose}><Icon name="zamknij" l /></button>
-        <h2>{props.place.shot ? "Nowa sesja zdjęciowa" : "Oznacz jako sfotografowane"}</h2>
+        <h2>{props.session ? "Dodaj zdjęcia" : props.place.shot ? "Nowa sesja zdjęciowa" : "Oznacz jako sfotografowane"}</h2>
         <p className="muted">{props.place.name}</p>
 
         <label className="field">
           <span>Data sesji</span>
-          <input type="date" value={date} max={today} disabled={busy} onChange={(e) => setDate(e.target.value)} />
+          <input type="date" value={date} max={today} disabled={busy || !!props.session} onChange={(e) => setDate(e.target.value)} />
         </label>
 
         <div className="field">
@@ -78,7 +81,7 @@ export default function ShotDialog(props: {
         {err && <p className="err" role="alert">{err}</p>}
 
         <div className="actions">
-          {props.place.shot && !busy && (
+          {props.place.shot && !props.session && !busy && (
             <button className="wn-link" onClick={() => { props.onUnmark(); props.onClose(); }}>Cofnij oznaczenie</button>
           )}
           <span className="spacer" />
