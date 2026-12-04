@@ -12,7 +12,6 @@ import {
 import { categories, categoryLabel, STATUS_LABEL, STATUSES } from "./logic/labels";
 import { effectiveSort, sortMenu, sortPlaces } from "./logic/sort";
 import { searchSuggestions } from "./logic/search";
-import { distanceKm } from "./logic/geo";
 import { initialState, reducer, type Action } from "./logic/state";
 import Icon from "./Icon";
 import Import from "./Import";
@@ -21,7 +20,7 @@ import { Archive, dmy, SessionStrip, Viewer, type ViewerState } from "./Archive"
 import type { PhotoSession } from "./data";
 import MapView from "./MapView";
 import {
-  AppleRouteChoice, Chips, distanceText, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StartCard, StopsBar, Tabs, UpcomingStrip, type Option, type SheetState,
+  AppleRouteChoice, Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option, type SheetState,
 } from "./parts";
 
 function useIsPhone() {
@@ -204,15 +203,6 @@ export default function Atlas() {
     <AppleRouteChoice googleHref={routeUrl(stopPlaces)} appleFirstHref={navigateUrl(stopPlaces[0], "apple")} onClose={() => setRouteChoice(false)} />
   );
 
-  // Karta startowa na telefonie (KA-C1, KA-C2); bez zgody na lokalizację się nie pokazuje.
-  const nearest = here ? places.filter((p) => !p.shot).reduce<{ p: Place; d: number } | null>((best, p) => {
-    const d = distanceKm(here, p);
-    return !best || d < best.d ? { p, d } : best;
-  }, null) : null;
-  const startCard = !here ? null : stopPlaces.length > 0
-    ? <StartCard kind="stops" stops={stopPlaces} href={routeHref} onGo={askRoute} />
-    : nearest && <StartCard kind="nearest" place={nearest.p} distance={distanceText(nearest.p, here) ?? ""} href={navigateUrl(nearest.p, navApp)} onOpen={() => open(nearest.p)} />;
-
   const menuPop = menuOpen && (
     <div className="menupop" role="menu" onMouseLeave={() => setMenuOpen(false)}>
       <button role="menuitem" onClick={() => { setArchiveOpen(true); setMenuOpen(false); }}><Icon name="archiwum" />Archiwum</button>
@@ -264,7 +254,6 @@ export default function Atlas() {
         <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
-        {startCard}
         <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} />
         <div className="control">
           <div className="control-row">

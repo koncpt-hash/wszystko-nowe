@@ -325,14 +325,3 @@
 .wn-sheet-menu .confirm .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: 4px; }
 .wn-btn.danger { background: var(--danger); color: var(--on-accent); }
 .wn-btn.danger:hover { background: color-mix(in oklab, var(--danger) 85%, black); }
-
-/* ---------- karta startowa „Jedź” (telefon) ---------- */
-.wn-start { display: flex; align-items: center; gap: var(--space-3); padding: 14px 14px 14px var(--space-4); border-radius: var(--radius-m); background: var(--night); color: var(--on-night); }
-.wn-start .txt { display: grid; gap: 2px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
-.wn-start .txt:is(div) { cursor: default; }
-.wn-start .lbl { font: 700 13px/18px var(--font-text); color: var(--on-night-muted); }
-.wn-start strong { font: 600 20px/24px var(--font-display); font-variation-settings: "wdth" 105; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.wn-start .sub { font: 400 13px/18px var(--font-text); color: var(--on-night-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wn-start .sub .wn-num { font: 500 13px/18px var(--font-data); color: var(--on-night); }
-.wn-start .go { flex: none; height: 48px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 600 15px/20px var(--font-display); font-variation-settings: "wdth" 110; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
-.wn-start .go:hover, .wn-start .go:active { background: var(--accent-strong); }
