@@ -21,6 +21,7 @@ export function useAtlasData() {
   const [routes, setRoutes] = useState<Route[]>([]);
   const [stops, setStops] = useState<Stop[]>([]);
   const [sessions, setSessions] = useState<PhotoSession[]>([]);
+  const [navApp, setNavAppState] = useState<NavApp>(() => (DEMO && localStorage.getItem("wn-nav-app") === "apple" ? "apple" : "google"));
   const [error, setError] = useState("");
 
   const loadPlaces = useCallback(async () => {
@@ -63,6 +64,7 @@ export function useAtlasData() {
     loadPlaces();
     loadStops();
     loadSessions();
+    supabase.from("settings").select("nav_app").eq("id", 1).maybeSingle().then(({ data }) => data && setNavAppState(data.nav_app as NavApp));
     supabase.from("routes").select("*").order("order").then(({ data }) => data && setRoutes(data as Route[]));
     const ch = supabase
       .channel("atlas")
@@ -151,11 +153,19 @@ export function useAtlasData() {
     return null;
   }, [loadPlaces]);
 
+  /** Aplikacja do nawigacji, wspólna dla laptopa i telefonu (SPEC: Aplikacja do nawigacji). */
+  const setNavApp = useCallback(async (app: NavApp): Promise<string | null> => {
+    setNavAppState(app);
+    if (DEMO) { localStorage.setItem("wn-nav-app", app); return null; }
+    const { error } = await supabase.from("settings").update({ nav_app: app, updated_at: new Date().toISOString() }).eq("id", 1);
+    return error ? `Nie udało się zapisać ustawienia: ${error.message}` : null;
+  }, []);
+
   /** Data ostatniej sesji (rrrr-mm-dd) dla każdego miejsca. */
   const lastSession = new Map<string, string>();
   for (const s of sessions) if ((lastSession.get(s.place_id) ?? "") < s.shot_on) lastSession.set(s.place_id, s.shot_on);
 
-  return { places, routes, stops, sessions, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession };
+  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };
@@ -183,8 +193,12 @@ export function useLocation(): Located {
 
 const at = (p: LatLng) => `${p.lat},${p.lng}`;
 
-/** Trasa do jednego miejsca od bieżącej lokalizacji. */
-export function navigateUrl(p: LatLng): string {
+export type NavApp = "google" | "apple";
+export const NAV_APP_LABEL: Record<NavApp, string> = { google: "Google Maps", apple: "Apple Mapy" };
+
+/** Trasa do jednego miejsca od bieżącej lokalizacji, w wybranej aplikacji. */
+export function navigateUrl(p: LatLng, app: NavApp = "google"): string {
+  if (app === "apple") return `https://maps.apple.com/?daddr=${at(p)}&dirflg=d`;
   return `https://www.google.com/maps/dir/?api=1&destination=${at(p)}&travelmode=driving`;
 }
 

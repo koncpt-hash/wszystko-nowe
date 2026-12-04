@@ -64,6 +64,9 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .menupop { position: absolute; top: 52px; right: var(--space-3); z-index: 30; display: grid; min-width: 200px; padding: 6px; border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--shadow-panel); }
 .menupop button { display: flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius-s); background: none; font: 500 13px/18px var(--font-text); color: var(--ink); cursor: pointer; text-align: left; }
 .menupop button:hover { background: var(--surface-sunken); }
+.menupop .menu-sep { height: 1px; margin: 6px 0; background: var(--line); }
+.menupop .menu-label { padding: 4px 12px 2px; font: 500 12px/16px var(--font-text); color: var(--ink-muted); }
+.menupop .radio { display: grid; place-items: center; width: 16px; height: 16px; }
 
 .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--space-4); background: color-mix(in oklab, var(--night) 55%, transparent); }
 .modal-card { position: relative; width: min(520px, 100%); padding: var(--space-6); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow-panel); }
@@ -94,9 +97,11 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone-list { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .phone .mapzone { margin: var(--space-3) var(--space-4); height: calc(100dvh - 300px); min-height: 360px; border-radius: var(--radius-m); }
 .phone .stopsdock { position: fixed; }
-.sheetdock { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; background: color-mix(in oklab, var(--night) 35%, transparent); }
-.sheetdock > div { width: 100%; }
-.sheetdock .wn-sheet { max-height: 88vh; }
+/* Karta miejsca od dołu: stan 1 (połowa ekranu, mapa nad nią zostaje klikalna) i stan 2 (pełna wysokość). */
+.sheetdock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: flex-end; pointer-events: none; }
+.sheetdock .wn-sheet { width: 100%; pointer-events: auto; transition: height .22s cubic-bezier(.2, .8, .2, 1), transform .22s cubic-bezier(.2, .8, .2, 1); }
+.sheetdock.half .wn-sheet { height: 50dvh; }
+.sheetdock.full .wn-sheet { height: calc(100dvh - max(var(--space-3), env(safe-area-inset-top))); }
 .sheetdock .wn-sheet-actions { padding-bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
 
 .filters-layer { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--ground); }

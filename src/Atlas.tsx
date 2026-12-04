@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { supabase, VOIVODESHIPS, type Place } from "./supabase";
-import { navigateUrl, routeUrl, useAtlasData, useLocation } from "./data";
+import { NAV_APP_LABEL, navigateUrl, routeUrl, useAtlasData, useLocation, type NavApp } from "./data";
 import {
   activeCount, chips as chipsOf, facetCounts, headerStats, openingYears, resultCount, tabCounts,
   upcomingBar, visiblePlaces, type Context, type Filters,
@@ -20,7 +20,7 @@ import { Archive, dmy, SessionStrip, Viewer, type ViewerState } from "./Archive"
 import type { PhotoSession } from "./data";
 import MapView from "./MapView";
 import {
-  Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option,
+  Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option, type SheetState,
 } from "./parts";
 
 function useIsPhone() {
@@ -71,7 +71,7 @@ function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGro
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession, sessions } = useAtlasData();
+  const { places, routes, stops, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession, sessions, navApp, setNavApp } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -85,6 +85,7 @@ export default function Atlas() {
   const [addTo, setAddTo] = useState<PhotoSession | null>(null); // „Dodaj zdjęcia” do istniejącej sesji
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [viewer, setViewer] = useState<ViewerState | null>(null);
+  const [sheetState, setSheetState] = useState<SheetState>("half");
   const [phoneView, setPhoneView] = useState<"list" | "map">("map"); // SPEC: domyślnie Mapa
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
@@ -129,7 +130,16 @@ export default function Atlas() {
   const suggestions = searchSuggestions(places, query, state.tab);
 
   const onStop = async (id: string) => { const msg = await toggleStop(id); if (msg) setNotice(msg); };
-  const open = (p: Place) => { setSelectedId(p.id); setSuggestOpen(false); setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1 })); };
+  const open = (p: Place) => {
+    setSelectedId(p.id); setSuggestOpen(false); setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1 }));
+    setSheetState(phone && phoneView === "list" ? "full" : "half"); // KA-T8: z listy od razu stan 2
+  };
+  const showOnMap = (p: Place) => {
+    if (phone) { setPhoneView("map"); setSheetState("half"); }
+    setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1 }));
+  };
+  const onUnmark = async (id: string) => { const msg = await unmarkShot(id); if (msg) setNotice(msg); };
+  const chooseNav = async (app: NavApp) => { setMenuOpen(false); const msg = await setNavApp(app); setNotice(msg ?? `Nawigacja: ${NAV_APP_LABEL[app]}`); };
   const pickSuggestion = (p: Place) => { act({ type: "pickSuggestion", place: p }); open(p); };
   const submitSearch = () => { act({ type: "setSearch", query }); setSuggestOpen(false); setPhoneSearch(false); };
   const clearSearch = () => { setQuery(""); act({ type: "setSearch", query: null }); };
@@ -170,13 +180,14 @@ export default function Atlas() {
   const mapArea = (
     <div className="mapzone">
       <MapView places={onMap} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
-        focus={focus} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); } }} />
+        focus={focus} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
     </div>
   );
 
   const sheet = selected && (
     <PlaceSheet place={selected} here={here} isStop={stopIds.has(selected.id)} bottom={phone}
-      voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected)}
+      voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected, navApp)}
+      state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)}
       onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)}
       sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onAddPhotos={setAddTo} />} />
   );
@@ -189,6 +200,14 @@ export default function Atlas() {
     <div className="menupop" role="menu" onMouseLeave={() => setMenuOpen(false)}>
       <button role="menuitem" onClick={() => { setArchiveOpen(true); setMenuOpen(false); }}><Icon name="archiwum" />Archiwum</button>
       <button role="menuitem" onClick={() => { setImportOpen(true); setMenuOpen(false); }}><Icon name="eksport" />Import danych</button>
+      <div className="menu-sep" role="separator" />
+      <span className="menu-label">Nawigacja</span>
+      {(["google", "apple"] as NavApp[]).map((app) => (
+        <button key={app} role="menuitemradio" aria-checked={navApp === app} onClick={() => chooseNav(app)}>
+          <span className="radio" aria-hidden="true">{navApp === app && <Icon name="check" />}</span>{NAV_APP_LABEL[app]}
+        </button>
+      ))}
+      <div className="menu-sep" role="separator" />
       <button role="menuitem" onClick={() => supabase.auth.signOut()}><Icon name="zamknij" />Wyloguj</button>
     </div>
   );
@@ -204,12 +223,11 @@ export default function Atlas() {
 
   const addPlace = addTo && places.find((p) => p.id === addTo.place_id);
   const shotDialog = addTo && addPlace ? (
-    <ShotDialog place={addPlace} session={addTo} onClose={() => setAddTo(null)} onUnmark={() => {}}
+    <ShotDialog place={addPlace} session={addTo} onClose={() => setAddTo(null)}
       onSave={async (date, files, progress) => saveSession(addPlace.id, date, files, progress, addTo.id)} />
   ) : shotOpen && selected && (
     <ShotDialog place={selected} onClose={() => setShotOpen(false)}
-      onSave={async (date, files, progress) => saveSession(selected.id, date, files, progress)}
-      onUnmark={async () => { const msg = await unmarkShot(selected.id); if (msg) setNotice(msg); }} />
+      onSave={async (date, files, progress) => saveSession(selected.id, date, files, progress)} />
   );
 
   const archive = archiveOpen && (
@@ -243,7 +261,7 @@ export default function Atlas() {
         </div>
         {phoneView === "list" ? <main className="phone-list">{sortRow}{cards}</main> : mapArea}
         {stopsBar}
-        {sheet && <div className="sheetdock" onClick={() => setSelectedId(null)}><div onClick={(e) => e.stopPropagation()}>{sheet}</div></div>}
+        {sheet && <div className={`sheetdock ${sheetState}`}>{sheet}</div>}
         {draft && (
           <div className="filters-layer" role="dialog" aria-label="Filtry">
             <div className="filters-head">

@@ -1,6 +1,6 @@
 // Komponenty interfejsu na klasach design systemu (src/styles/components.css).
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Place, Route } from "./supabase";
 import Icon from "./Icon";
 import Logo from "./Logo";
@@ -182,21 +182,77 @@ export function PlaceCard(props: {
 
 // ---------- panel miejsca ----------
 
+export type SheetState = "half" | "full";
+
 export function PlaceSheet(props: {
   place: Place; here: LatLng | null; isStop: boolean; bottom: boolean; voivodeship: string | null;
-  navigateHref: string; onClose: () => void; onStop: () => void; onShot: () => void; sessions?: ReactNode;
+  navigateHref: string; onClose: () => void; onStop: () => void; onShot: () => void; onUnmark: () => void;
+  onShowOnMap: () => void; sessions?: ReactNode;
+  /** Telefon: stan 1 (połowa ekranu) albo stan 2 (pełna wysokość), SPEC KA-T5–T8. */
+  state?: SheetState; onState?: (s: SheetState) => void;
 }) {
   const { place } = props;
   const dist = distanceText(place, props.here);
-  const near = props.here !== null && distanceKm(props.here, place) <= 0.5; // KA-M2
+  // KA-M2/M4: który przycisk jest główny, liczymy raz przy otwarciu miejsca; układ nie skacze pod palcem.
+  const nearRef = useRef<{ id: string; near: boolean } | null>(null);
+  if (nearRef.current?.id !== place.id) {
+    nearRef.current = { id: place.id, near: props.here !== null && distanceKm(props.here, place) <= 0.5 };
+  }
+  const near = nearRef.current.near;
+  const [menu, setMenu] = useState<"closed" | "open" | "confirm">("closed");
+  useEffect(() => setMenu("closed"), [place.id]);
+
+  // Przeciąganie uchwytu: w górę rozwija, w dół zwija albo zamyka (KA-T7).
+  const drag = useRef<{ y: number; moved: number } | null>(null);
+  const [offset, setOffset] = useState(0);
+  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, moved: 0 }; (e.target as Element).setPointerCapture(e.pointerId); };
+  const onMove = (e: React.PointerEvent) => {
+    if (!drag.current) return;
+    const dy = e.clientY - drag.current.y;
+    drag.current.moved = dy;
+    setOffset(props.state === "full" ? Math.max(0, dy) : dy);
+  };
+  const onUp = () => {
+    const d = drag.current; drag.current = null; setOffset(0);
+    if (!d || !props.onState) return;
+    if (Math.abs(d.moved) < 6) { props.onState(props.state === "full" ? "half" : "full"); return; } // stuknięcie przełącza
+    if (d.moved < -40) props.onState("full");
+    else if (d.moved > 60) { if (props.state === "full") props.onState("half"); else props.onClose(); }
+  };
+
   return (
-    <aside className={`wn-sheet${props.bottom ? " bottom" : ""}`} aria-label={place.name}>
+    <aside className={`wn-sheet${props.bottom ? ` bottom ${props.state ?? "half"}` : ""}`} aria-label={place.name}
+      style={offset ? { transform: `translateY(${props.state === "full" ? offset : Math.max(offset, -40)}px)`, transition: "none" } : undefined}>
+      {props.bottom && (
+        <div className="wn-sheet-grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+          role="button" aria-label={props.state === "full" ? "Zwiń kartę" : "Rozwiń kartę"}>
+          <div className="wn-sheet-handle" />
+        </div>
+      )}
       <div className="wn-sheet-body">
-        {props.bottom && <div className="wn-sheet-handle" style={{ marginTop: -8 }} />}
         <div className="wn-sheet-top">
           <div className="meta"><Status place={place} /><TypeLabel cat={place.cat} /></div>
-          <div style={{ display: "flex", margin: "-8px -10px 0 0" }}>
+          <div className="tools">
+            {place.shot && (
+              <button className="wn-btn-icon" aria-label="Więcej" aria-expanded={menu !== "closed"} onClick={() => setMenu((m) => (m === "closed" ? "open" : "closed"))}><Icon name="wiecej" l /></button>
+            )}
             <button className="wn-btn-icon" aria-label="Zamknij" onClick={props.onClose}><Icon name="zamknij" l /></button>
+            {menu !== "closed" && (
+              <div className="wn-sheet-menu" role="menu">
+                {menu === "open" ? (
+                  <button role="menuitem" className="danger" onClick={() => setMenu("confirm")}><Icon name="przywroc" />Cofnij oznaczenie</button>
+                ) : (
+                  <div className="confirm">
+                    <strong>Cofnąć oznaczenie?</strong>
+                    <p>Miejsce wróci do zakładki Do zrobienia. Sesje i zdjęcia zostaną w Archiwum.</p>
+                    <div className="row">
+                      <button className="wn-btn secondary" onClick={() => setMenu("closed")}>Anuluj</button>
+                      <button className="wn-btn danger" onClick={() => { setMenu("closed"); props.onUnmark(); }}>Cofnij</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <h2>{place.name}</h2>
           <div className="where"><span>{place.city}</span>{dist && <span className="wn-num">{dist}</span>}</div>
@@ -208,7 +264,10 @@ export function PlaceSheet(props: {
           {place.updated && <><dt>Aktualizacja</dt><dd>{place.updated}</dd></>}
         </dl>
         {place.note && <p className="wn-note">{place.note}</p>}
-        {place.src && <div className="wn-links"><a className="wn-link" href={place.src} target="_blank" rel="noreferrer">Pokaż źródło<Icon name="zrodlo" /></a></div>}
+        <div className="wn-links">
+          <button className="wn-link" onClick={props.onShowOnMap}>Pokaż na mapie<Icon name="mapa" /></button>
+          {place.src && <a className="wn-link" href={place.src} target="_blank" rel="noreferrer">Pokaż źródło<Icon name="zrodlo" /></a>}
+        </div>
         {props.sessions}
       </div>
       <div className="wn-sheet-actions">

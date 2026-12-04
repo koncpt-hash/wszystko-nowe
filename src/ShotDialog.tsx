@@ -14,7 +14,6 @@ export default function ShotDialog(props: {
   /** Dokładanie zdjęć do istniejącej sesji: data jest stała. */
   session?: PhotoSession;
   onSave: (shotOn: string, files: File[], onProgress: (done: number) => void) => Promise<string | null>;
-  onUnmark: () => void;
   onClose: () => void;
 }) {
   const today = useMemo(() => isoDay(new Date()), []);
@@ -81,9 +80,6 @@ export default function ShotDialog(props: {
         {err && <p className="err" role="alert">{err}</p>}
 
         <div className="actions">
-          {props.place.shot && !props.session && !busy && (
-            <button className="wn-link" onClick={() => { props.onUnmark(); props.onClose(); }}>Cofnij oznaczenie</button>
-          )}
           <span className="spacer" />
           <button className="wn-btn secondary" disabled={busy} onClick={props.onClose}>Anuluj</button>
           <button className="wn-btn primary" disabled={busy} onClick={save}>
