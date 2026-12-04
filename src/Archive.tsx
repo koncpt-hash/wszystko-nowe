@@ -113,8 +113,10 @@ export function Archive(props: {
   const [year, setYear] = useState("");
   const [cat, setCat] = useState("");
   const [voiv, setVoiv] = useState("");
+  const [sort, setSort] = useState<"shot_on" | "created_at">("shot_on");
 
-  const all = props.sessions.filter((s) => byId.has(s.place_id)).sort(newestFirst);
+  const all = props.sessions.filter((s) => byId.has(s.place_id))
+    .sort(sort === "created_at" ? (a, b) => b.created_at.localeCompare(a.created_at) : newestFirst);
   const years = [...new Set(all.map((s) => s.shot_on.slice(0, 4)))].sort().reverse();
   const cats = [...new Set(all.map((s) => byId.get(s.place_id)!.cat))].sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), "pl"));
   const voivs = [...new Set(all.map((s) => byId.get(s.place_id)!.voivodeship).filter((v): v is NonNullable<typeof v> => !!v))].sort((a, b) => a.localeCompare(b, "pl"));
@@ -148,6 +150,13 @@ export function Archive(props: {
         <select aria-label="Województwo" value={voiv} onChange={(e) => setVoiv(e.target.value)}>
           <option value="">Każde województwo</option>{voivs.map((v) => <option key={v} value={v}>{v}</option>)}
         </select>
+        <span className="sort">
+          <label htmlFor="archive-sort">Sortuj:</label>
+          <select id="archive-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+            <option value="shot_on">Data sesji (najnowsze)</option>
+            <option value="created_at">Data oznaczenia (najnowsze)</option>
+          </select>
+        </span>
         {(year || cat || voiv) && <button className="wn-link" onClick={() => { setYear(""); setCat(""); setVoiv(""); }}>Wyczyść filtry</button>}
       </div>}
       <div className="body">

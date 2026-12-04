@@ -11,7 +11,7 @@ export const DEMO = import.meta.env.DEV && new URLSearchParams(window.location.s
 export const STOP_LIMIT = 10;
 
 export type Photo = { id: string; path: string; width: number | null; height: number | null; full: string; thumb: string };
-export type PhotoSession = { id: string; place_id: string; shot_on: string; note: string | null; photos: Photo[] };
+export type PhotoSession = { id: string; place_id: string; shot_on: string; note: string | null; created_at: string; photos: Photo[] };
 
 /** Miniatura leży obok zdjęcia: …/001-nazwa.jpg → …/001-nazwa.t.jpg (starsze zdjęcia jej nie mają). */
 export const thumbPath = (path: string) => path.replace(/(\.[^./]+)?$/, ".t.jpg");
@@ -36,7 +36,7 @@ export function useAtlasData() {
 
   /** Sesje ze zdjęciami i podpisanymi linkami do prywatnego magazynu (ważne godzinę). */
   const loadSessions = useCallback(async () => {
-    const { data } = await supabase.from("photo_sessions").select("id, place_id, shot_on, note, photos(id, path, width, height, created_at)");
+    const { data } = await supabase.from("photo_sessions").select("id, place_id, shot_on, note, created_at, photos(id, path, width, height, created_at)");
     if (!data) return;
     const rows = data as unknown as (Omit<PhotoSession, "photos"> & { photos: (Omit<Photo, "full" | "thumb"> & { created_at: string })[] })[];
     const paths = rows.flatMap((r) => r.photos.flatMap((ph) => [ph.path, thumbPath(ph.path)]));
@@ -110,7 +110,7 @@ export function useAtlasData() {
       }
       setSessions((cur) => sessionId
         ? cur.map((x) => (x.id === sessionId ? { ...x, photos: [...x.photos, ...photos] } : x))
-        : [...cur, { id, place_id: placeId, shot_on: shotOn, note: null, photos }]);
+        : [...cur, { id, place_id: placeId, shot_on: shotOn, note: null, created_at: new Date().toISOString(), photos }]);
       markShot(); return null;
     }
     let id = sessionId;
