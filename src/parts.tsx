@@ -210,6 +210,16 @@ export function PlaceSheet(props: {
     onState: (st) => props.onState?.(st), onClose: props.onClose,
   });
 
+  // Krzyżyk na telefonie: karta zjeżdża w dół, potem się zamyka (lustro wjazdu od dołu).
+  const close = () => {
+    const node = sheetRef.current;
+    if (!props.bottom || !node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { props.onClose(); return; }
+    node.style.animation = "none";
+    node.style.transition = "transform 220ms cubic-bezier(.4, 0, 1, 1)";
+    node.style.transform = "translateY(100%)";
+    window.setTimeout(props.onClose, 220);
+  };
+
   return (
     <aside ref={sheetRef} className={`wn-sheet${props.bottom ? ` bottom ${props.state ?? "half"}` : ""}`} aria-label={place.name}>
       {props.bottom && (
@@ -225,7 +235,7 @@ export function PlaceSheet(props: {
             {place.shot && (
               <button className="wn-btn-icon" aria-label="Więcej" aria-expanded={menu !== "closed"} onClick={() => setMenu((m) => (m === "closed" ? "open" : "closed"))}><Icon name="wiecej" l /></button>
             )}
-            <button className="wn-btn-icon" aria-label="Zamknij" onClick={props.onClose}><Icon name="zamknij" l /></button>
+            <button className="wn-btn-icon" aria-label="Zamknij" onClick={close}><Icon name="zamknij" l /></button>
             {menu !== "closed" && (
               <div className="wn-sheet-menu" role="menu">
                 {menu === "open" ? (
