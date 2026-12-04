@@ -234,3 +234,8 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .route-choice .stack { margin-top: var(--space-2); }
 .route-choice { min-width: 0; }
 .route-choice .wn-btn { white-space: normal; height: auto; min-height: var(--size-button); padding-top: 10px; padding-bottom: 10px; text-align: center; }
+
+/* Adres z wyszukiwarki (KA-S3): celownik w kolorze tekstu, odróżnia się od pinezek miejsc. */
+.addr-pin { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 3px var(--ink), var(--shadow-panel); display: grid; place-items: center; cursor: default; animation: wn-addr-in 320ms cubic-bezier(.2, .8, .2, 1) both; }
+.addr-pin::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+@keyframes wn-addr-in { from { scale: .4; opacity: 0; } }

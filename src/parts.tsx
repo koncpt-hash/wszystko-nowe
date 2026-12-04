@@ -9,6 +9,7 @@ import { openingKey } from "./logic/dates";
 import { distanceKm, formatDistance, type LatLng } from "./logic/geo";
 import { categoryLabel, STATUS_LABEL } from "./logic/labels";
 import { TAB_LABEL, TABS, type Chip, type Tab } from "./logic/filters";
+import type { Address } from "./geocode";
 import { OTHER_TAB_HINT, NOTHING_FOUND, type Suggestion } from "./logic/search";
 
 const MONTHS = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
@@ -73,7 +74,9 @@ export function UpcomingStrip({ places, reviewed, onPick }: { places: Place[]; r
 export function Search(props: {
   value: string; onChange: (v: string) => void; onSubmit: () => void; onClear: () => void;
   suggestions: Suggestion[]; onPick: (p: Place) => void; open: boolean; autoFocus?: boolean;
+  addresses: Address[]; addressesLoading: boolean; onPickAddress: (a: Address) => void;
 }) {
+  const nothing = !props.suggestions.length && !props.addresses.length;
   return (
     <div className="search">
       <form className="wn-search" onSubmit={(e) => { e.preventDefault(); props.onSubmit(); }} role="search">
@@ -83,7 +86,7 @@ export function Search(props: {
       </form>
       {props.open && props.value.trim() && (
         <div className="wn-suggest" role="listbox">
-          {props.suggestions.length ? (
+          {props.suggestions.length > 0 && (
             <>
               <h4>Miejsca</h4>
               {props.suggestions.map(({ place, otherTab }) => (
@@ -94,9 +97,20 @@ export function Search(props: {
                 </button>
               ))}
             </>
-          ) : (
-            <h4>{NOTHING_FOUND}</h4>
           )}
+          {props.addresses.length > 0 && (
+            <>
+              <h4>Adresy i miejscowości</h4>
+              {props.addresses.map((a) => (
+                <button key={a.id} role="option" aria-selected="false" className="addr" onMouseDown={(e) => e.preventDefault()} onClick={() => props.onPickAddress(a)}>
+                  <span className="t">{a.label}</span>
+                  {a.sub && <span className="s">{a.sub}</span>}
+                  <span className="hint">przesuń mapę</span>
+                </button>
+              ))}
+            </>
+          )}
+          {nothing && <h4>{props.addressesLoading ? "Szukam adresów…" : NOTHING_FOUND}</h4>}
         </div>
       )}
     </div>

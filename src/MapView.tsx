@@ -8,6 +8,8 @@ import type { LatLng } from "./logic/geo";
 import { buildStyle, pinImages, placesGeoJSON } from "./mapStyle";
 import Icon from "./Icon";
 
+export type AddressTarget = { lng: number; lat: number; bbox: [number, number, number, number] | null; label: string; n: number };
+
 const POLAND: LngLatBoundsLike = [[14.07, 49.0], [24.15, 54.9]];
 
 type Props = {
@@ -18,6 +20,8 @@ type Props = {
   here: LatLng | null;
   /** Zmiana `focus.n` przesuwa mapę na miejsce (np. z paska Nadchodzące). */
   focus: { id: string; n: number } | null;
+  /** Adres z wyszukiwarki: zmiana `target.n` przesuwa mapę i stawia znacznik (KA-S3). */
+  target: AddressTarget | null;
   onSelect: (id: string) => void;
   /** Część mapy zasłonięta przez panel miejsca (px): z prawej na desktopie, od dołu na telefonie. */
   inset: { right: number; bottom: number };
@@ -134,6 +138,24 @@ export default function MapView(props: Props) {
       m.flyTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 11), duration: 700, padding: { top: 0, left: 0, right, bottom } });
     }
   }, [props.focus?.n]);
+
+  // Adres z wyszukiwarki: przelot do punktu albo do zasięgu miejscowości, znacznik w środku.
+  const marker = useRef<maplibregl.Marker | null>(null);
+  useEffect(() => {
+    const m = map.current, t = props.target;
+    marker.current?.remove(); marker.current = null;
+    if (!m || !t) return;
+    const { right, bottom } = latest.current.inset;
+    const padding = { top: 48, left: 48, right: right + 48, bottom: bottom + 48 };
+    if (t.bbox) m.fitBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding, maxZoom: 12, duration: 800 });
+    else m.flyTo({ center: [t.lng, t.lat], zoom: Math.max(m.getZoom(), 15), duration: 800, padding: { top: 0, left: 0, right, bottom } });
+    const el = document.createElement("div");
+    el.className = "addr-pin";
+    el.setAttribute("aria-label", t.label);
+    el.title = t.label;
+    marker.current = new maplibregl.Marker({ element: el }).setLngLat([t.lng, t.lat]).addTo(m);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.target?.n]);
 
   const locate = () => {
     const m = map.current, h = latest.current.here;

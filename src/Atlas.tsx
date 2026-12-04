@@ -18,7 +18,8 @@ import Import from "./Import";
 import ShotDialog from "./ShotDialog";
 import { Archive, dmy, SessionStrip, Viewer, type ViewerState } from "./Archive";
 import type { PhotoSession } from "./data";
-import MapView from "./MapView";
+import MapView, { type AddressTarget } from "./MapView";
+import { useAddresses, type Address } from "./geocode";
 import {
   AppleRouteChoice, Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option, type SheetState,
 } from "./parts";
@@ -91,6 +92,7 @@ export default function Atlas() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [phoneSearch, setPhoneSearch] = useState(false);
+  const [target, setTarget] = useState<AddressTarget | null>(null); // adres z wyszukiwarki (KA-S3)
   const [draft, setDraft] = useState<Filters | null>(null); // warstwa filtrów na telefonie
   const touched = useRef(false);
   const now = useMemo(() => new Date(), []);
@@ -108,6 +110,7 @@ export default function Atlas() {
 
   const here = located.position;
   const ctx: Context = { now, routes, routeRadiusKm: 10 };
+  const { addresses, loading: addressesLoading } = useAddresses(suggestOpen ? query : "", here);
 
   if (error) return <main className="wn-app center"><p className="err">Nie udało się wczytać bazy: {error}</p></main>;
   if (!places) return <main className="wn-app center"><p className="wn-muted">Ładuję atlas…</p></main>;
@@ -142,12 +145,19 @@ export default function Atlas() {
   const onUnmark = async (id: string) => { const msg = await unmarkShot(id); if (msg) setNotice(msg); };
   const chooseNav = async (app: NavApp) => { setMenuOpen(false); const msg = await setNavApp(app); setNotice(msg ?? `Nawigacja: ${NAV_APP_LABEL[app]}`); };
   const pickSuggestion = (p: Place) => { act({ type: "pickSuggestion", place: p }); open(p); };
+  // Adres przesuwa mapę, nie zmienia filtrów ani listy (KA-S3).
+  const pickAddress = (a: Address) => {
+    setSuggestOpen(false); setPhoneSearch(false); setSelectedId(null);
+    if (phone) setPhoneView("map");
+    setTarget((t) => ({ lng: a.lng, lat: a.lat, bbox: a.bbox, label: a.label, n: (t?.n ?? 0) + 1 }));
+  };
   const submitSearch = () => { act({ type: "setSearch", query }); setSuggestOpen(false); setPhoneSearch(false); };
-  const clearSearch = () => { setQuery(""); act({ type: "setSearch", query: null }); };
+  const clearSearch = () => { setQuery(""); setTarget(null); act({ type: "setSearch", query: null }); };
 
   const search = (
     <Search value={query} onChange={(v) => { setQuery(v); setSuggestOpen(true); }} onSubmit={submitSearch} onClear={clearSearch}
-      suggestions={suggestions} onPick={pickSuggestion} open={suggestOpen} autoFocus={phone && phoneSearch} />
+      suggestions={suggestions} onPick={pickSuggestion} open={suggestOpen}
+      addresses={addresses} addressesLoading={addressesLoading} onPickAddress={pickAddress} autoFocus={phone && phoneSearch} />
   );
 
   const sortRow = (
@@ -181,7 +191,7 @@ export default function Atlas() {
   const mapArea = (
     <div className="mapzone">
       <MapView places={onMap} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
-        focus={focus} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
+        focus={focus} target={target} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
     </div>
   );
 
