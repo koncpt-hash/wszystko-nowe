@@ -223,3 +223,8 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone .wn-viewer .nav.next { transform: rotate(-90deg); }
 .wn-archive .filters .sort { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto; order: 9; font: 500 13px/18px var(--font-text); color: var(--ink-muted); }
 .phone .wn-archive .filters .sort { margin-left: 0; }
+
+/* Karta wjeżdża od dołu przy otwarciu; przy podmianie miejsca (KA-T6) zostaje na miejscu. */
+@keyframes wn-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+.sheetdock .wn-sheet { animation: wn-sheet-in .32s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .sheetdock .wn-sheet { animation: none; } }
