@@ -99,9 +99,10 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone .stopsdock { position: fixed; }
 /* Karta miejsca od dołu: stan 1 (połowa ekranu, mapa nad nią zostaje klikalna) i stan 2 (pełna wysokość). */
 .sheetdock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: flex-end; pointer-events: none; }
-.sheetdock .wn-sheet { width: 100%; pointer-events: auto; transition: height .22s cubic-bezier(.2, .8, .2, 1), transform .22s cubic-bezier(.2, .8, .2, 1); }
+.sheetdock .wn-sheet { width: 100%; pointer-events: auto; transition: height .24s cubic-bezier(.2, .8, .2, 1); will-change: height; }
+/* Te same ułamki co SHEET_HALF i SHEET_FULL w sheetDrag.ts. */
 .sheetdock.half .wn-sheet { height: 50dvh; }
-.sheetdock.full .wn-sheet { height: calc(100dvh - max(var(--space-3), env(safe-area-inset-top))); }
+.sheetdock.full .wn-sheet { height: 80dvh; }
 .sheetdock .wn-sheet-actions { padding-bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
 
 .filters-layer { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--ground); }

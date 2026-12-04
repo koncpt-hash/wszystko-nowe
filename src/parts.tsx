@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Place, Route } from "./supabase";
 import Icon from "./Icon";
 import Logo from "./Logo";
+import { useSheetDrag, type SheetState } from "./sheetDrag";
 import { openingKey } from "./logic/dates";
 import { distanceKm, formatDistance, type LatLng } from "./logic/geo";
 import { categoryLabel, STATUS_LABEL } from "./logic/labels";
@@ -182,7 +183,7 @@ export function PlaceCard(props: {
 
 // ---------- panel miejsca ----------
 
-export type SheetState = "half" | "full";
+export type { SheetState };
 
 export function PlaceSheet(props: {
   place: Place; here: LatLng | null; isStop: boolean; bottom: boolean; voivodeship: string | null;
@@ -202,29 +203,17 @@ export function PlaceSheet(props: {
   const [menu, setMenu] = useState<"closed" | "open" | "confirm">("closed");
   useEffect(() => setMenu("closed"), [place.id]);
 
-  // Przeciąganie uchwytu: w górę rozwija, w dół zwija albo zamyka (KA-T7).
-  const drag = useRef<{ y: number; moved: number } | null>(null);
-  const [offset, setOffset] = useState(0);
-  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, moved: 0 }; (e.target as Element).setPointerCapture(e.pointerId); };
-  const onMove = (e: React.PointerEvent) => {
-    if (!drag.current) return;
-    const dy = e.clientY - drag.current.y;
-    drag.current.moved = dy;
-    setOffset(props.state === "full" ? Math.max(0, dy) : dy);
-  };
-  const onUp = () => {
-    const d = drag.current; drag.current = null; setOffset(0);
-    if (!d || !props.onState) return;
-    if (Math.abs(d.moved) < 6) { props.onState(props.state === "full" ? "half" : "full"); return; } // stuknięcie przełącza
-    if (d.moved < -40) props.onState("full");
-    else if (d.moved > 60) { if (props.state === "full") props.onState("half"); else props.onClose(); }
-  };
+  // Gesty karty na telefonie: idzie za palcem, dociąga do stanu albo zamyka (sheetDrag.ts).
+  const sheetRef = useRef<HTMLElement>(null);
+  const gripMouse = useSheetDrag(sheetRef, {
+    enabled: props.bottom, state: props.state ?? "half",
+    onState: (st) => props.onState?.(st), onClose: props.onClose,
+  });
 
   return (
-    <aside className={`wn-sheet${props.bottom ? ` bottom ${props.state ?? "half"}` : ""}`} aria-label={place.name}
-      style={offset ? { transform: `translateY(${props.state === "full" ? offset : Math.max(offset, -40)}px)`, transition: "none" } : undefined}>
+    <aside ref={sheetRef} className={`wn-sheet${props.bottom ? ` bottom ${props.state ?? "half"}` : ""}`} aria-label={place.name}>
       {props.bottom && (
-        <div className="wn-sheet-grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+        <div className="wn-sheet-grip" {...gripMouse}
           role="button" aria-label={props.state === "full" ? "Zwiń kartę" : "Rozwiń kartę"}>
           <div className="wn-sheet-handle" />
         </div>
