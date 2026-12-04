@@ -11,7 +11,25 @@ export const DEMO = import.meta.env.DEV && new URLSearchParams(window.location.s
 export const STOP_LIMIT = 10;
 
 export type Photo = { id: string; path: string; width: number | null; height: number | null; full: string; thumb: string };
-export type PhotoSession = { id: string; place_id: string; shot_on: string; note: string | null; created_at: string; photos: Photo[] };
+/** `photos` są ułożone okładką do przodu; bez wybranej okładki okładką jest pierwsze zdjęcie. */
+export type PhotoSession = { id: string; place_id: string; shot_on: string; note: string | null; created_at: string; cover_photo_id: string | null; photos: Photo[] };
+
+/** Zmiany z okna sesji: nowa sesja albo edycja istniejącej (SPEC: Sesja zdjęciowa). */
+export type SessionInput = {
+  placeId: string;
+  session?: PhotoSession;
+  shotOn: string;
+  note: string;
+  files: File[];
+  removeIds: string[];
+  /** Wybrana okładka: istniejące zdjęcie albo numer nowego pliku na liście `files`; brak = bez zmiany. */
+  cover?: { photoId: string } | { fileIndex: number };
+};
+
+const coverFirst = (photos: Photo[], coverId: string | null) => {
+  const i = coverId ? photos.findIndex((p) => p.id === coverId) : -1;
+  return i > 0 ? [photos[i], ...photos.slice(0, i), ...photos.slice(i + 1)] : photos;
+};
 
 /** Miniatura leży obok zdjęcia: …/001-nazwa.jpg → …/001-nazwa.t.jpg (starsze zdjęcia jej nie mają). */
 export const thumbPath = (path: string) => path.replace(/(\.[^./]+)?$/, ".t.jpg");
@@ -37,7 +55,7 @@ export function useAtlasData() {
 
   /** Sesje ze zdjęciami i podpisanymi linkami do prywatnego magazynu (ważne godzinę). */
   const loadSessions = useCallback(async () => {
-    const { data } = await supabase.from("photo_sessions").select("id, place_id, shot_on, note, created_at, photos(id, path, width, height, created_at)");
+    const { data } = await supabase.from("photo_sessions").select("*, photos(id, path, width, height, created_at)");
     if (!data) return;
     const rows = data as unknown as (Omit<PhotoSession, "photos"> & { photos: (Omit<Photo, "full" | "thumb"> & { created_at: string })[] })[];
     const paths = rows.flatMap((r) => r.photos.flatMap((ph) => [ph.path, thumbPath(ph.path)]));
@@ -46,12 +64,14 @@ export function useAtlasData() {
       const { data: signed } = await supabase.storage.from("photos").createSignedUrls(paths.slice(i, i + 200), 3600);
       for (const u of signed ?? []) if (u.signedUrl && u.path) urls.set(u.path, u.signedUrl);
     }
+    // Bez kolumny cover_photo_id w bazie (przed migracją) okładką jest pierwsze zdjęcie.
     setSessions(rows.map((r) => ({
       ...r,
-      photos: [...r.photos].sort((a, b) => a.path.localeCompare(b.path)).map((ph) => {
+      cover_photo_id: r.cover_photo_id ?? null,
+      photos: coverFirst([...r.photos].sort((a, b) => a.path.localeCompare(b.path)).map((ph) => {
         const full = urls.get(ph.path) ?? "";
         return { id: ph.id, path: ph.path, width: ph.width, height: ph.height, full, thumb: urls.get(thumbPath(ph.path)) ?? full };
-      }),
+      }), r.cover_photo_id ?? null),
     })));
   }, []);
 
@@ -96,31 +116,57 @@ export function useAtlasData() {
   }, [loadStops]);
 
   /**
-   * Zapisuje sesję zdjęciową z wybraną datą i zdjęciami; miejsce staje się sfotografowane.
-   * Z `sessionId` dokłada zdjęcia do istniejącej sesji (skrót „Dodaj zdjęcia” w Archiwum).
+   * Zapisuje sesję z okna sesji: nową (miejsce staje się sfotografowane) albo zmiany istniejącej
+   * (data, notatka, okładka, usunięte i dodane zdjęcia).
    */
-  const saveSession = useCallback(async (placeId: string, shotOn: string, files: File[], onProgress: (done: number) => void, sessionId?: string): Promise<string | null> => {
+  const saveSession = useCallback(async (input: SessionInput, onProgress: (done: number) => void): Promise<string | null> => {
+    const { placeId, session, shotOn, files, removeIds } = input;
+    const note = input.note.trim() || null;
     const markShot = () => setPlaces((cur) => cur && cur.map((p) => (p.id === placeId ? { ...p, shot: true } : p)));
+    const pickCover = (kept: Photo[], added: Photo[]): string | null => {
+      const c = input.cover;
+      const id = !c ? session?.cover_photo_id ?? null : "photoId" in c ? c.photoId : added[c.fileIndex]?.id ?? null;
+      return id && (kept.some((p) => p.id === id) || added.some((p) => p.id === id)) ? id : null;
+    };
+
     if (DEMO) {
-      const id = sessionId ?? crypto.randomUUID();
-      const photos: Photo[] = [];
+      const added: Photo[] = [];
       for (let i = 0; i < files.length; i++) {
         await new Promise((r) => setTimeout(r, 150));
         const url = URL.createObjectURL(files[i]);
-        photos.push({ id: crypto.randomUUID(), path: files[i].name, width: null, height: null, full: url, thumb: url });
+        added.push({ id: crypto.randomUUID(), path: files[i].name, width: null, height: null, full: url, thumb: url });
         onProgress(i + 1);
       }
-      setSessions((cur) => sessionId
-        ? cur.map((x) => (x.id === sessionId ? { ...x, photos: [...x.photos, ...photos] } : x))
-        : [...cur, { id, place_id: placeId, shot_on: shotOn, note: null, created_at: new Date().toISOString(), photos }]);
-      markShot(); return null;
+      const kept = (session?.photos ?? []).filter((p) => !removeIds.includes(p.id));
+      const cover = pickCover(kept, added);
+      const next: PhotoSession = {
+        id: session?.id ?? crypto.randomUUID(), place_id: placeId, shot_on: shotOn, note, cover_photo_id: cover,
+        created_at: session?.created_at ?? new Date().toISOString(), photos: coverFirst([...kept, ...added], cover),
+      };
+      setSessions((cur) => (session ? cur.map((x) => (x.id === session.id ? next : x)) : [...cur, next]));
+      if (!session) markShot();
+      return null;
     }
-    let id = sessionId;
+
+    let id = session?.id;
     if (!id) {
-      const { data: session, error } = await supabase.from("photo_sessions").insert({ place_id: placeId, shot_on: shotOn }).select("id").single();
-      if (error || !session) return `Nie udało się zapisać sesji: ${error?.message ?? "brak odpowiedzi"}`;
-      id = session.id as string;
+      const { data: row, error } = await supabase.from("photo_sessions").insert({ place_id: placeId, shot_on: shotOn, note }).select("id").single();
+      if (error || !row) return `Nie udało się zapisać sesji: ${error?.message ?? "brak odpowiedzi"}`;
+      id = row.id as string;
+    } else if (shotOn !== session!.shot_on || note !== session!.note) {
+      const { error } = await supabase.from("photo_sessions").update({ shot_on: shotOn, note }).eq("id", id);
+      if (error) return `Nie udało się zapisać sesji: ${error.message}`;
     }
+
+    const problems: string[] = [];
+    if (session && removeIds.length) {
+      const gone = session.photos.filter((p) => removeIds.includes(p.id));
+      const { error } = await supabase.from("photos").delete().in("id", removeIds);
+      if (error) problems.push(`nie usunięto zdjęć (${error.message})`);
+      else await supabase.storage.from("photos").remove(gone.flatMap((p) => [p.path, thumbPath(p.path)]));
+    }
+
+    const added: Photo[] = [];
     const failed: string[] = [];
     const stamp = Date.now().toString(36);
     for (let i = 0; i < files.length; i++) {
@@ -130,19 +176,42 @@ export function useAtlasData() {
         const up = await supabase.storage.from("photos").upload(path, img.blob, { contentType: img.blob.type, upsert: false });
         if (up.error) throw up.error;
         if (img.thumb) await supabase.storage.from("photos").upload(thumbPath(path), img.thumb, { contentType: "image/jpeg", upsert: true });
-        const row = await supabase.from("photos").insert({ session_id: id, path, width: img.width, height: img.height });
+        const row = await supabase.from("photos").insert({ session_id: id, path, width: img.width, height: img.height }).select("id").single();
         if (row.error) throw row.error;
+        added.push({ id: row.data.id as string, path, width: img.width, height: img.height, full: "", thumb: "" });
       } catch { failed.push(files[i].name); }
       onProgress(i + 1);
     }
-    if (!sessionId) {
-      const { error: e2 } = await supabase.from("places").update({ shot: true }).eq("id", placeId);
-      if (e2) { loadPlaces(); loadSessions(); return `Sesja zapisana, ale nie udało się oznaczyć miejsca: ${e2.message}`; }
-      markShot();
+    if (failed.length) problems.push(`nie wysłano ${failed.length} z ${files.length} zdjęć: ${failed.join(", ")}`);
+
+    const kept = (session?.photos ?? []).filter((p) => !removeIds.includes(p.id));
+    const cover = pickCover(kept, added);
+    if (cover !== (session?.cover_photo_id ?? null)) {
+      const { error } = await supabase.from("photo_sessions").update({ cover_photo_id: cover }).eq("id", id);
+      if (error) problems.push(/cover_photo_id/.test(error.message)
+        ? "okładka wymaga aktualizacji bazy (kolumna cover_photo_id), do tego czasu okładką jest pierwsze zdjęcie"
+        : `nie zapisano okładki (${error.message})`);
+    }
+
+    if (!session) {
+      const { error } = await supabase.from("places").update({ shot: true }).eq("id", placeId);
+      if (error) problems.push(`nie udało się oznaczyć miejsca (${error.message})`);
+      else markShot();
     }
     await loadSessions();
-    return failed.length ? `Nie wysłano ${failed.length} z ${files.length} zdjęć: ${failed.join(", ")}` : null;
+    if (!session) loadPlaces();
+    return problems.length ? `Sesja zapisana, ale ${problems.join("; ")}` : null;
   }, [loadPlaces, loadSessions]);
+
+  /** Usuwa sesję razem ze zdjęciami. Miejsce zostaje sfotografowane; oznaczenie cofa się w menu ⋯. */
+  const deleteSession = useCallback(async (session: PhotoSession): Promise<string | null> => {
+    setSessions((cur) => cur.filter((x) => x.id !== session.id));
+    if (DEMO) return null;
+    const { error } = await supabase.from("photo_sessions").delete().eq("id", session.id);
+    if (error) { loadSessions(); return `Nie udało się usunąć sesji: ${error.message}`; }
+    if (session.photos.length) await supabase.storage.from("photos").remove(session.photos.flatMap((p) => [p.path, thumbPath(p.path)]));
+    return null;
+  }, [loadSessions]);
 
   /** Cofa oznaczenie; sesje i zdjęcia zostają w archiwum. */
   const unmarkShot = useCallback(async (placeId: string): Promise<string | null> => {
@@ -165,7 +234,7 @@ export function useAtlasData() {
   const lastSession = new Map<string, string>();
   for (const s of sessions) if ((lastSession.get(s.place_id) ?? "") < s.shot_on) lastSession.set(s.place_id, s.shot_on);
 
-  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession };
+  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, unmarkShot, lastSession };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };

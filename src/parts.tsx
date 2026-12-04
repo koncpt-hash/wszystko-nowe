@@ -171,7 +171,7 @@ export function FilterGroup({ title, options, onToggle }: { title: string; optio
 // ---------- karta miejsca w liście ----------
 
 export function PlaceCard(props: {
-  place: Place; here: LatLng | null; selected: boolean; isStop: boolean; lastSession?: string;
+  place: Place; here: LatLng | null; selected: boolean; isStop: boolean; lastSession?: string; noPhotos?: boolean;
   onOpen: () => void; onStop: () => void; onHover?: (on: boolean) => void;
 }) {
   const { place } = props;
@@ -188,7 +188,7 @@ export function PlaceCard(props: {
       <h3 className="name">{place.name}</h3>
       {place.city && <span className="city">{place.city}</span>}
       <div className="foot">
-        <span>{place.shot && props.lastSession ? `sesja ${props.lastSession}` : place.date}</span>
+        <span>{place.shot && props.lastSession ? `sesja ${props.lastSession}` : place.date}{props.noPhotos && <span className="nophotos">brak zdjęć</span>}</span>
         {dist && <span className="dist">{dist}</span>}
       </div>
     </article>

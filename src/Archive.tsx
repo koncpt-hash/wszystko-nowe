@@ -31,7 +31,7 @@ export type ViewerState = { session: PhotoSession; index: number };
 
 const STRIP_MAX = 8;
 
-export function SessionStrip(props: { sessions: PhotoSession[]; onOpen: (v: ViewerState) => void; onAddPhotos: (s: PhotoSession) => void }) {
+export function SessionStrip(props: { sessions: PhotoSession[]; onOpen: (v: ViewerState) => void; onEdit: (s: PhotoSession) => void }) {
   if (!props.sessions.length) return null;
   return (
     <section className="wn-sessions" aria-label="Sesje zdjęciowe">
@@ -40,7 +40,11 @@ export function SessionStrip(props: { sessions: PhotoSession[]; onOpen: (v: View
         const extra = s.photos.length - STRIP_MAX;
         return (
           <div key={s.id} className="wn-session">
-            <div className="head"><span className="wn-num">{dmy(s.shot_on)}</span><span>{photosLabel(s.photos.length)}</span></div>
+            <div className="head">
+              <span className="wn-num">{dmy(s.shot_on)}</span><span>{photosLabel(s.photos.length)}</span>
+              <button className="wn-link edit" onClick={() => props.onEdit(s)} aria-label={`Edytuj sesję z ${dmy(s.shot_on)}`}>Edytuj</button>
+            </div>
+            {s.note && <p className="note">{s.note}</p>}
             {s.photos.length ? (
               <div className="thumbs">
                 {s.photos.slice(0, STRIP_MAX).map((ph, i) => (
@@ -51,7 +55,7 @@ export function SessionStrip(props: { sessions: PhotoSession[]; onOpen: (v: View
                 ))}
               </div>
             ) : (
-              <button className="wn-link" onClick={() => props.onAddPhotos(s)}>Dodaj zdjęcia</button>
+              <button className="wn-link" onClick={() => props.onEdit(s)}>Dodaj zdjęcia</button>
             )}
           </div>
         );
@@ -107,7 +111,7 @@ export function Viewer(props: { state: ViewerState; place?: Place; onClose: () =
 
 export function Archive(props: {
   sessions: PhotoSession[]; places: Place[];
-  onOpen: (v: ViewerState) => void; onAddPhotos: (s: PhotoSession) => void; onPlace: (p: Place) => void; onClose: () => void;
+  onOpen: (v: ViewerState) => void; onEdit: (s: PhotoSession) => void; onPlace: (p: Place) => void; onClose: () => void;
 }) {
   const byId = useMemo(() => new Map(props.places.map((p) => [p.id, p])), [props.places]);
   const [year, setYear] = useState("");
@@ -174,14 +178,16 @@ export function Archive(props: {
                   ) : (
                     <div className="cover empty">
                       <span>brak zdjęć</span>
-                      <button className="wn-btn secondary" onClick={() => props.onAddPhotos(s)}><Icon name="zdjecia" l />Dodaj zdjęcia</button>
+                      <button className="wn-btn secondary" onClick={() => props.onEdit(s)}><Icon name="zdjecia" l />Dodaj zdjęcia</button>
                     </div>
                   )}
                   <button className="info" onClick={() => props.onPlace(p)}>
                     <span className="name">{p.name}</span>
                     <span className="sub"><span className="wn-num">{dmy(s.shot_on)}</span> · {photosLabel(s.photos.length)}</span>
                     {p.city && <span className="sub">{p.city.split(/[,(]/)[0].trim()}</span>}
+                    {s.note && <span className="note">{s.note}</span>}
                   </button>
+                  <button className="wn-btn-icon edit" aria-label={`Edytuj sesję: ${p.name}`} title="Edytuj sesję" onClick={() => props.onEdit(s)}><Icon name="wiecej" /></button>
                 </article>
               );
             })}

@@ -15,7 +15,7 @@ import { searchSuggestions } from "./logic/search";
 import { initialState, reducer, type Action } from "./logic/state";
 import Icon from "./Icon";
 import Import from "./Import";
-import ShotDialog from "./ShotDialog";
+import SessionDialog from "./SessionDialog";
 import { Archive, dmy, SessionStrip, Viewer, type ViewerState } from "./Archive";
 import type { PhotoSession } from "./data";
 import MapView, { type AddressTarget } from "./MapView";
@@ -72,7 +72,7 @@ function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGro
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops, saveSession, unmarkShot, lastSession, sessions, navApp, setNavApp } = useAtlasData();
+  const { places, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, unmarkShot, lastSession, sessions, navApp, setNavApp } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -83,7 +83,7 @@ export default function Atlas() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [shotOpen, setShotOpen] = useState(false);
-  const [addTo, setAddTo] = useState<PhotoSession | null>(null); // „Dodaj zdjęcia” do istniejącej sesji
+  const [editing, setEditing] = useState<PhotoSession | null>(null); // edycja sesji, także skrót „Dodaj zdjęcia”
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [sheetState, setSheetState] = useState<SheetState>("half");
@@ -125,6 +125,7 @@ export default function Atlas() {
   const chips = chipsOf(f, routes);
   const groups = filterGroups(places, draft ?? f, facetCounts(places, state.tab, draft ?? f, ctx), routes);
   const stopIds = new Set(stops.map((s) => s.place_id));
+  const withPhotos = new Set(sessions.filter((s) => s.photos.length).map((s) => s.place_id)); // reszta sfotografowanych: „brak zdjęć”
   const stopPlaces = stops.map((s) => places.find((p) => p.id === s.place_id)).filter((p): p is Place => !!p);
   const selected = places.find((p) => p.id === selectedId) ?? null;
   const reviewed = places.reduce<string | null>((best, p) => {
@@ -174,7 +175,7 @@ export default function Atlas() {
   const cards = list.length ? (
     <div className="cards">
       {list.map((p) => (
-        <PlaceCard key={p.id} place={p} here={here} lastSession={dmy(lastSession.get(p.id))} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
+        <PlaceCard key={p.id} place={p} here={here} lastSession={dmy(lastSession.get(p.id))} noPhotos={p.shot && !withPhotos.has(p.id)} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
           onOpen={() => open(p)} onStop={() => onStop(p.id)} onHover={(on) => setHoveredId(on ? p.id : null)} />
       ))}
     </div>
@@ -200,7 +201,7 @@ export default function Atlas() {
       voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected, navApp)}
       state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)}
       onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)}
-      sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onAddPhotos={setAddTo} />} />
+      sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onEdit={setEditing} />} />
   );
 
   // Trasa przez przystanki zawsze w Google Maps; przy Apple Mapach i kilku przystankach pytamy (KA-C4).
@@ -238,17 +239,18 @@ export default function Atlas() {
     </div>
   );
 
-  const addPlace = addTo && places.find((p) => p.id === addTo.place_id);
-  const shotDialog = addTo && addPlace ? (
-    <ShotDialog place={addPlace} session={addTo} onClose={() => setAddTo(null)}
-      onSave={async (date, files, progress) => saveSession(addPlace.id, date, files, progress, addTo.id)} />
+  const editPlace = editing && places.find((p) => p.id === editing.place_id);
+  const shotDialog = editing && editPlace ? (
+    <SessionDialog key={editing.id} place={editPlace} session={editing} onClose={() => setEditing(null)}
+      onSave={(input, progress) => saveSession({ ...input, placeId: editPlace.id, session: editing }, progress)}
+      onDelete={async () => { const msg = await deleteSession(editing); if (!msg) setNotice("Sesja usunięta"); return msg; }} />
   ) : shotOpen && selected && (
-    <ShotDialog place={selected} onClose={() => setShotOpen(false)}
-      onSave={async (date, files, progress) => saveSession(selected.id, date, files, progress)} />
+    <SessionDialog place={selected} onClose={() => setShotOpen(false)}
+      onSave={(input, progress) => saveSession({ ...input, placeId: selected.id }, progress)} />
   );
 
   const archive = archiveOpen && (
-    <Archive sessions={sessions} places={places} onOpen={setViewer} onAddPhotos={setAddTo} onClose={() => setArchiveOpen(false)}
+    <Archive sessions={sessions} places={places} onOpen={setViewer} onEdit={setEditing} onClose={() => setArchiveOpen(false)}
       onPlace={(p) => { setArchiveOpen(false); open(p); }} />
   );
   const viewerLayer = viewer && (

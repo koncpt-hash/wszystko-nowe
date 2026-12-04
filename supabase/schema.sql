@@ -84,6 +84,10 @@ create table if not exists public.photos (
   created_at  timestamptz default now()
 );
 
+-- Okładka sesji (krok 8); bez niej okładką jest pierwsze zdjęcie.
+alter table public.photo_sessions
+  add column if not exists cover_photo_id uuid references public.photos (id) on delete set null;
+
 create index if not exists photo_sessions_place_idx on public.photo_sessions (place_id);
 create index if not exists photos_session_idx on public.photos (session_id);
 
