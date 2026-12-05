@@ -268,11 +268,11 @@ export function PlaceSheet(props: {
             )}
           </div>
           <h2>{place.name}</h2>
-          <div className="where"><span>{place.city}</span>{dist && <span className="wn-num">{dist}</span>}</div>
         </div>
-        {props.sessions /* zdjęcia z sesji zaraz pod adresem, przed faktami */}
+        {props.sessions /* zdjęcia z sesji pod nazwą, przed faktami (adres jest pierwszym faktem) */}
         {place.approx && <div className="wn-approx-note"><span>Lokalizacja przybliżona</span></div>}
         <dl className="wn-facts">
+          {(place.city || dist) && <><dt className="addr">{place.city}</dt><dd>{dist}</dd></>}
           {place.date && <><dt>Termin</dt><dd>{place.date}</dd></>}
           {props.voivodeship && <><dt>Województwo</dt><dd style={{ fontFamily: "var(--font-text)" }}>{props.voivodeship}</dd></>}
           {place.updated && <><dt>Aktualizacja</dt><dd>{place.updated}</dd></>}
