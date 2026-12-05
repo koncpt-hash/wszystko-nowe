@@ -53,4 +53,8 @@ export type Route = {
   via: string | null;
   order: number;
   points: string;
+  /** Start, punkty pośrednie i meta, z których wyznaczono przebieg; null przy trasach sprzed kroku 10. */
+  waypoints?: Waypoint[] | null;
 };
+
+export type Waypoint = { label: string; lat: number; lng: number };

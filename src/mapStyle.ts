@@ -58,6 +58,8 @@ export function buildStyle(data: FeatureCollection<Point, PinProps>): StyleSpeci
     sources: {
       base: { type: "vector", url: TILES.url },
       places: { type: "geojson", data, cluster: true, clusterMaxZoom: 10, clusterRadius: 42 },
+      // Tryb trasy: linia, pas promienia i start/meta; dane i szerokość pasa ustawia MapView.
+      route: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     },
     layers: [
       { id: "land", type: "background", paint: { "background-color": c.land } },
@@ -86,6 +88,16 @@ export function buildStyle(data: FeatureCollection<Point, PinProps>): StyleSpeci
         },
         minzoom: 5,
         paint: { "text-color": c.label, "text-halo-color": c.land, "text-halo-width": 1.4 } },
+
+      // ---- trasa: pas promienia (status-plan 12%), linia w tuszu, start i meta ----
+      { id: "route-band", type: "line", source: "route", filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": c.plan, "line-opacity": 0.12, "line-width": 0 } },
+      { id: "route-casing", type: "line", source: "route", filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": c.surface, "line-width": lineW(4, 8) } },
+      { id: "route-line", type: "line", source: "route", filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": c.ink, "line-width": lineW(2, 4) } },
+      { id: "route-ends", type: "circle", source: "route", filter: ["==", ["geometry-type"], "Point"],
+        paint: { "circle-radius": 6, "circle-color": ["case", ["==", ["get", "end"], "start"], c.ink, c.surface], "circle-stroke-color": ["case", ["==", ["get", "end"], "start"], c.surface, c.ink], "circle-stroke-width": ["case", ["==", ["get", "end"], "start"], 2, 3] } },
 
       // ---- pinezki ----
       { id: "cluster", type: "circle", source: "places", filter: ["has", "point_count"],

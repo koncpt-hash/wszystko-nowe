@@ -8,7 +8,8 @@ import { useSheetDrag, type SheetState } from "./sheetDrag";
 import { openingKey } from "./logic/dates";
 import { distanceKm, formatDistance, type LatLng } from "./logic/geo";
 import { categoryLabel, STATUS_LABEL } from "./logic/labels";
-import { TAB_LABEL, TABS, type Chip, type Tab } from "./logic/filters";
+import { ROUTE_RADII, TAB_LABEL, TABS, type Chip, type RouteRadius, type Tab } from "./logic/filters";
+import { formatRouteKm, type Direction, type RoutePosition } from "./logic/route";
 import type { Address } from "./geocode";
 import { OTHER_TAB_HINT, NOTHING_FOUND, type Suggestion } from "./logic/search";
 
@@ -150,8 +151,8 @@ export function Chips({ chips, shown, total, onRemove, onClear, onMap }: { chips
 
 export type Option = { key: string; label: string; n: number; checked: boolean; icon?: string };
 
-export function FilterGroup({ title, options, onToggle }: { title: string; options: Option[]; onToggle: (key: string) => void }) {
-  if (!options.length) return null;
+export function FilterGroup({ title, options, onToggle, footer }: { title: string; options: Option[]; onToggle: (key: string) => void; footer?: ReactNode }) {
+  if (!options.length && !footer) return null;
   return (
     <div className="wn-fgroup">
       <h3>{title}</h3>
@@ -164,6 +165,7 @@ export function FilterGroup({ title, options, onToggle }: { title: string; optio
           <span className="n">{o.n}</span>
         </label>
       ))}
+      {footer}
     </div>
   );
 }
@@ -172,6 +174,8 @@ export function FilterGroup({ title, options, onToggle }: { title: string; optio
 
 export function PlaceCard(props: {
   place: Place; here: LatLng | null; selected: boolean; isStop: boolean; lastSession?: string; noPhotos?: boolean;
+  /** Tryb trasy: tabliczka „km 118” i odległość od trasy zamiast odległości ode mnie. */
+  routePos?: RoutePosition;
   onOpen: () => void; onStop: () => void; onHover?: (on: boolean) => void;
 }) {
   const { place } = props;
@@ -187,11 +191,58 @@ export function PlaceCard(props: {
       </button>
       <h3 className="name">{place.name}</h3>
       {place.city && <span className="city">{place.city}</span>}
-      <div className="foot">
-        <span>{place.shot && props.lastSession ? `sesja ${props.lastSession}` : place.date}{props.noPhotos && <span className="nophotos">brak zdjęć</span>}</span>
-        {dist && <span className="dist">{dist}</span>}
-      </div>
+      {props.routePos ? (
+        <div className="foot route">
+          <span className="onroute"><KmSign km={props.routePos.km} /><span>{offRouteText(props.routePos.offKm)}</span></span>
+          <span>{place.shot && props.lastSession ? `sesja ${props.lastSession}` : place.date}</span>
+        </div>
+      ) : (
+        <div className="foot">
+          <span>{place.shot && props.lastSession ? `sesja ${props.lastSession}` : place.date}{props.noPhotos && <span className="nophotos">brak zdjęć</span>}</span>
+          {dist && <span className="dist">{dist}</span>}
+        </div>
+      )}
     </article>
+  );
+}
+
+// ---------- tryb trasy (SPEC: Trasy, RouteMarker) ----------
+
+/** Tabliczka kilometrowa jak słupek przy drodze: „km 118”. */
+export function KmSign({ km }: { km: number }) {
+  return <span className="wn-km" aria-label={`kilometr ${Math.round(km)} trasy`}><small>km</small>{Math.round(km)}</span>;
+}
+
+/** „na trasie” do 300 m, dalej „3,2 km od trasy”. */
+export function offRouteText(km: number): string {
+  return km < 0.3 ? "na trasie" : `${formatDistance(km)} od trasy`;
+}
+
+export function RouteBar(props: {
+  name: string; from: string; to: string; via: string | null; km: number; dir: Direction; radius: RouteRadius; count: number;
+  onDir: (d: Direction) => void; onRadius: (r: RouteRadius) => void; onEdit: () => void;
+}) {
+  const [a, b] = props.dir === "there" ? [props.from, props.to] : [props.to, props.from];
+  return (
+    <div className="wn-routebar">
+      <div className="head">
+        <div className="t">
+          <strong>{props.name}</strong>
+          <span><span className="wn-num">{formatRouteKm(props.km)}</span>{props.via ? ` · przez ${props.via}` : ""}</span>
+        </div>
+        <button className="wn-link" onClick={props.onEdit}>Edytuj</button>
+      </div>
+      <div className="ctl">
+        <div className="wn-seg" role="group" aria-label="Kierunek jazdy">
+          <button aria-pressed={props.dir === "there"} onClick={() => props.onDir("there")}>Tam</button>
+          <button aria-pressed={props.dir === "back"} onClick={() => props.onDir("back")}>Z powrotem</button>
+        </div>
+        <div className="wn-seg" role="group" aria-label="Promień od trasy">
+          {ROUTE_RADII.map((r) => <button key={r} aria-pressed={props.radius === r} onClick={() => props.onRadius(r)}>{r}<span className="u"> km</span></button>)}
+        </div>
+      </div>
+      <p className="note">Kolejność jazdy: {a} → {b} · {props.count} {props.count === 1 ? "miejsce" : props.count % 10 >= 2 && props.count % 10 <= 4 && (props.count % 100 < 10 || props.count % 100 >= 20) ? "miejsca" : "miejsc"} w pasie {props.radius} km</p>
+    </div>
   );
 }
 

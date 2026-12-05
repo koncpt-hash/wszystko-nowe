@@ -3,12 +3,14 @@
 // przyklejony blok sterowania, lista albo mapa, karta miejsca od dołu.
 
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { supabase, VOIVODESHIPS, type Place } from "./supabase";
+import { supabase, VOIVODESHIPS, type Place, type Route } from "./supabase";
 import { NAV_APP_LABEL, navigateUrl, routeUrl, useAtlasData, useLocation, type NavApp } from "./data";
 import {
   activeCount, chips as chipsOf, facetCounts, headerStats, openingYears, resultCount, tabCounts,
-  upcomingBar, visiblePlaces, type Context, type Filters,
+  upcomingBar, visiblePlaces, ROUTE_RADII, type Context, type Filters, type RouteRadius,
 } from "./logic/filters";
+import { routeEnds, routeLengthKm, routeLine, routePositions, sortByRoute, type Direction } from "./logic/route";
+import RouteEditor from "./RouteEditor";
 import { categories, categoryLabel, STATUS_LABEL, STATUSES } from "./logic/labels";
 import { effectiveSort, sortMenu, sortPlaces } from "./logic/sort";
 import { searchSuggestions } from "./logic/search";
@@ -22,7 +24,7 @@ import type { PhotoSession } from "./data";
 import MapView, { type AddressTarget } from "./MapView";
 import { useAddresses, type Address } from "./geocode";
 import {
-  AppleRouteChoice, Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, Search, StopsBar, Tabs, UpcomingStrip, type Option, type SheetState,
+  AppleRouteChoice, Chips, Empty, FilterGroup, Header, PlaceCard, PlaceSheet, RouteBar, Search, StopsBar, Tabs, UpcomingStrip, type Option, type SheetState,
 } from "./parts";
 
 function useIsPhone() {
@@ -60,20 +62,21 @@ function toggleAction(group: string, key: string): Action {
   }
 }
 
-function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGroups>; onToggle: (group: string, key: string) => void }) {
+function FilterPanel({ groups, onToggle, onNewRoute }: { groups: ReturnType<typeof filterGroups>; onToggle: (group: string, key: string) => void; onNewRoute: () => void }) {
   return (
     <>
       <FilterGroup title="Data otwarcia" options={groups.years} onToggle={(k) => onToggle("years", k)} />
       <FilterGroup title="Status" options={groups.statuses} onToggle={(k) => onToggle("statuses", k)} />
       <FilterGroup title="Typ" options={groups.cats} onToggle={(k) => onToggle("cats", k)} />
       <FilterGroup title="Lokalizacja" options={groups.voivs} onToggle={(k) => onToggle("voivs", k)} />
-      <FilterGroup title="Trasy" options={groups.rts} onToggle={(k) => onToggle("rts", k)} />
+      <FilterGroup title="Trasy" options={groups.rts} onToggle={(k) => onToggle("rts", k)}
+        footer={<button className="wn-link wn-fgroup-add" onClick={onNewRoute}><Icon name="plus" />Nowa trasa</button>} />
     </>
   );
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, lastSession, sessions, navApp, setNavApp } = useAtlasData();
+  const { places, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession, sessions, navApp, setNavApp } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -87,6 +90,15 @@ export default function Atlas() {
   const [editing, setEditing] = useState<PhotoSession | null>(null); // edycja sesji, także skrót „Dodaj zdjęcia”
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [fixOpen, setFixOpen] = useState(false); // korekta lokalizacji wybranego miejsca
+  // Tryb trasy: promień i kierunek jazdy każdej trasy zostają zapamiętane na urządzeniu (SPEC: Trasy).
+  const [radius, setRadiusState] = useState<RouteRadius>(() => {
+    const v = Number(localStorage.getItem("wn-route-radius"));
+    return (ROUTE_RADII as readonly number[]).includes(v) ? (v as RouteRadius) : 10;
+  });
+  const [dirs, setDirs] = useState<Record<string, Direction>>(() => {
+    try { return JSON.parse(localStorage.getItem("wn-route-dir") ?? "{}") as Record<string, Direction>; } catch { return {}; }
+  });
+  const [routeEdit, setRouteEdit] = useState<Route | "new" | null>(null);
   const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [sheetState, setSheetState] = useState<SheetState>("half");
   const [routeChoice, setRouteChoice] = useState(false); // KA-C4
@@ -111,7 +123,9 @@ export default function Atlas() {
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(t); }, [notice]);
 
   const here = located.position;
-  const ctx: Context = { now, routes, routeRadiusKm: 10 };
+  const ctx: Context = { now, routes, routeRadiusKm: radius };
+  const setRadius = (r: RouteRadius) => { setRadiusState(r); localStorage.setItem("wn-route-radius", String(r)); };
+  const setDir = (id: string, d: Direction) => setDirs((cur) => { const next = { ...cur, [id]: d }; localStorage.setItem("wn-route-dir", JSON.stringify(next)); return next; });
   const { addresses, loading: addressesLoading } = useAddresses(suggestOpen ? query : "", here);
 
   if (error) return <main className="wn-app center"><p className="err">Nie udało się wczytać bazy: {error}</p></main>;
@@ -121,7 +135,12 @@ export default function Atlas() {
   const sortKey = effectiveSort(state.tab, state.sortByTab[state.tab], here !== null, f.upcoming);
   const menu = sortMenu(state.tab, here !== null, f.upcoming);
   const visible = visiblePlaces(places, state.tab, f, ctx);
-  const list = f.upcoming ? visible : sortPlaces(visible, sortKey, { now, location: here, lastSession });
+  // Tryb trasy: dokładnie jedna wybrana trasa; lista w kolejności jazdy, sortowanie wyłączone (RouteMarker).
+  const activeRoute = f.routes.length === 1 ? routes.find((r) => r.id === f.routes[0]) ?? null : null;
+  const activeLine = activeRoute ? routeLine(activeRoute) : [];
+  const activeDir: Direction = activeRoute ? dirs[activeRoute.id] ?? "there" : "there";
+  const routePos = activeRoute ? routePositions(visible, activeLine, activeDir) : null;
+  const list = routePos ? sortByRoute(visible, routePos) : f.upcoming ? visible : sortPlaces(visible, sortKey, { now, location: here, lastSession });
   const counts = tabCounts(places, f, ctx);
   const count = resultCount(places, state.tab, f, ctx);
   const chips = chipsOf(f, routes);
@@ -163,7 +182,18 @@ export default function Atlas() {
       addresses={addresses} addressesLoading={addressesLoading} onPickAddress={pickAddress} autoFocus={phone && phoneSearch} />
   );
 
-  const sortRow = (
+  const newRoute = () => { setDraft(null); setMenuOpen(false); setRouteEdit("new"); };
+  const routeBar = activeRoute && (() => {
+    const [from, to] = activeRoute.waypoints && activeRoute.waypoints.length >= 2
+      ? [activeRoute.waypoints[0].label, activeRoute.waypoints[activeRoute.waypoints.length - 1].label].map((l) => l.split(",")[0])
+      : routeEnds(activeRoute.name);
+    return (
+      <RouteBar name={activeRoute.name} from={from} to={to} via={activeRoute.via} km={routeLengthKm(activeLine)} dir={activeDir} radius={radius} count={list.length}
+        onDir={(d) => setDir(activeRoute.id, d)} onRadius={setRadius} onEdit={() => setRouteEdit(activeRoute)} />
+    );
+  })();
+
+  const sortRow = routeBar ? null : (
     <div className="sortrow">
       <label htmlFor="sort">Sortuj:</label>
       <select id="sort" value={sortKey} disabled={menu.disabled} onChange={(e) => act({ type: "setSort", sort: e.target.value as typeof sortKey })}>
@@ -177,7 +207,7 @@ export default function Atlas() {
   const cards = list.length ? (
     <div className="cards">
       {list.map((p) => (
-        <PlaceCard key={p.id} place={p} here={here} lastSession={dmy(lastSession.get(p.id))} noPhotos={p.shot && !withPhotos.has(p.id)} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
+        <PlaceCard key={p.id} place={p} here={here} routePos={routePos?.get(p.id)} lastSession={dmy(lastSession.get(p.id))} noPhotos={p.shot && !withPhotos.has(p.id)} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
           onOpen={() => open(p)} onStop={() => onStop(p.id)} onHover={(on) => setHoveredId(on ? p.id : null)} />
       ))}
     </div>
@@ -194,7 +224,7 @@ export default function Atlas() {
   const mapArea = (
     <div className="mapzone">
       <MapView places={onMap} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
-        focus={focus} target={target} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
+        focus={focus} target={target} route={activeRoute ? { id: activeRoute.id, line: activeLine, radiusKm: radius } : null} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
     </div>
   );
 
@@ -219,6 +249,7 @@ export default function Atlas() {
   const menuPop = menuOpen && (
     <div className="menupop" role="menu" onMouseLeave={() => setMenuOpen(false)}>
       <button role="menuitem" onClick={() => { setArchiveOpen(true); setMenuOpen(false); }}><Icon name="archiwum" />Archiwum</button>
+      <button role="menuitem" onClick={newRoute}><Icon name="trasa" />Nowa trasa</button>
       <button role="menuitem" onClick={() => { setImportOpen(true); setMenuOpen(false); }}><Icon name="eksport" />Import danych</button>
       <div className="menu-sep" role="separator" />
       <span className="menu-label">Nawigacja</span>
@@ -268,6 +299,25 @@ export default function Atlas() {
       }} />
   );
 
+  const editedRoute = routeEdit === "new" ? undefined : routeEdit ?? undefined;
+  const routeEditor = routeEdit && (
+    <RouteEditor key={editedRoute?.id ?? "new"} route={editedRoute} places={places} here={here}
+      onSave={saveRoute} onClose={() => setRouteEdit(null)}
+      onSaved={(id) => {
+        setRouteEdit(null);
+        setNotice(editedRoute ? "Trasa zapisana" : "Trasa dodana");
+        // Nowa albo zmieniona trasa od razu w trybie trasy; województwo i wyszukiwanie zdjęte,
+        // bo trasa zwykle przecina kilka województw (z domyślnym filtrem lista byłaby pusta).
+        act({ type: "replaceFilters", filters: { ...f, routes: [id], voivodeships: [], search: null, upcoming: false } });
+        if (phone) setPhoneView("map");
+      }}
+      onDelete={editedRoute ? async () => {
+        const msg = await deleteRoute(editedRoute.id);
+        if (!msg) { setNotice("Trasa usunięta"); act({ type: "replaceFilters", filters: { ...f, routes: f.routes.filter((r) => r !== editedRoute.id) } }); }
+        return msg;
+      } : undefined} />
+  );
+
   const toast = notice && <div className="toast" role="status">{notice}</div>;
 
   // ---------------- telefon ----------------
@@ -288,6 +338,7 @@ export default function Atlas() {
           </div>
           <Tabs tab={state.tab} counts={counts} onTab={(t) => act({ type: "setTab", tab: t })} />
           <div className="chiprow"><Chips chips={chips} shown={count.shown} total={count.total} onRemove={(c) => act({ type: "removeChip", chip: c })} onClear={() => act({ type: "clearFilters" })} /></div>
+          {routeBar}
         </div>
         {phoneView === "list" ? <main className="phone-list">{sortRow}{cards}</main> : mapArea}
         {stopsBar}
@@ -300,7 +351,7 @@ export default function Atlas() {
               <button className="wn-link" onClick={() => setDraft({ ...draft, upcoming: false, years: [], statuses: [], cats: [], voivodeships: [], routes: [] })}>Wyczyść</button>
             </div>
             <div className="filters-body">
-              <FilterPanel groups={groups} onToggle={(g, k) => setDraft(reducer({ ...state, filters: draft }, toggleAction(g, k)).filters)} />
+              <FilterPanel groups={groups} onNewRoute={newRoute} onToggle={(g, k) => setDraft(reducer({ ...state, filters: draft }, toggleAction(g, k)).filters)} />
             </div>
             <div className="filters-foot">
               <button className="wn-btn primary block" onClick={() => { act({ type: "replaceFilters", filters: draft }); setDraft(null); }}>
@@ -315,6 +366,7 @@ export default function Atlas() {
         {routeChoiceModal}
         {viewerLayer}
         {fixLayer}
+        {routeEditor}
         {toast}
       </div>
     );
@@ -327,14 +379,14 @@ export default function Atlas() {
       {menuPop}
       <div className="cols">
         <aside className="col-filters" aria-label="Filtry">
-          <FilterPanel groups={groups} onToggle={(g, k) => act(toggleAction(g, k))} />
+          <FilterPanel groups={groups} onNewRoute={newRoute} onToggle={(g, k) => act(toggleAction(g, k))} />
         </aside>
         <section className="col-list" aria-label="Lista miejsc">
           <div className="list-head">
             {search}
             <Tabs tab={state.tab} counts={counts} onTab={(t) => act({ type: "setTab", tab: t })} />
             <Chips chips={chips} shown={count.shown} total={count.total} onRemove={(c) => act({ type: "removeChip", chip: c })} onClear={() => act({ type: "clearFilters" })} />
-            {sortRow}
+            {routeBar ?? sortRow}
           </div>
           <div className="list-body">{cards}</div>
         </section>
@@ -351,6 +403,7 @@ export default function Atlas() {
       {routeChoiceModal}
       {viewerLayer}
       {fixLayer}
+      {routeEditor}
       {toast}
     </div>
   );

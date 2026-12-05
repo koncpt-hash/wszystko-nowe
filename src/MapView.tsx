@@ -8,6 +8,26 @@ import type { LatLng } from "./logic/geo";
 import { buildStyle, pinImages, placesGeoJSON } from "./mapStyle";
 import Icon from "./Icon";
 
+/** Trasa w trybie trasy: przebieg i promień pasa w km; zmiana `id` dopasowuje mapę do trasy. */
+export type MapRoute = { id: string; line: LatLng[]; radiusKm: number };
+
+/** GeoJSON trasy: linia oraz start i meta (w kolejności zapisu przebiegu, kierunek nie zmienia rysunku). */
+export function routeGeoJSON(line: LatLng[]): GeoJSON.FeatureCollection {
+  if (line.length < 2) return { type: "FeatureCollection", features: [] };
+  const pt = (p: LatLng, end: string): GeoJSON.Feature => ({ type: "Feature", properties: { end }, geometry: { type: "Point", coordinates: [p.lng, p.lat] } });
+  return { type: "FeatureCollection", features: [
+    { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line.map((p) => [p.lng, p.lat]) } },
+    pt(line[0], "start"), pt(line[line.length - 1], "end"),
+  ] };
+}
+
+/** Szerokość pasa w pikselach dla promienia w km: rośnie dwukrotnie z każdym poziomem przybliżenia. */
+export function bandWidth(line: LatLng[], radiusKm: number): maplibregl.ExpressionSpecification {
+  const lat = line.length ? line.reduce((s, p) => s + p.lat, 0) / line.length : 52;
+  const w0 = (2 * radiusKm * 1000 * 512) / (40075016.686 * Math.cos((lat * Math.PI) / 180));
+  return ["interpolate", ["exponential", 2], ["zoom"], 0, w0, 24, w0 * 2 ** 24];
+}
+
 export type AddressTarget = { lng: number; lat: number; bbox: [number, number, number, number] | null; label: string; n: number };
 
 const POLAND: LngLatBoundsLike = [[14.07, 49.0], [24.15, 54.9]];
@@ -23,11 +43,13 @@ type Props = {
   /** Adres z wyszukiwarki: zmiana `target.n` przesuwa mapę i stawia znacznik (KA-S3). */
   target: AddressTarget | null;
   onSelect: (id: string) => void;
+  /** Tryb trasy (SPEC: Trasy): linia z pasem promienia; null poza trybem trasy. */
+  route?: MapRoute | null;
   /** Część mapy zasłonięta przez panel miejsca (px): z prawej na desktopie, od dołu na telefonie. */
   inset: { right: number; bottom: number };
 };
 
-function boundsOf(places: Place[]): LngLatBoundsLike | null {
+function boundsOf(places: LatLng[]): LngLatBoundsLike | null {
   if (!places.length) return null;
   let w = 180, s = 90, e = -180, n = -90;
   for (const p of places) { w = Math.min(w, p.lng); e = Math.max(e, p.lng); s = Math.min(s, p.lat); n = Math.max(n, p.lat); }
@@ -42,6 +64,14 @@ export default function MapView(props: Props) {
   const fitted = useRef(false);
 
   const data = () => placesGeoJSON(latest.current.places, latest.current.stopOrder);
+
+  const applyRoute = (m: MlMap) => {
+    const src = m.getSource("route") as GeoJSONSource | undefined;
+    if (!src) return;
+    const r = latest.current.route;
+    src.setData(routeGeoJSON(r?.line ?? []));
+    if (r) m.setPaintProperty("route-band", "line-width", bandWidth(r.line, r.radiusKm));
+  };
 
   const applyFilters = (m: MlMap) => {
     const { selectedId, hoveredId } = latest.current;
@@ -73,8 +103,8 @@ export default function MapView(props: Props) {
       if (!m.hasImage("stop-badge")) m.addImage("stop-badge", badge, opt);
     };
     m.on("styleimagemissing", addImages);
-    m.on("load", () => { addImages(); applyFilters(m); });
-    m.on("style.load", () => { addImages(); applyFilters(m); });
+    m.on("load", () => { addImages(); applyFilters(m); applyRoute(m); });
+    m.on("style.load", () => { addImages(); applyFilters(m); applyRoute(m); });
 
     m.on("click", "pin", (e) => {
       const id = e.features?.[0]?.properties?.id as string | undefined;
@@ -99,6 +129,25 @@ export default function MapView(props: Props) {
     return () => { obs.disconnect(); m.remove(); map.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Trasa: dane i szerokość pasa; przy nowej trasie mapa obejmuje cały przebieg.
+  const routeKey = props.route ? `${props.route.id}|${props.route.radiusKm}|${props.route.line.length}` : "";
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    if (m.isStyleLoaded()) applyRoute(m); else m.once("idle", () => applyRoute(m));
+  }, [routeKey]);
+  const fittedRoute = useRef<string | null>(null);
+  useEffect(() => {
+    const m = map.current, r = props.route;
+    if (!m || !r || fittedRoute.current === r.id) { if (!r) fittedRoute.current = null; return; }
+    fittedRoute.current = r.id;
+    const b = boundsOf(r.line);
+    const { right, bottom } = latest.current.inset;
+    // Panel jako stały margines mapy (jak w flyTo), a w fitBounds już tylko 48 px oddechu: inaczej margines liczy się dwa razy.
+    m.setPadding({ top: 0, left: 0, right, bottom });
+    if (b) m.fitBounds(b, { padding: 48, duration: 700 });
+  }, [props.route?.id]);
 
   // Dane: widoczne miejsca i numery przystanków.
   useEffect(() => {
@@ -146,8 +195,8 @@ export default function MapView(props: Props) {
     marker.current?.remove(); marker.current = null;
     if (!m || !t) return;
     const { right, bottom } = latest.current.inset;
-    const padding = { top: 48, left: 48, right: right + 48, bottom: bottom + 48 };
-    if (t.bbox) m.fitBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding, maxZoom: 12, duration: 800 });
+    m.setPadding({ top: 0, left: 0, right, bottom });
+    if (t.bbox) m.fitBounds([[t.bbox[0], t.bbox[1]], [t.bbox[2], t.bbox[3]]], { padding: 48, maxZoom: 12, duration: 800 });
     else m.flyTo({ center: [t.lng, t.lat], zoom: Math.max(m.getZoom(), 15), duration: 800, padding: { top: 0, left: 0, right, bottom } });
     const el = document.createElement("div");
     el.className = "addr-pin";

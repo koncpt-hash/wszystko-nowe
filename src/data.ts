@@ -1,7 +1,7 @@
 // Dane atlasu z Supabase: miejsca, trasy, przystanki; plus lokalizacja użytkownika.
 
 import { useCallback, useEffect, useState } from "react";
-import { supabase, type Place, type Route, type Stop, type Voivodeship } from "./supabase";
+import { supabase, type Place, type Route, type Stop, type Voivodeship, type Waypoint } from "./supabase";
 import type { LatLng } from "./logic/geo";
 
 /** Tylko lokalnie: `?demo` pokazuje atlas na kopii bazy z backup/, bez logowania. Na produkcji zawsze false. */
@@ -55,6 +55,11 @@ export function useAtlasData() {
     if (data) setStops(data as Stop[]);
   }, []);
 
+  const loadRoutes = useCallback(async () => {
+    const { data } = await supabase.from("routes").select("*").order("order");
+    if (data) setRoutes(data as Route[]);
+  }, []);
+
   /** Sesje ze zdjęciami i podpisanymi linkami do prywatnego magazynu (ważne godzinę). */
   const loadSessions = useCallback(async () => {
     // `photos!session_id`: od kroku 8 tabele łączą dwa klucze (zdjęcia sesji i okładka), więc wskazujemy który.
@@ -90,14 +95,15 @@ export function useAtlasData() {
     loadStops();
     loadSessions();
     supabase.from("settings").select("nav_app").eq("id", 1).maybeSingle().then(({ data }) => data && setNavAppState(data.nav_app as NavApp));
-    supabase.from("routes").select("*").order("order").then(({ data }) => data && setRoutes(data as Route[]));
+    loadRoutes();
     const ch = supabase
       .channel("atlas")
       .on("postgres_changes", { event: "*", schema: "public", table: "places" }, loadPlaces)
       .on("postgres_changes", { event: "*", schema: "public", table: "stops" }, loadStops)
+      .on("postgres_changes", { event: "*", schema: "public", table: "routes" }, loadRoutes)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
-  }, [loadPlaces, loadStops, loadSessions]);
+  }, [loadPlaces, loadStops, loadSessions, loadRoutes]);
 
   /** Dodaje albo usuwa przystanek. Zwraca komunikat, gdy dodanie jest niemożliwe. */
   const toggleStop = useCallback(async (placeId: string): Promise<string | null> => {
@@ -252,6 +258,28 @@ export function useAtlasData() {
     return null;
   }, [loadPlaces]);
 
+  /** Nowa trasa albo zmiana istniejącej (SPEC: Trasy, KA-R2). Zwraca id albo komunikat błędu. */
+  const saveRoute = useCallback(async (input: { id?: string; name: string; waypoints: Waypoint[]; points: string }): Promise<{ id: string } | { error: string }> => {
+    const id = input.id ?? `r-${Date.now().toString(36)}`;
+    const order = input.id ? routes.find((r) => r.id === input.id)?.order ?? 0 : Math.max(0, ...routes.map((r) => r.order ?? 0)) + 1;
+    const via = input.waypoints.length > 2 ? input.waypoints.slice(1, -1).map((w) => w.label).join(", ") : null;
+    const row: Route = { id, name: input.name, via, order, points: input.points, waypoints: input.waypoints };
+    setRoutes((cur) => (input.id ? cur.map((r) => (r.id === id ? row : r)) : [...cur, row]));
+    if (DEMO) return { id };
+    const { error } = await supabase.from("routes").upsert(row);
+    if (error) { loadRoutes(); return { error: `Nie udało się zapisać trasy: ${error.message}` }; }
+    return { id };
+  }, [routes, loadRoutes]);
+
+  /** Usunięcie trasy; miejsca zostają bez zmian. */
+  const deleteRoute = useCallback(async (id: string): Promise<string | null> => {
+    setRoutes((cur) => cur.filter((r) => r.id !== id));
+    if (DEMO) return null;
+    const { error } = await supabase.from("routes").delete().eq("id", id);
+    if (error) { loadRoutes(); return `Nie udało się usunąć trasy: ${error.message}`; }
+    return null;
+  }, [loadRoutes]);
+
   /** Aplikacja do nawigacji, wspólna dla laptopa i telefonu (SPEC: Aplikacja do nawigacji). */
   const setNavApp = useCallback(async (app: NavApp): Promise<string | null> => {
     setNavAppState(app);
@@ -264,7 +292,7 @@ export function useAtlasData() {
   const lastSession = new Map<string, string>();
   for (const s of sessions) if ((lastSession.get(s.place_id) ?? "") < s.shot_on) lastSession.set(s.place_id, s.shot_on);
 
-  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, lastSession };
+  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };

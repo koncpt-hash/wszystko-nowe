@@ -65,6 +65,8 @@ create table if not exists public.routes (
   "order" integer default 0,
   points  text not null        -- "lat,lng;lat,lng;…"
 );
+-- Krok 10: punkty, z których wyznaczono przebieg (start, przez…, meta), do edycji trasy w aplikacji.
+alter table public.routes add column if not exists waypoints jsonb;
 
 -- 4. Archiwum: sesje zdjęciowe i zdjęcia
 create table if not exists public.photo_sessions (
