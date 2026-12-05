@@ -272,9 +272,10 @@ export function PlaceSheet(props: {
         </div>
         {place.approx && <div className="wn-approx-note"><span>Lokalizacja przybliżona</span><button className="wn-link" onClick={props.onFix}>Popraw</button></div>}
         <dl className="wn-facts">
-          {(place.city || dist) && <><dt className="addr">{place.city}</dt><dd>{dist}</dd></>}
-          {place.date && <><dt>Termin</dt><dd>{place.date}</dd></>}
-          {props.voivodeship && <><dt>Województwo</dt><dd style={{ fontFamily: "var(--font-text)" }}>{props.voivodeship}</dd></>}
+          {/* każdy wiersz osobno: długi adres nie poszerza kolumny etykiet, a długi termin zajmuje całą resztę wiersza */}
+          {(place.city || dist) && <div className="addr"><dt>{place.city}</dt><dd className="dist">{dist}</dd></div>}
+          {place.date && <div><dt>Termin</dt><dd>{place.date}</dd></div>}
+          {props.voivodeship && <div><dt>Województwo</dt><dd style={{ fontFamily: "var(--font-text)" }}>{props.voivodeship}</dd></div>}
           {/* data przeglądu (place.updated) zostaje w danych; w panelu tylko „przegląd” w pasie Nadchodzące */}
         </dl>
         {props.sessions /* zdjęcia z sesji zaraz pod faktami */}

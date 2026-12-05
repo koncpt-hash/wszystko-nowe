@@ -290,14 +290,14 @@
 .wn-sheet-top .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 400 12px/16px var(--font-text); color: var(--ink-muted); }
 .wn-sheet-top .meta .type { display: inline-flex; gap: 4px; align-items: center; }
 .wn-sheet-top h2 { grid-column: 1 / -1; margin: 0; font: 650 30px/35px var(--font-display); font-variation-settings: "wdth" 112; letter-spacing: -0.45px; text-wrap: balance; }
-.wn-facts { display: grid; grid-template-columns: auto 1fr; margin: 0; font: 400 15px/22px var(--font-text); }
-.wn-facts dt, .wn-facts dd { padding: 8px 0; }
-.wn-facts dt { padding-right: var(--space-4); color: var(--ink-muted); }
-.wn-facts dd { margin: 0; font-family: var(--font-data); text-align: right; }
-/* linie między wierszami (Termin, Województwo, Aktualizacja) i pod ostatnim; bez linii nad pierwszym */
-.wn-facts dt ~ dt, .wn-facts dt ~ dt + dd { border-top: 1px solid var(--line); }
-.wn-facts > :nth-last-child(-n + 2) { border-bottom: 1px solid var(--line); }
-.wn-facts > :nth-child(-n + 2) { padding-top: 0; }
+.wn-facts { margin: 0; font: 400 15px/22px var(--font-text); }
+/* wiersz: etykieta ma tyle miejsca, ile potrzebuje, wartość bierze resztę (łamie się dopiero przy braku miejsca);
+   w wierszu adresu odwrotnie: odległość w jednej linii, adres zajmuje resztę */
+.wn-facts > div { display: flex; align-items: baseline; gap: var(--space-4); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.wn-facts > div:first-child { padding-top: 0; }
+.wn-facts dt { flex: 0 1 auto; color: var(--ink-muted); }
+.wn-facts dd { flex: 1 1 0; min-width: 0; margin: 0; font-family: var(--font-data); text-align: right; }
+.wn-facts dd.dist { flex: 0 0 auto; white-space: nowrap; }
 .wn-note { margin: 0; font: 400 17px/26px var(--font-text); max-width: 60ch; }
 .wn-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .wn-approx-note { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px 12px; border-radius: var(--radius-s); background: var(--surface-sunken); font: 400 13px/18px var(--font-text); color: var(--ink-muted); }
