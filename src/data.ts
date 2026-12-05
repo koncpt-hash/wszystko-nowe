@@ -242,6 +242,16 @@ export function useAtlasData() {
     return null;
   }, [loadPlaces]);
 
+  /** Korekta lokalizacji (SPEC: Korekta lokalizacji): punkt staje się dokładny i ręczny,
+   *  cotygodniowy przegląd go nie nadpisze (trigger protect_manual_fields). */
+  const setPlaceLocation = useCallback(async (placeId: string, at: LatLng): Promise<string | null> => {
+    setPlaces((cur) => cur && cur.map((p) => (p.id === placeId ? { ...p, lat: at.lat, lng: at.lng, approx: false, location_manual: true } : p)));
+    if (DEMO) return null;
+    const { error } = await supabase.from("places").update({ lat: at.lat, lng: at.lng, approx: false, location_manual: true }).eq("id", placeId);
+    if (error) { loadPlaces(); return `Nie udało się zapisać lokalizacji: ${error.message}`; }
+    return null;
+  }, [loadPlaces]);
+
   /** Aplikacja do nawigacji, wspólna dla laptopa i telefonu (SPEC: Aplikacja do nawigacji). */
   const setNavApp = useCallback(async (app: NavApp): Promise<string | null> => {
     setNavAppState(app);
@@ -254,7 +264,7 @@ export function useAtlasData() {
   const lastSession = new Map<string, string>();
   for (const s of sessions) if ((lastSession.get(s.place_id) ?? "") < s.shot_on) lastSession.set(s.place_id, s.shot_on);
 
-  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, lastSession };
+  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, lastSession };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };

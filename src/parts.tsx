@@ -202,7 +202,7 @@ export type { SheetState };
 export function PlaceSheet(props: {
   place: Place; here: LatLng | null; isStop: boolean; bottom: boolean; voivodeship: string | null;
   navigateHref: string; onClose: () => void; onStop: () => void; onShot: () => void; onUnmark: () => void;
-  onShowOnMap: () => void; sessions?: ReactNode;
+  onShowOnMap: () => void; onFix: () => void; sessions?: ReactNode;
   /** Telefon: stan 1 (połowa ekranu) albo stan 2 (pełna wysokość), SPEC KA-T5–T8. */
   state?: SheetState; onState?: (s: SheetState) => void;
 }) {
@@ -246,14 +246,15 @@ export function PlaceSheet(props: {
         <div className="wn-sheet-top">
           <div className="meta"><Status place={place} /><TypeLabel cat={place.cat} /></div>
           <div className="tools">
-            {place.shot && (
-              <button className="wn-btn-icon" aria-label="Więcej" aria-expanded={menu !== "closed"} onClick={() => setMenu((m) => (m === "closed" ? "open" : "closed"))}><Icon name="wiecej" l /></button>
-            )}
+            <button className="wn-btn-icon" aria-label="Więcej" aria-expanded={menu !== "closed"} onClick={() => setMenu((m) => (m === "closed" ? "open" : "closed"))}><Icon name="wiecej" l /></button>
             <button className="wn-btn-icon" aria-label="Zamknij" onClick={close}><Icon name="zamknij" l /></button>
             {menu !== "closed" && (
               <div className="wn-sheet-menu" role="menu">
                 {menu === "open" ? (
-                  <button role="menuitem" className="danger" onClick={() => setMenu("confirm")}><Icon name="przywroc" />Cofnij oznaczenie</button>
+                  <>
+                    <button role="menuitem" onClick={() => { setMenu("closed"); props.onFix(); }}><Icon name="lokalizacja" />Popraw lokalizację</button>
+                    {place.shot && <button role="menuitem" className="danger" onClick={() => setMenu("confirm")}><Icon name="przywroc" />Cofnij oznaczenie</button>}
+                  </>
                 ) : (
                   <div className="confirm">
                     <strong>Cofnąć oznaczenie?</strong>
@@ -269,7 +270,7 @@ export function PlaceSheet(props: {
           </div>
           <h2>{place.name}</h2>
         </div>
-        {place.approx && <div className="wn-approx-note"><span>Lokalizacja przybliżona</span></div>}
+        {place.approx && <div className="wn-approx-note"><span>Lokalizacja przybliżona</span><button className="wn-link" onClick={props.onFix}>Popraw</button></div>}
         <dl className="wn-facts">
           {(place.city || dist) && <><dt className="addr">{place.city}</dt><dd>{dist}</dd></>}
           {place.date && <><dt>Termin</dt><dd>{place.date}</dd></>}

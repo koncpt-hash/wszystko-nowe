@@ -16,6 +16,7 @@ import { initialState, reducer, type Action } from "./logic/state";
 import Icon from "./Icon";
 import Import from "./Import";
 import SessionDialog from "./SessionDialog";
+import LocationFix from "./LocationFix";
 import { Archive, dmy, SessionStrip, Viewer, type ViewerState } from "./Archive";
 import type { PhotoSession } from "./data";
 import MapView, { type AddressTarget } from "./MapView";
@@ -72,7 +73,7 @@ function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGro
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, lastSession, sessions, navApp, setNavApp } = useAtlasData();
+  const { places, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, lastSession, sessions, navApp, setNavApp } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -85,6 +86,7 @@ export default function Atlas() {
   const [shotOpen, setShotOpen] = useState(false);
   const [editing, setEditing] = useState<PhotoSession | null>(null); // edycja sesji, także skrót „Dodaj zdjęcia”
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [fixOpen, setFixOpen] = useState(false); // korekta lokalizacji wybranego miejsca
   const [viewer, setViewer] = useState<ViewerState | null>(null);
   const [sheetState, setSheetState] = useState<SheetState>("half");
   const [routeChoice, setRouteChoice] = useState(false); // KA-C4
@@ -199,7 +201,7 @@ export default function Atlas() {
   const sheet = selected && (
     <PlaceSheet place={selected} here={here} isStop={stopIds.has(selected.id)} bottom={phone}
       voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected, navApp)}
-      state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)}
+      state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)} onFix={() => setFixOpen(true)}
       onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)}
       sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onEdit={setEditing} />} />
   );
@@ -257,6 +259,15 @@ export default function Atlas() {
     <Viewer state={viewer} place={places.find((p) => p.id === viewer.session.place_id)} onClose={() => setViewer(null)} />
   );
 
+  const fixLayer = fixOpen && selected && (
+    <LocationFix key={selected.id} place={selected} onClose={() => setFixOpen(false)}
+      onSave={async (at) => {
+        const msg = await setPlaceLocation(selected.id, at);
+        if (!msg) { setNotice("Lokalizacja zapisana"); setFocus((f) => ({ id: selected.id, n: (f?.n ?? 0) + 1 })); }
+        return msg;
+      }} />
+  );
+
   const toast = notice && <div className="toast" role="status">{notice}</div>;
 
   // ---------------- telefon ----------------
@@ -303,6 +314,7 @@ export default function Atlas() {
         {shotDialog}
         {routeChoiceModal}
         {viewerLayer}
+        {fixLayer}
         {toast}
       </div>
     );
@@ -338,6 +350,7 @@ export default function Atlas() {
       {shotDialog}
       {routeChoiceModal}
       {viewerLayer}
+      {fixLayer}
       {toast}
     </div>
   );
