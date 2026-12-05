@@ -270,6 +270,7 @@ export function PlaceSheet(props: {
           <h2>{place.name}</h2>
           <div className="where"><span>{place.city}</span>{dist && <span className="wn-num">{dist}</span>}</div>
         </div>
+        {props.sessions /* zdjęcia z sesji zaraz pod adresem, przed faktami */}
         {place.approx && <div className="wn-approx-note"><span>Lokalizacja przybliżona</span></div>}
         <dl className="wn-facts">
           {place.date && <><dt>Termin</dt><dd>{place.date}</dd></>}
@@ -281,7 +282,6 @@ export function PlaceSheet(props: {
           <button className="wn-link" onClick={props.onShowOnMap}>Pokaż na mapie<Icon name="mapa" /></button>
           {place.src && <a className="wn-link" href={place.src} target="_blank" rel="noreferrer">Pokaż źródło<Icon name="zrodlo" /></a>}
         </div>
-        {props.sessions}
       </div>
       <div className="wn-sheet-actions">
         <a className={`wn-btn ${near ? "secondary" : "primary"}`} href={props.navigateHref} target="_blank" rel="noreferrer"><Icon name="nawiguj" l />Nawiguj</a>
