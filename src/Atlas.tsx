@@ -72,7 +72,7 @@ function FilterPanel({ groups, onToggle }: { groups: ReturnType<typeof filterGro
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, unmarkShot, lastSession, sessions, navApp, setNavApp } = useAtlasData();
+  const { places, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, lastSession, sessions, navApp, setNavApp } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -250,7 +250,7 @@ export default function Atlas() {
   );
 
   const archive = archiveOpen && (
-    <Archive sessions={sessions} places={places} onOpen={setViewer} onEdit={setEditing} onClose={() => setArchiveOpen(false)}
+    <Archive sessions={sessions} places={places} onOpen={setViewer} onEdit={setEditing} onReorder={reorderSessions} onClose={() => setArchiveOpen(false)}
       onPlace={(p) => { setArchiveOpen(false); open(p); }} />
   );
   const viewerLayer = viewer && (

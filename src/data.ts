@@ -12,7 +12,9 @@ export const STOP_LIMIT = 10;
 
 export type Photo = { id: string; path: string; width: number | null; height: number | null; full: string; thumb: string };
 /** `photos` są ułożone okładką do przodu; bez wybranej okładki okładką jest pierwsze zdjęcie. */
-export type PhotoSession = { id: string; place_id: string; shot_on: string; note: string | null; created_at: string; cover_photo_id: string | null; photos: Photo[] };
+export type PhotoSession = { id: string; place_id: string; shot_on: string; note: string | null; created_at: string; cover_photo_id: string | null;
+  /** Własna kolejność w Archiwum (rosnąco); null = jeszcze nieułożona, na końcu. */
+  position: number | null; photos: Photo[] };
 
 /** Zmiany z okna sesji: nowa sesja albo edycja istniejącej (SPEC: Sesja zdjęciowa). */
 export type SessionInput = {
@@ -70,6 +72,7 @@ export function useAtlasData() {
     setSessions(rows.map((r) => ({
       ...r,
       cover_photo_id: r.cover_photo_id ?? null,
+      position: r.position ?? null,
       photos: coverFirst([...r.photos].sort((a, b) => a.path.localeCompare(b.path)).map((ph) => {
         const full = urls.get(ph.path) ?? "";
         return { id: ph.id, path: ph.path, width: ph.width, height: ph.height, full, thumb: urls.get(thumbPath(ph.path)) ?? full };
@@ -142,7 +145,7 @@ export function useAtlasData() {
       const kept = (session?.photos ?? []).filter((p) => !removeIds.includes(p.id));
       const cover = pickCover(kept, added);
       const next: PhotoSession = {
-        id: session?.id ?? crypto.randomUUID(), place_id: placeId, shot_on: shotOn, note, cover_photo_id: cover,
+        id: session?.id ?? crypto.randomUUID(), place_id: placeId, shot_on: shotOn, note, cover_photo_id: cover, position: session?.position ?? null,
         created_at: session?.created_at ?? new Date().toISOString(), photos: coverFirst([...kept, ...added], cover),
       };
       setSessions((cur) => (session ? cur.map((x) => (x.id === session.id ? next : x)) : [...cur, next]));
@@ -205,6 +208,21 @@ export function useAtlasData() {
     return problems.length ? `Sesja zapisana, ale ${problems.join("; ")}` : null;
   }, [loadPlaces, loadSessions]);
 
+  /** Własna kolejność sesji w Archiwum: `ids` to wszystkie sesje w nowym porządku; zapisuje tylko zmienione. */
+  const reorderSessions = useCallback(async (ids: string[]): Promise<string | null> => {
+    const pos = new Map(ids.map((id, i) => [id, i + 1]));
+    const changed = sessions.filter((s) => pos.has(s.id) && s.position !== pos.get(s.id));
+    setSessions((cur) => cur.map((s) => (pos.has(s.id) ? { ...s, position: pos.get(s.id)! } : s)));
+    if (DEMO || !changed.length) return null;
+    const results = await Promise.all(changed.map((s) => supabase.from("photo_sessions").update({ position: pos.get(s.id) }).eq("id", s.id)));
+    const err = results.find((r) => r.error)?.error;
+    if (!err) return null;
+    loadSessions();
+    return /position/.test(err.message)
+      ? "Własna kolejność wymaga aktualizacji bazy (kolumna position)"
+      : `Nie udało się zapisać kolejności: ${err.message}`;
+  }, [sessions, loadSessions]);
+
   /** Usuwa sesję razem ze zdjęciami. Miejsce zostaje sfotografowane; oznaczenie cofa się w menu ⋯. */
   const deleteSession = useCallback(async (session: PhotoSession): Promise<string | null> => {
     setSessions((cur) => cur.filter((x) => x.id !== session.id));
@@ -236,7 +254,7 @@ export function useAtlasData() {
   const lastSession = new Map<string, string>();
   for (const s of sessions) if ((lastSession.get(s.place_id) ?? "") < s.shot_on) lastSession.set(s.place_id, s.shot_on);
 
-  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, unmarkShot, lastSession };
+  return { places, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, lastSession };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };
