@@ -297,7 +297,7 @@
 .wn-facts > div:first-child { padding-top: 0; }
 .wn-facts dt { flex: 0 1 auto; color: var(--ink-muted); }
 .wn-facts dd { flex: 1 1 0; min-width: 0; margin: 0; font-family: var(--font-data); text-align: right; }
-.wn-facts dd.dist { flex: 0 0 auto; white-space: nowrap; }
+.wn-facts dd.dist { flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
 .wn-note { margin: 0; font: 400 17px/26px var(--font-text); max-width: 60ch; }
 .wn-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .wn-approx-note { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px 12px; border-radius: var(--radius-s); background: var(--surface-sunken); font: 400 13px/18px var(--font-text); color: var(--ink-muted); }
