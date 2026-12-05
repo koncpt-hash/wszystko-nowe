@@ -108,7 +108,7 @@
   display: inline-flex; align-items: center; gap: var(--space-1);
   padding: 0; border: 0; background: none; cursor: pointer;
   font: 500 13px/18px var(--font-text); color: var(--ink);
-  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px;
+  text-decoration: underline 1px var(--line-strong); text-underline-offset: 3px;
 }
 .wn-link:hover { text-decoration-color: var(--ink); }
 

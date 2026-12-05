@@ -8,7 +8,8 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .wn-app.center { display: grid; place-items: center; padding: var(--space-6); text-align: center; }
 .wn-app .err { color: var(--danger); }
 .wn-app a.wn-btn, .wn-app a.wn-link, .wn-app a.go { text-decoration: none; }
-.wn-app a.wn-link { text-decoration: underline; text-decoration-color: var(--line-strong); }
+.wn-app a.wn-link { text-decoration: underline 1px var(--line-strong); }
+.wn-app a.wn-link:hover { text-decoration-color: var(--ink); }
 .wn-app .wn-header { position: relative; z-index: 5; }
 .wn-logo { display: block; flex: none; color: var(--ink); }
 .phone .wn-header { gap: var(--space-2); }
@@ -223,7 +224,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .wn-archive .cover.empty > span { font: 400 13px/18px var(--font-text); color: var(--ink-muted); }
 .wn-archive .info { display: grid; gap: 2px; padding: 0; border: 0; background: none; text-align: left; color: var(--ink); cursor: pointer; }
 .wn-archive .info .name { font: 500 16px/22px var(--font-display); }
-.wn-archive .info:hover .name { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.wn-archive .info:hover .name { text-decoration: underline 1px var(--line-strong); text-underline-offset: 3px; }
 .wn-archive .info .sub { font: 400 13px/18px var(--font-text); color: var(--ink-muted); }
 .wn-archive .info .sub .wn-num { font: 500 13px/18px var(--font-data); color: var(--ink); }
 .wn-archive .empty { padding: var(--space-12) 0; text-align: center; color: var(--ink-muted); }
