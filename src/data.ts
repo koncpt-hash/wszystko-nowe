@@ -55,7 +55,9 @@ export function useAtlasData() {
 
   /** Sesje ze zdjęciami i podpisanymi linkami do prywatnego magazynu (ważne godzinę). */
   const loadSessions = useCallback(async () => {
-    const { data } = await supabase.from("photo_sessions").select("*, photos(id, path, width, height, created_at)");
+    // `photos!session_id`: od kroku 8 tabele łączą dwa klucze (zdjęcia sesji i okładka), więc wskazujemy który.
+    const { data, error } = await supabase.from("photo_sessions").select("*, photos!session_id(id, path, width, height, created_at)");
+    if (error) console.error("Nie udało się wczytać sesji:", error.message);
     if (!data) return;
     const rows = data as unknown as (Omit<PhotoSession, "photos"> & { photos: (Omit<Photo, "full" | "thumb"> & { created_at: string })[] })[];
     const paths = rows.flatMap((r) => r.photos.flatMap((ph) => [ph.path, thumbPath(ph.path)]));
