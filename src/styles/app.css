@@ -78,6 +78,10 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .modal-card .log { margin: 0; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6); border-radius: var(--radius-s); background: var(--surface-sunken); font: 400 13px/18px var(--font-text); }
 
 .toast { position: fixed; left: 50%; bottom: max(96px, calc(env(safe-area-inset-bottom) + 96px)); transform: translateX(-50%); z-index: 50; padding: 10px 16px; border-radius: var(--radius-pill); background: var(--night); color: var(--on-night); font: 500 13px/18px var(--font-text); box-shadow: var(--shadow-panel); }
+.toast.undo { display: flex; align-items: center; gap: var(--space-4); max-width: calc(100vw - 32px); padding: 6px 6px 6px 16px; }
+.toast.undo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast.undo button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: rgba(255,255,255,.14); color: var(--on-night); font: 600 13px/18px var(--font-text); cursor: pointer; }
+.toast.undo button:hover { background: rgba(255,255,255,.22); }
 
 /* ---------- telefon ---------- */
 .wn-app.phone { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

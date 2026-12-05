@@ -253,7 +253,7 @@ export type { SheetState };
 export function PlaceSheet(props: {
   place: Place; here: LatLng | null; isStop: boolean; bottom: boolean; voivodeship: string | null;
   navigateHref: string; onClose: () => void; onStop: () => void; onShot: () => void; onUnmark: () => void;
-  onShowOnMap: () => void; onFix: () => void; sessions?: ReactNode;
+  onShowOnMap: () => void; onFix: () => void; onDelete: () => void; sessionCount?: number; sessions?: ReactNode;
   /** Telefon: stan 1 (połowa ekranu) albo stan 2 (pełna wysokość), SPEC KA-T5–T8. */
   state?: SheetState; onState?: (s: SheetState) => void;
 }) {
@@ -265,7 +265,7 @@ export function PlaceSheet(props: {
     nearRef.current = { id: place.id, near: props.here !== null && distanceKm(props.here, place) <= 0.5 };
   }
   const near = nearRef.current.near;
-  const [menu, setMenu] = useState<"closed" | "open" | "confirm">("closed");
+  const [menu, setMenu] = useState<"closed" | "open" | "unmark" | "delete">("closed");
   useEffect(() => setMenu("closed"), [place.id]);
 
   // Gesty karty na telefonie: idzie za palcem, dociąga do stanu albo zamyka (sheetDrag.ts).
@@ -304,8 +304,20 @@ export function PlaceSheet(props: {
                 {menu === "open" ? (
                   <>
                     <button role="menuitem" onClick={() => { setMenu("closed"); props.onFix(); }}><Icon name="lokalizacja" />Popraw lokalizację</button>
-                    {place.shot && <button role="menuitem" className="danger" onClick={() => setMenu("confirm")}><Icon name="przywroc" />Cofnij oznaczenie</button>}
+                    {place.shot && <button role="menuitem" className="danger" onClick={() => setMenu("unmark")}><Icon name="przywroc" />Cofnij oznaczenie</button>}
+                    <button role="menuitem" className="danger" onClick={() => setMenu("delete")}><Icon name="usun" />Usuń miejsce</button>
                   </>
+                ) : menu === "delete" ? (
+                  <div className="confirm">
+                    <strong>Usunąć miejsce?</strong>
+                    <p>{props.sessionCount
+                      ? `Zniknie z mapy i listy, cotygodniowy przegląd go nie przywróci. ${props.sessionCount === 1 ? "Sesja zostanie" : "Sesje zostaną"} w Archiwum.`
+                      : "Zniknie z mapy i listy, cotygodniowy przegląd go nie przywróci."}</p>
+                    <div className="row">
+                      <button className="wn-btn secondary" onClick={() => setMenu("closed")}>Anuluj</button>
+                      <button className="wn-btn danger" onClick={() => { setMenu("closed"); props.onDelete(); }}>Usuń</button>
+                    </div>
+                  </div>
                 ) : (
                   <div className="confirm">
                     <strong>Cofnąć oznaczenie?</strong>

@@ -76,7 +76,7 @@ function FilterPanel({ groups, onToggle, onNewRoute }: { groups: ReturnType<type
 }
 
 export default function Atlas() {
-  const { places, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession, sessions, navApp, setNavApp } = useAtlasData();
+  const { places, allPlaces, deletePlace, restorePlace, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession, sessions, navApp, setNavApp } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -84,6 +84,7 @@ export default function Atlas() {
   const [query, setQuery] = useState("");
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [undo, setUndo] = useState<{ id: string; name: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [shotOpen, setShotOpen] = useState(false);
@@ -121,6 +122,7 @@ export default function Atlas() {
   const act = (a: Action) => { if (a.type !== "setTab" && a.type !== "setSort") touched.current = true; dispatch(a); };
 
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(t); }, [notice]);
+  useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 8000); return () => clearTimeout(t); }, [undo]);
 
   const here = located.position;
   const ctx: Context = { now, routes, routeRadiusKm: radius };
@@ -165,6 +167,18 @@ export default function Atlas() {
     setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1 }));
   };
   const onUnmark = async (id: string) => { const msg = await unmarkShot(id); if (msg) setNotice(msg); };
+  // Usunięcie: karta się zamyka, przez 8 s można cofnąć z komunikatu (SPEC: Usuwanie miejsc).
+  const onDelete = async (p: Place) => {
+    setSelectedId(null); setFixOpen(false); setNotice("");
+    const msg = await deletePlace(p.id);
+    if (msg) setNotice(msg); else setUndo({ id: p.id, name: p.name });
+  };
+  const onRestore = async () => {
+    if (!undo) return;
+    const { id } = undo; setUndo(null);
+    const msg = await restorePlace(id);
+    setNotice(msg ?? "Miejsce przywrócone");
+  };
   const chooseNav = async (app: NavApp) => { setMenuOpen(false); const msg = await setNavApp(app); setNotice(msg ?? `Nawigacja: ${NAV_APP_LABEL[app]}`); };
   const pickSuggestion = (p: Place) => { act({ type: "pickSuggestion", place: p }); open(p); };
   // Adres przesuwa mapę, nie zmienia filtrów ani listy (KA-S3).
@@ -231,7 +245,8 @@ export default function Atlas() {
   const sheet = selected && (
     <PlaceSheet place={selected} here={here} isStop={stopIds.has(selected.id)} bottom={phone}
       voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected, navApp)}
-      state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)} onFix={() => setFixOpen(true)}
+      state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)} onFix={() => setFixOpen(true)} onDelete={() => onDelete(selected)}
+      sessionCount={sessions.filter((x) => x.place_id === selected.id).length}
       onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)}
       sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onEdit={setEditing} />} />
   );
@@ -272,7 +287,7 @@ export default function Atlas() {
     </div>
   );
 
-  const editPlace = editing && places.find((p) => p.id === editing.place_id);
+  const editPlace = editing && (allPlaces ?? places).find((p) => p.id === editing.place_id);
   const shotDialog = editing && editPlace ? (
     <SessionDialog key={editing.id} place={editPlace} session={editing} onClose={() => setEditing(null)}
       onSave={(input, progress) => saveSession({ ...input, placeId: editPlace.id, session: editing }, progress)}
@@ -283,11 +298,11 @@ export default function Atlas() {
   );
 
   const archive = archiveOpen && (
-    <Archive sessions={sessions} places={places} onOpen={setViewer} onEdit={setEditing} onReorder={reorderSessions} onClose={() => setArchiveOpen(false)}
-      onPlace={(p) => { setArchiveOpen(false); open(p); }} />
+    <Archive sessions={sessions} places={allPlaces ?? places} onOpen={setViewer} onEdit={setEditing} onReorder={reorderSessions} onClose={() => setArchiveOpen(false)}
+      onPlace={(p) => { if (p.deleted_at) { setNotice("To miejsce jest usunięte z atlasu"); return; } setArchiveOpen(false); open(p); }} />
   );
   const viewerLayer = viewer && (
-    <Viewer state={viewer} place={places.find((p) => p.id === viewer.session.place_id)} onClose={() => setViewer(null)} />
+    <Viewer state={viewer} place={(allPlaces ?? places).find((p) => p.id === viewer.session.place_id)} onClose={() => setViewer(null)} />
   );
 
   const fixLayer = fixOpen && selected && (
@@ -318,7 +333,9 @@ export default function Atlas() {
       } : undefined} />
   );
 
-  const toast = notice && <div className="toast" role="status">{notice}</div>;
+  const toast = undo
+    ? <div className="toast undo" role="status"><span>Usunięto: {undo.name}</span><button onClick={onRestore}>Cofnij</button></div>
+    : notice && <div className="toast" role="status">{notice}</div>;
 
   // ---------------- telefon ----------------
   if (phone) {

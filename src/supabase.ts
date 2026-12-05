@@ -33,6 +33,8 @@ export type Place = {
   updated: string | null;
   voivodeship: Voivodeship | null;
   location_manual: boolean;
+  /** Usunięte z atlasu (miękko); null albo brak kolumny = widoczne. */
+  deleted_at?: string | null;
   created_at: string;
 };
 

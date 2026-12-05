@@ -52,6 +52,8 @@ alter table public.places add constraint places_voivodeship_check
     'świętokrzyskie', 'warmińsko-mazurskie', 'wielkopolskie', 'zachodniopomorskie'));
 -- true = lokalizację poprawiono ręcznie w aplikacji; cotygodniowy przegląd jej nie nadpisuje
 alter table public.places add column if not exists location_manual boolean not null default false;
+-- Usunięte miejsca (SPEC: Usuwanie miejsc): wiersz zostaje, atlas go ukrywa; przegląd nie przywraca.
+alter table public.places add column if not exists deleted_at timestamptz;
 
 create index if not exists places_cat_idx on public.places (cat);
 create index if not exists places_voivodeship_idx on public.places (voivodeship);
@@ -124,6 +126,7 @@ begin
     end if;
     new.shot := old.shot;
     new.build := old.build;
+    new.deleted_at := old.deleted_at;
   elsif current_user = 'authenticated'
         and (new.lat is distinct from old.lat or new.lng is distinct from old.lng) then
     new.location_manual := true;
