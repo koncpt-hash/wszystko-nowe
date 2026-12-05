@@ -274,7 +274,7 @@ export function PlaceSheet(props: {
           {(place.city || dist) && <><dt className="addr">{place.city}</dt><dd>{dist}</dd></>}
           {place.date && <><dt>Termin</dt><dd>{place.date}</dd></>}
           {props.voivodeship && <><dt>Województwo</dt><dd style={{ fontFamily: "var(--font-text)" }}>{props.voivodeship}</dd></>}
-          {place.updated && <><dt>Aktualizacja</dt><dd>{place.updated}</dd></>}
+          {/* data przeglądu (place.updated) zostaje w danych; w panelu tylko „przegląd” w pasie Nadchodzące */}
         </dl>
         {props.sessions /* zdjęcia z sesji zaraz pod faktami */}
         {place.note && <p className="wn-note">{place.note}</p>}
