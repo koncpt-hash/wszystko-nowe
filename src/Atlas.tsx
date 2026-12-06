@@ -243,8 +243,8 @@ export default function Atlas() {
   const cards = list.length ? (
     <div className="cards">
       {list.map((p) => (
-        <PlaceCard key={p.id} place={p} here={here} routePos={routePos?.get(p.id)} lastSession={dmy(lastSession.get(p.id))} noPhotos={p.shot && !withPhotos.has(p.id)} selected={p.id === selectedId} isStop={stopIds.has(p.id)}
-          onOpen={() => open(p)} onStop={() => onStop(p.id)} onHover={(on) => setHoveredId(on ? p.id : null)} />
+        <PlaceCard key={p.id} place={p} here={here} routePos={routePos?.get(p.id)} lastSession={dmy(lastSession.get(p.id))} noPhotos={p.shot && !withPhotos.has(p.id)} selected={p.id === selectedId}
+          onOpen={() => open(p)} onHover={(on) => setHoveredId(on ? p.id : null)} />
       ))}
     </div>
   ) : (
