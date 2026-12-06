@@ -120,7 +120,17 @@ export default function Atlas() {
     }
   }, [located.status, located.voivodeship]);
 
-  const act = (a: Action) => { if (a.type !== "setTab" && a.type !== "setSort") touched.current = true; dispatch(a); };
+  const acted = useRef(false); // użytkownik zmienił kartę albo filtry (nie start z lokalizacji)
+  const act = (a: Action) => { if (a.type !== "setTab" && a.type !== "setSort") touched.current = true; if (a.type !== "setSort") acted.current = true; dispatch(a); };
+  // Automatyczny zoom (SPEC: Mapa, KA-W5): po zmianie karty albo filtrów mapa obejmuje wszystkie widoczne miejsca.
+  const viewKey = JSON.stringify([state.tab, state.filters]);
+  const lastViewKey = useRef(viewKey);
+  const [fitN, setFitN] = useState(0);
+  useEffect(() => {
+    if (lastViewKey.current === viewKey) return;
+    lastViewKey.current = viewKey;
+    if (acted.current) setFitN((n) => n + 1);
+  }, [viewKey]);
 
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(t); }, [notice]);
   useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 8000); return () => clearTimeout(t); }, [undo]);
@@ -238,7 +248,7 @@ export default function Atlas() {
   const onMap = selected && !visible.some((p) => p.id === selected.id) ? [...visible, selected] : visible;
   const mapArea = (
     <div className="mapzone">
-      <MapView places={onMap} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
+      <MapView places={onMap} fit={{ n: fitN, places: visible }} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
         focus={focus} target={target} route={activeRoute ? { id: activeRoute.id, line: activeLine, radiusKm: radius } : null} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
     </div>
   );

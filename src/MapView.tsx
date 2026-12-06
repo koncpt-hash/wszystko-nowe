@@ -45,6 +45,8 @@ type Props = {
   onSelect: (id: string) => void;
   /** Tryb trasy (SPEC: Trasy): linia z pasem promienia; null poza trybem trasy. */
   route?: MapRoute | null;
+  /** Zmiana `fit.n` dopasowuje mapę do `fit.places` (zmiana karty albo filtrów, KA-W5). */
+  fit?: { n: number; places: LatLng[] };
   /** Część mapy zasłonięta przez panel miejsca (px): z prawej na desktopie, od dołu na telefonie. */
   inset: { right: number; bottom: number };
 };
@@ -161,6 +163,15 @@ export default function MapView(props: Props) {
   useEffect(() => {
     const m = map.current;
     if (!m || fitted.current) return;
+    // Mapa zamontowana po zmianie filtrów (telefon: z widoku Lista) startuje od kadru widocznych miejsc.
+    if (props.fit?.n && props.fit.places.length && !props.route) {
+      fitted.current = true;
+      const b = boundsOf(props.fit.places)!;
+      const { right, bottom } = props.inset;
+      m.setPadding({ top: 0, left: 0, right, bottom });
+      try { m.fitBounds(b, { padding: 48, maxZoom: 13, duration: 0 }); } catch { /* za mały kadr */ }
+      return;
+    }
     if (props.here) {
       fitted.current = true;
       m.jumpTo({ center: [props.here.lng, props.here.lat], zoom: 9 });
@@ -171,6 +182,29 @@ export default function MapView(props: Props) {
   }, [props.here, props.places]);
 
   useEffect(() => { const m = map.current; if (m) applyFilters(m); }, [props.selectedId, props.hoveredId]);
+
+  // Automatyczny zoom po zmianie karty albo filtrów (KA-W5): wszystkie widoczne miejsca w kadrze.
+  // W trybie trasy kadr trzyma trasa. Ukryta mapa (telefon, widok Lista) dopasuje się przy pokazaniu.
+  const pendingFit = useRef(false);
+  const fitPlaces = () => {
+    const m = map.current, pts = latest.current.fit?.places ?? [];
+    if (!m || latest.current.route) { pendingFit.current = false; return; }
+    if (!m.getCanvas().clientWidth || !m.getCanvas().clientHeight) { pendingFit.current = true; return; }
+    pendingFit.current = false;
+    const b = boundsOf(pts);
+    if (!b) return;
+    const { right, bottom } = latest.current.inset;
+    m.setPadding({ top: 0, left: 0, right, bottom });
+    try { m.fitBounds(b, { padding: 48, maxZoom: 13, duration: 700 }); } catch { /* za mały kadr */ }
+  };
+  useEffect(() => { if (props.fit?.n) fitPlaces(); }, [props.fit?.n]);
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const onResize = () => { if (pendingFit.current) fitPlaces(); };
+    m.on("resize", onResize);
+    return () => { m.off("resize", onResize); };
+  }, []);
 
   // Przesunięcie na wybrane miejsce, gdy jest poza widokiem (KA-W4).
   useEffect(() => {
