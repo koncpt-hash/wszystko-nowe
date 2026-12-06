@@ -401,25 +401,24 @@ export default function Atlas() {
   // ---------------- telefon ----------------
   if (phone) {
     return (
-      <div className="wn-app phone">
+      <div className={`wn-app phone${stopsBar ? " has-stops" : ""}`}>
         <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
         <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} proposals={proposals.length} onProposals={() => setProposalsOpen(true)} />
         <div className="control">
-          <div className="control-row">
-            <button className="wn-filters-btn" onClick={() => setDraft(f)}><Icon name="filtry" />Filtry ({activeCount(f)})</button>
-            <div className="wn-seg" role="group" aria-label="Widok">
-              <button aria-pressed={phoneView === "list"} onClick={() => setPhoneView("list")}><Icon name="lista" />Lista</button>
-              <button aria-pressed={phoneView === "map"} onClick={() => setPhoneView("map")}><Icon name="mapa" />Mapa</button>
-            </div>
-          </div>
           <Tabs tab={state.tab} counts={counts} onTab={(t) => act({ type: "setTab", tab: t })} />
-          <div className="chiprow"><Chips chips={chips} shown={count.shown} total={count.total} onRemove={(c) => act({ type: "removeChip", chip: c })} onClear={() => act({ type: "clearFilters" })} /></div>
+          <div className="chiprow"><button className="wn-filters-btn" onClick={() => setDraft(f)}><Icon name="filtry" />Filtry ({activeCount(f)})</button><Chips chips={chips} shown={count.shown} total={count.total} onRemove={(c) => act({ type: "removeChip", chip: c })} onClear={() => act({ type: "clearFilters" })} /></div>
           {routeBar}
         </div>
         {phoneView === "list" ? <main className="phone-list">{sortRow}{cards}</main> : mapArea}
         {stopsBar}
+        {/* Lista / Mapa: jeden pływający przycisk z nazwą widoku, do którego przejdziesz; nad paskiem przystanków, schowany przy karcie miejsca. */}
+        {!sheet && (
+          <button className="wn-viewswitch" onClick={() => setPhoneView(phoneView === "list" ? "map" : "list")}>
+            {phoneView === "list" ? <><Icon name="mapa" />Mapa</> : <><Icon name="lista" />Lista</>}
+          </button>
+        )}
         {sheet && <div className={`sheetdock ${sheetState}`}>{sheet}</div>}
         {draft && (
           <div className="filters-layer" role="dialog" aria-label="Filtry">

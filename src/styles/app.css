@@ -94,12 +94,18 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone-search { padding: var(--space-3) var(--space-4) 0; }
 .phone .wn-band { margin: var(--space-3) var(--space-4) 0; border-radius: var(--radius-m); }
 .control { position: sticky; top: 0; z-index: 4; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); background: var(--ground); border-bottom: 1px solid var(--line); }
-.control-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
 .chiprow { overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-4)); padding: 2px var(--space-4); }
+.chiprow { display: flex; align-items: center; gap: var(--space-2); }
+.chiprow .wn-filters-btn { flex: none; }
 .chiprow .wn-chips { flex-wrap: nowrap; }
+.chiprow .wn-chips > * { flex: none; white-space: nowrap; }
 .phone-list { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .phone .mapzone { margin: var(--space-3) var(--space-4); height: calc(100dvh - 300px); min-height: 360px; border-radius: var(--radius-m); }
 .phone .stopsdock { position: fixed; }
+/* Pływający Lista / Mapa: pośrodku przy dolnej krawędzi; z paskiem przystanków (52 px) stoi nad nim. */
+.phone .wn-viewswitch { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 6; }
+.phone.has-stops .wn-viewswitch { bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 52px + var(--space-3)); }
+.wn-app.phone.has-stops { padding-bottom: calc(152px + env(safe-area-inset-bottom)); }
 /* Karta miejsca od dołu: stan 1 (połowa ekranu, mapa nad nią zostaje klikalna) i stan 2 (pełna wysokość). */
 .sheetdock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: flex-end; pointer-events: none; }
 .sheetdock .wn-sheet { width: 100%; pointer-events: auto; transition: height .24s cubic-bezier(.2, .8, .2, 1); will-change: height; }
