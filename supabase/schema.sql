@@ -181,6 +181,38 @@ create table if not exists public.settings (
 );
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
+-- 5e. Typy miejsc (SPEC: Typy miejsc): nazwa i ikona każdego typu, zarządzane w aplikacji.
+--     Cotygodniowy przegląd wybiera typ tylko z tej listy (pole places.cat = categories.id).
+create table if not exists public.categories (
+  id          text primary key,
+  label       text not null,
+  icon        text not null,
+  created_at  timestamptz not null default now()
+);
+insert into public.categories (id, label, icon)
+  select distinct cat,
+         case cat when 'datacenter' then 'data center' when 'park' then 'park handlowy' else cat end,
+         cat
+  from public.places where deleted_at is null
+on conflict (id) do nothing;
+
+-- Połączenie typów: wszystkie miejsca typu src przechodzą do dst (zmiana chroniona przed przeglądem),
+-- a typ src znika. Zwraca liczbę przeniesionych miejsc.
+create or replace function public.merge_category(src text, dst text)
+returns integer language plpgsql security invoker set search_path = public as $$
+declare n integer;
+begin
+  if src = dst then raise exception 'To ten sam typ'; end if;
+  if not exists (select 1 from public.categories where id = dst) then raise exception 'Nie ma typu %', dst; end if;
+  update public.places
+     set cat = dst,
+         manual_fields = case when 'cat' = any(manual_fields) then manual_fields else manual_fields || array['cat'] end
+   where cat = src;
+  get diagnostics n = row_count;
+  delete from public.categories where id = src;
+  return n;
+end $$;
+
 -- 6. Tabela dla codziennego automatu podtrzymującego bazę
 create table if not exists public.heartbeat (
   id      integer primary key default 1,
@@ -198,6 +230,7 @@ alter table public.photos         enable row level security;
 alter table public.heartbeat      enable row level security;
 alter table public.stops          enable row level security;
 alter table public.settings       enable row level security;
+alter table public.categories     enable row level security;
 
 drop policy if exists "allowed read places"  on public.places;
 drop policy if exists "allowed write places" on public.places;
@@ -221,6 +254,9 @@ create policy "allowed stops" on public.stops for all using (public.is_allowed()
 drop policy if exists "allowed settings" on public.settings;
 create policy "allowed settings" on public.settings for all using (public.is_allowed()) with check (public.is_allowed());
 
+drop policy if exists "allowed categories" on public.categories;
+create policy "allowed categories" on public.categories for all using (public.is_allowed()) with check (public.is_allowed());
+
 -- Ekran logowania pyta przed wysłaniem kodu, czy adres jest na liście (komunikat „Ten adres nie ma dostępu”).
 -- Zwraca tylko tak/nie; dane i tak chronią reguły powyżej.
 create or replace function public.email_allowed(e text)
@@ -238,6 +274,8 @@ grant usage on schema public to authenticated, service_role;
 grant usage on schema public to anon;
 grant select, insert, update, delete on public.places, public.routes, public.photo_sessions, public.photos, public.stops to authenticated;
 grant select, update on public.settings to authenticated;
+grant select, insert, update, delete on public.categories to authenticated;
+grant execute on function public.merge_category(text, text) to authenticated;
 grant execute on function public.email_allowed(text) to anon, authenticated;
 grant select on public.allowed_users to authenticated;
 grant execute on function public.is_allowed() to authenticated;
@@ -261,6 +299,9 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 do $$ begin
   alter publication supabase_realtime add table public.stops;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.categories;
 exception when duplicate_object then null; end $$;
 
 -- 10. WPISZ SWÓJ ADRES E-MAIL (ten sam, którym będziesz się logować)

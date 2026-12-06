@@ -7,7 +7,7 @@ import Logo from "./Logo";
 import { useSheetDrag, type SheetState } from "./sheetDrag";
 import { openingKey } from "./logic/dates";
 import { distanceKm, formatDistance, type LatLng } from "./logic/geo";
-import { categoryLabel, STATUS_LABEL } from "./logic/labels";
+import { categoryIcon, categoryLabel, STATUS_LABEL } from "./logic/labels";
 import { ROUTE_RADII, TAB_LABEL, TABS, type Chip, type RouteRadius, type Tab } from "./logic/filters";
 import { formatRouteKm, type Direction, type RoutePosition } from "./logic/route";
 import type { Address } from "./geocode";
@@ -22,7 +22,7 @@ export function Status({ place }: { place: Place }) {
 }
 
 export function TypeLabel({ cat }: { cat: string }) {
-  return <span className="type"><Icon name={cat} />{categoryLabel(cat)}</span>;
+  return <span className="type"><Icon name={categoryIcon(cat)} />{categoryLabel(cat)}</span>;
 }
 
 export function distanceText(place: Place, here: LatLng | null): string | null {

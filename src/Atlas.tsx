@@ -11,7 +11,8 @@ import {
 } from "./logic/filters";
 import { routeEnds, routeLengthKm, routeLine, routePositions, sortByRoute, type Direction } from "./logic/route";
 import RouteEditor from "./RouteEditor";
-import { categories, categoryLabel, STATUS_LABEL, STATUSES } from "./logic/labels";
+import { categories, categoryIcon, categoryLabel, STATUS_LABEL, STATUSES } from "./logic/labels";
+import Categories from "./Categories";
 import { effectiveSort, sortMenu, sortPlaces } from "./logic/sort";
 import { searchSuggestions } from "./logic/search";
 import { initialState, reducer, type Action } from "./logic/state";
@@ -49,7 +50,7 @@ function filterGroups(places: Place[], f: Filters, facets: ReturnType<typeof fac
     ...openingYears(places).map((y) => ({ key: String(y), label: String(y), n: facets.years.get(y) ?? 0, checked: f.years.includes(y) })),
   ];
   const statuses: Option[] = STATUSES.map((s) => ({ key: s, label: STATUS_LABEL[s], n: facets.statuses.get(s) ?? 0, checked: f.statuses.includes(s) }));
-  const cats: Option[] = categories(places).map((c) => ({ key: c, label: categoryLabel(c), n: facets.cats.get(c) ?? 0, checked: f.cats.includes(c), icon: c }));
+  const cats: Option[] = categories(places).map((c) => ({ key: c, label: categoryLabel(c), n: facets.cats.get(c) ?? 0, checked: f.cats.includes(c), icon: categoryIcon(c) }));
   const voivs: Option[] = VOIVODESHIPS.map((v) => ({ key: v, label: v, n: facets.voivodeships.get(v) ?? 0, checked: f.voivodeships.includes(v) }));
   const rts: Option[] = routes.map((r) => ({ key: r.id, label: r.name, n: facets.routes.get(r.id) ?? 0, checked: f.routes.includes(r.id) }));
   return { years, statuses, cats, voivs, rts };
@@ -79,7 +80,7 @@ function FilterPanel({ groups, onToggle, onNewRoute }: { groups: ReturnType<type
 }
 
 export default function Atlas() {
-  const { places, allPlaces, proposals, addPlace, updatePlace, acceptPlace, deletePlace, restorePlace, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession, sessions, navApp, setNavApp } = useAtlasData();
+  const { categoryList, categoriesManaged, addCategory, updateCategory, mergeCategory, deleteCategory, places, allPlaces, proposals, addPlace, updatePlace, acceptPlace, deletePlace, restorePlace, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession, sessions, navApp, setNavApp } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -90,6 +91,7 @@ export default function Atlas() {
   const [undo, setUndo] = useState<{ id: string; name: string; verb: string; back: string } | null>(null);
   const [form, setForm] = useState<{ mode: PlaceFormMode; place?: Place; at?: LatLng | null } | null>(null);
   const [proposalsOpen, setProposalsOpen] = useState(false);
+  const [catsOpen, setCatsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [shotOpen, setShotOpen] = useState(false);
@@ -288,6 +290,7 @@ export default function Atlas() {
       <button role="menuitem" onClick={() => { setForm({ mode: "add", at: null }); setMenuOpen(false); }}><Icon name="plus" />Dodaj miejsce</button>
       <button role="menuitem" onClick={() => { setProposalsOpen(true); setMenuOpen(false); }}><Icon name="lista" />Propozycje z przeglądu{proposals.length > 0 && <b className="count wn-num">{proposals.length}</b>}</button>
       <button role="menuitem" onClick={() => { setArchiveOpen(true); setMenuOpen(false); }}><Icon name="archiwum" />Archiwum</button>
+      <button role="menuitem" onClick={() => { setCatsOpen(true); setMenuOpen(false); }}><Icon name="osiedle" />Typy miejsc</button>
       <button role="menuitem" onClick={newRoute}><Icon name="trasa" />Nowa trasa</button>
       <button role="menuitem" onClick={() => { setImportOpen(true); setMenuOpen(false); }}><Icon name="eksport" />Import danych</button>
       <div className="menu-sep" role="separator" />
@@ -360,7 +363,7 @@ export default function Atlas() {
 
   const placeForm = form && (
     <PlaceForm key={form.place?.id ?? "new"} mode={form.mode} place={form.place} at={form.at} here={here}
-      categories={categories(allPlaces ?? places)} onClose={() => setForm(null)}
+      categories={categoryList} onClose={() => setForm(null)}
       onSave={async (d) => {
         if (form.mode === "add") {
           const r = await addPlace(d);
@@ -377,6 +380,18 @@ export default function Atlas() {
   const proposalsLayer = proposalsOpen && (
     <Proposals places={proposals} here={here} onClose={() => setProposalsOpen(false)}
       onAccept={onAccept} onReject={onReject} onFix={(p) => setForm({ mode: "review", place: p })} />
+  );
+
+  const catsLayer = catsOpen && (
+    <Categories list={categoryList} places={allPlaces ?? places} managed={categoriesManaged} onClose={() => setCatsOpen(false)}
+      onAdd={addCategory} onUpdate={updateCategory} onDelete={deleteCategory}
+      onMerge={async (src, dst) => {
+        const msg = await mergeCategory(src, dst);
+        // Filtr połączonego typu przechodzi na typ docelowy, żeby lista nie opustoszała.
+        if (!msg && f.cats.includes(src)) act({ type: "replaceFilters", filters: { ...f, cats: [...new Set(f.cats.map((c) => (c === src ? dst : c)))] } });
+        if (!msg) setNotice("Typy połączone");
+        return msg;
+      }} />
   );
 
   const toast = undo
@@ -431,6 +446,7 @@ export default function Atlas() {
         {fixLayer}
         {routeEditor}
         {proposalsLayer}
+        {catsLayer}
         {placeForm}
         {toast}
       </div>
@@ -470,6 +486,7 @@ export default function Atlas() {
       {fixLayer}
       {routeEditor}
       {proposalsLayer}
+      {catsLayer}
       {placeForm}
       {toast}
     </div>

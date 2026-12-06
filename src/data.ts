@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EDITABLE_FIELDS, supabase, type Place, type PlaceDraft, type Route, type Stop, type Voivodeship, type Waypoint } from "./supabase";
 import type { LatLng } from "./logic/geo";
+import { categoryId, derivedCategories, setCategoryDefs, sortCategories, type Category } from "./logic/labels";
 
 /** Tylko lokalnie: `?demo` pokazuje atlas na kopii bazy z backup/, bez logowania. Na produkcji zawsze false. */
 export const DEMO = import.meta.env.DEV && new URLSearchParams(window.location.search).has("demo");
@@ -43,11 +44,18 @@ export function useAtlasData() {
   const [sessions, setSessions] = useState<PhotoSession[]>([]);
   const [navApp, setNavAppState] = useState<NavApp>(() => (DEMO && localStorage.getItem("wn-nav-app") === "apple" ? "apple" : "google"));
   const [error, setError] = useState("");
+  /** Typy z tabeli categories; null = tabeli jeszcze nie ma (typy z danych, bez zarządzania). */
+  const [cats, setCats] = useState<Category[] | null>(null);
 
   const loadPlaces = useCallback(async () => {
     const { data, error } = await supabase.from("places").select("*");
     if (error) setError(error.message);
     else setPlaces(data as Place[]);
+  }, []);
+
+  const loadCategories = useCallback(async () => {
+    const { data, error } = await supabase.from("categories").select("id, label, icon");
+    setCats(error ? null : (data as Category[]));
   }, []);
 
   const loadStops = useCallback(async () => {
@@ -89,11 +97,16 @@ export function useAtlasData() {
     if (DEMO) {
       // ?demo&proposals: pięć miejsc udaje propozycje z przeglądu (do sprawdzania skrzynki).
       const fakeProposals = new URLSearchParams(window.location.search).has("proposals");
-      import("../backup/places.json").then((m) => setPlaces((m.default as unknown as Place[]).map((p, i) => (fakeProposals && i % 20 === 7 ? { ...p, pending: true } : p))));
+      import("../backup/places.json").then((m) => {
+        const all = (m.default as unknown as Place[]).map((p, i) => (fakeProposals && i % 20 === 7 ? { ...p, pending: true } : p));
+        setPlaces(all);
+        setCats(derivedCategories(all));
+      });
       import("../backup/routes.json").then((m) => setRoutes(m.default as unknown as Route[]));
       return;
     }
     loadPlaces();
+    loadCategories();
     loadStops();
     loadSessions();
     supabase.from("settings").select("nav_app").eq("id", 1).maybeSingle().then(({ data }) => data && setNavAppState(data.nav_app as NavApp));
@@ -102,10 +115,11 @@ export function useAtlasData() {
       .channel("atlas")
       .on("postgres_changes", { event: "*", schema: "public", table: "places" }, loadPlaces)
       .on("postgres_changes", { event: "*", schema: "public", table: "stops" }, loadStops)
+      .on("postgres_changes", { event: "*", schema: "public", table: "categories" }, loadCategories)
       .on("postgres_changes", { event: "*", schema: "public", table: "routes" }, loadRoutes)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
-  }, [loadPlaces, loadStops, loadSessions, loadRoutes]);
+  }, [loadPlaces, loadCategories, loadStops, loadSessions, loadRoutes]);
 
   /** Dodaje albo usuwa przystanek. Zwraca komunikat, gdy dodanie jest niemożliwe. */
   const toggleStop = useCallback(async (placeId: string): Promise<string | null> => {
@@ -371,6 +385,59 @@ export function useAtlasData() {
     return error ? `Nie udało się zapisać ustawienia: ${error.message}` : null;
   }, []);
 
+  // ---------- typy miejsc (SPEC: Typy miejsc) ----------
+  const MISSING_CATS = "Nie udało się zapisać: w bazie brakuje tabeli typów (schema.sql)";
+
+  /** Nowy typ: identyfikator z nazwy, ikona z zestawu. */
+  const addCategory = useCallback(async (label: string, icon: string): Promise<string | null> => {
+    const name = label.trim();
+    const id = categoryId(name);
+    if (!id) return "Wpisz nazwę typu";
+    if (cats?.some((c) => c.id === id || c.label.toLowerCase() === name.toLowerCase())) return "Taki typ już jest";
+    const row = { id, label: name, icon };
+    setCats((cur) => cur && [...cur, row]);
+    if (DEMO) return null;
+    const { error } = await supabase.from("categories").insert(row);
+    if (error) { loadCategories(); return cats === null ? MISSING_CATS : `Nie udało się dodać typu: ${error.message}`; }
+    return null;
+  }, [cats, loadCategories]);
+
+  /** Nazwa i ikona typu; miejsca zostają przy nim. */
+  const updateCategory = useCallback(async (id: string, label: string, icon: string): Promise<string | null> => {
+    const name = label.trim();
+    if (!name) return "Wpisz nazwę typu";
+    if (cats?.some((c) => c.id !== id && c.label.toLowerCase() === name.toLowerCase())) return "Taki typ już jest";
+    setCats((cur) => cur && cur.map((c) => (c.id === id ? { ...c, label: name, icon } : c)));
+    if (DEMO) return null;
+    const { error } = await supabase.from("categories").update({ label: name, icon }).eq("id", id);
+    if (error) { loadCategories(); return `Nie udało się zapisać typu: ${error.message}`; }
+    return null;
+  }, [cats, loadCategories]);
+
+  /** Połączenie: wszystkie miejsca typu src przechodzą do dst (chronione przed przeglądem), src znika. */
+  const mergeCategory = useCallback(async (src: string, dst: string): Promise<string | null> => {
+    const local = () => {
+      setPlaces((cur) => cur && cur.map((p) => (p.cat === src
+        ? { ...p, cat: dst, manual_fields: [...new Set([...(p.manual_fields ?? []), "cat"])] } : p)));
+      setCats((cur) => cur && cur.filter((c) => c.id !== src));
+    };
+    if (DEMO) { local(); return null; }
+    const { error } = await supabase.rpc("merge_category", { src, dst });
+    if (error) return `Nie udało się połączyć typów: ${error.message}`;
+    local();
+    return null;
+  }, []);
+
+  /** Usunięcie typu bez miejsc. */
+  const deleteCategory = useCallback(async (id: string): Promise<string | null> => {
+    if ((places ?? []).some((p) => p.cat === id && !p.deleted_at)) return "Ten typ ma miejsca: najpierw połącz go z innym";
+    setCats((cur) => cur && cur.filter((c) => c.id !== id));
+    if (DEMO) return null;
+    const { error } = await supabase.from("categories").delete().eq("id", id);
+    if (error) { loadCategories(); return `Nie udało się usunąć typu: ${error.message}`; }
+    return null;
+  }, [places, loadCategories]);
+
   /** Data ostatniej sesji (rrrr-mm-dd) dla każdego miejsca. */
   const lastSession = new Map<string, string>();
   for (const s of sessions) if ((lastSession.get(s.place_id) ?? "") < s.shot_on) lastSession.set(s.place_id, s.shot_on);
@@ -381,7 +448,11 @@ export function useAtlasData() {
   // Propozycje z przeglądu: nieusunięte, czekające na decyzję; odrzucenie = deletePlace (deleted_at).
   const proposals = useMemo(() => (places ?? []).filter((p) => p.pending && !p.deleted_at), [places]);
 
-  return { places: live, allPlaces, proposals, addPlace, updatePlace, acceptPlace, deletePlace, restorePlace, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession };
+  // Lista typów: z tabeli, a bez niej (przed migracją) z danych. Rejestr nazw i ikon dla etykiet w całej aplikacji.
+  const categoryList = useMemo(() => sortCategories(cats ?? derivedCategories(places ?? [])), [cats, places]);
+  setCategoryDefs(cats ? categoryList : []);
+
+  return { categoryList, categoriesManaged: cats !== null, addCategory, updateCategory, mergeCategory, deleteCategory, places: live, allPlaces, proposals, addPlace, updatePlace, acceptPlace, deletePlace, restorePlace, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };

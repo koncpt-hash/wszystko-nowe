@@ -8,7 +8,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Place, PlaceDraft } from "./supabase";
 import type { LatLng } from "./logic/geo";
 import { COORDS_ERROR, formatCoords, parseCoords, round6 } from "./logic/coords";
-import { categoryLabel, STATUS_LABEL, STATUSES } from "./logic/labels";
+import { STATUS_LABEL, STATUSES, type Category } from "./logic/labels";
 import { geocode, MIN_QUERY, reverseCity, type Address } from "./geocode";
 import { buildStyle } from "./mapStyle";
 
@@ -26,7 +26,7 @@ export default function PlaceForm(props: {
   /** Punkt startowy nowego miejsca (prawy klik na mapie) albo null. */
   at?: LatLng | null;
   here: LatLng | null;
-  categories: string[];
+  categories: Category[];
   onSave: (d: PlaceDraft) => Promise<string | null>;
   onClose: () => void;
 }) {
@@ -34,7 +34,9 @@ export default function PlaceForm(props: {
   const start: LatLng | null = p ? { lat: p.lat, lng: p.lng } : props.at ?? null;
   const [pos, setPos] = useState<LatLng | null>(start);
   const [name, setName] = useState(p?.name ?? "");
-  const [cat, setCat] = useState(p?.cat ?? "");
+  // Typ spoza Twojej listy (np. wpisany przez przegląd) trzeba wybrać od nowa.
+  const offList = !!p && !props.categories.some((c) => c.id === p.cat);
+  const [cat, setCat] = useState(p && !offList ? p.cat : "");
   const [status, setStatus] = useState<Place["status"]>(p?.status ?? "plan");
   const [date, setDate] = useState(p?.date ?? "");
   const [sort, setSort] = useState(p?.sort ?? "");
@@ -168,8 +170,9 @@ export default function PlaceForm(props: {
             <span>Typ</span>
             <select value={cat} onChange={(e) => setCat(e.target.value)}>
               <option value="" disabled>Wybierz typ</option>
-              {props.categories.map((c) => <option key={c} value={c}>{categoryLabel(c)}</option>)}
+              {props.categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
+            {offList && !cat && <span className="hint">Przegląd zaproponował typ „{p!.cat}”, którego nie ma na Twojej liście</span>}
           </label>
 
           <div className="field">

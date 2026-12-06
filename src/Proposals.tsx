@@ -6,6 +6,7 @@ import type { Place } from "./supabase";
 import type { LatLng } from "./logic/geo";
 import { distanceKm, formatDistance } from "./logic/geo";
 import { Status, TypeLabel } from "./parts";
+import { isKnownCategory } from "./logic/labels";
 import Icon from "./Icon";
 
 const plural = (n: number) => (n === 1 ? "1 propozycja" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} propozycje` : `${n} propozycji`);
@@ -43,13 +44,14 @@ export default function Proposals(props: {
                   {p.date && <div><dt>Termin</dt><dd>{p.date}</dd></div>}
                   {p.voivodeship && <div><dt>Województwo</dt><dd>{p.voivodeship}</dd></div>}
                 </dl>
+                {!isKnownCategory(p.cat) && <p className="approx">Typ „{p.cat}” spoza Twojej listy: wybierz typ w „Popraw i dodaj”.</p>}
                 {p.approx && <p className="approx">Lokalizacja przybliżona: sprawdź ją w „Popraw i dodaj”.</p>}
                 {p.note && <p className="note">{p.note}</p>}
                 {p.src && <a className="wn-link" href={p.src} target="_blank" rel="noreferrer">Pokaż źródło<Icon name="zrodlo" /></a>}
                 <div className="actions">
                   <button className="wn-btn secondary" onClick={() => props.onReject(p)}>Odrzuć</button>
                   <button className="wn-btn secondary" onClick={() => props.onFix(p)}>Popraw i dodaj</button>
-                  <button className="wn-btn primary" onClick={() => props.onAccept(p)}>Dodaj</button>
+                  <button className="wn-btn primary" disabled={!isKnownCategory(p.cat)} onClick={() => props.onAccept(p)}>Dodaj</button>
                 </div>
               </article>
             ))}
