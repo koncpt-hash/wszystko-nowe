@@ -320,7 +320,10 @@
 /* ---------- panel miejsca: uchwyt, narzędzia, menu ⋯ ---------- */
 .wn-sheet-grip { display: grid; place-items: center; height: 24px; margin-bottom: -12px; cursor: grab; touch-action: none; flex: none; }
 .wn-sheet-grip .wn-sheet-handle { margin: 0; }
-.wn-sheet-top .tools { position: relative; display: flex; margin: -8px -10px 0 0; }
+.wn-sheet-top .tools { position: relative; display: flex; gap: var(--space-2); margin: -8px 0 0 0; }
+/* ⋯ i zamknij w okręgach (od 6.12.2026): obrys line na surface, bez cienia i szkła */
+.wn-sheet-top .tools > .wn-btn-icon { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-muted); transition: color var(--duration-fast), box-shadow var(--duration-fast); }
+.wn-sheet-top .tools > .wn-btn-icon:hover, .wn-sheet-top .tools > .wn-btn-icon[aria-expanded="true"] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .wn-sheet-menu { position: absolute; top: 44px; right: 0; z-index: 5; min-width: 220px; padding: 6px; border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--shadow-panel); }
 .wn-sheet-menu > button { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius-s); background: none; font: 500 13px/18px var(--font-text); color: var(--ink); cursor: pointer; text-align: left; }
 .wn-sheet-menu > button:hover { background: var(--surface-sunken); }
