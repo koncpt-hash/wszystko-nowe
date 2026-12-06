@@ -187,7 +187,7 @@ export function PlaceCard(props: {
       <div className="meta"><Status place={place} /><TypeLabel cat={place.cat} /></div>
       <button className="stop" aria-pressed={props.isStop} aria-label={props.isStop ? "Usuń z przystanków" : "Dodaj przystanek"}
         onClick={(e) => { e.stopPropagation(); props.onStop(); }}>
-        <Icon name={props.isStop ? "check" : "plus"} />
+        <Icon name={props.isStop ? "check" : "przystanek-dodaj"} />
       </button>
       <h3 className="name">{place.name}</h3>
       {place.city && <span className="city">{place.city}</span>}
