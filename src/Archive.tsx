@@ -47,21 +47,21 @@ export type ViewerState = { session: PhotoSession; index: number };
 
 const STRIP_MAX = 8;
 
-export function SessionStrip(props: { sessions: PhotoSession[]; onOpen: (v: ViewerState) => void; onEdit: (s: PhotoSession) => void }) {
+export function SessionStrip(props: { sessions: PhotoSession[]; onOpen: (v: ViewerState) => void; onEdit: () => void }) {
   if (!props.sessions.length) return null;
+  const many = props.sessions.length > 1;
   return (
     <section className="wn-sessions" aria-label="Sesje zdjęciowe">
-      <h3>Sesje zdjęciowe</h3>
+      <div className="top">
+        <h3>Sesje zdjęciowe</h3>
+        {/* Jedno wejście do edycji wszystkich sesji miejsca (od 6.12.2026). */}
+        <button className="wn-link edit" onClick={props.onEdit} aria-label={many ? "Edytuj sesje zdjęciowe" : "Edytuj sesję zdjęciową"}>Edytuj</button>
+      </div>
       {[...props.sessions].sort(newestFirst).map((s) => {
         const extra = s.photos.length - STRIP_MAX;
         return (
           <div key={s.id} className="wn-session">
-            <div className="head">
-              <span className="wn-num">{dmy(s.shot_on)}</span><span>{photosLabel(s.photos.length)}</span>
-              <button className="wn-link edit" onClick={() => props.onEdit(s)} aria-label={`Edytuj sesję z ${dmy(s.shot_on)}`}>Edytuj</button>
-            </div>
-            {s.note && <p className="note">{s.note}</p>}
-            {s.photos.length ? (
+            {s.photos.length > 0 && (
               <div className="thumbs">
                 {s.photos.slice(0, STRIP_MAX).map((ph, i) => (
                   <button key={ph.id} aria-label={`Zdjęcie ${i + 1}`} onClick={() => props.onOpen({ session: s, index: i })}>
@@ -70,9 +70,11 @@ export function SessionStrip(props: { sessions: PhotoSession[]; onOpen: (v: View
                   </button>
                 ))}
               </div>
-            ) : (
-              <button className="wn-link" onClick={() => props.onEdit(s)}>Dodaj zdjęcia</button>
             )}
+            <div className="head">
+              <span className="wn-num">{dmy(s.shot_on)}</span><span>{s.photos.length ? photosLabel(s.photos.length) : "brak zdjęć"}</span>
+            </div>
+            {s.note && <p className="note">{s.note}</p>}
           </div>
         );
       })}

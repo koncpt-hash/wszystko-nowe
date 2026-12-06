@@ -135,6 +135,9 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 /* ---------- oznacz jako sfotografowane ---------- */
 .shot-dialog { display: grid; gap: var(--space-4); width: min(560px, 100%); max-height: calc(100dvh - 2 * var(--space-4)); overflow: auto; }
 .shot-dialog .muted { margin: calc(-1 * var(--space-3)) 0 0; }
+.shot-dialog .sessions-pick { overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-1)); padding: 0 var(--space-1); }
+.shot-dialog .sessions-pick .wn-seg button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.shot-dialog .sessions-pick .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 .shot-dialog .field { display: grid; gap: var(--space-2); }
 .shot-dialog .field > span:first-child { font: 500 13px/18px var(--font-text); color: var(--ink-muted); }
 .shot-dialog input[type="date"] {
@@ -193,8 +196,8 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .wn-session .head { display: flex; gap: var(--space-2); align-items: baseline; font: 400 12px/16px var(--font-text); color: var(--ink-muted); }
 .wn-session .head .wn-num { font: 500 14px/18px var(--font-data); color: var(--ink); }
 .wn-session { justify-items: stretch; }
-.wn-session > .wn-link { justify-self: start; }
-.wn-session .head .edit { margin-left: auto; font-size: 13px; }
+.wn-sessions .top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.wn-sessions .top .edit { font-size: 13px; }
 .wn-session .note { margin: 0; font: 400 14px/20px var(--font-text); color: var(--ink); white-space: pre-line; }
 .wn-session .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
 .wn-session .thumbs button { position: relative; padding: 0; border: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-s); overflow: hidden; background: var(--surface-sunken); cursor: zoom-in; }

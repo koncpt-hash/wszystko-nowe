@@ -15,67 +15,108 @@ const fileKey = (f: File) => `n:${f.name}|${f.size}`;
 
 type Tile = { key: string; src: string; label: string; photoId?: string; fileIndex?: number };
 
+type Draft = { date: string; note: string; files: File[]; removed: string[]; coverKey: string | null };
+type SaveFn = (input: Omit<SessionInput, "placeId" | "session">, onProgress: (done: number) => void) => Promise<string | null>;
+
+/** Nowa sesja: bez `sessions`. Edycja: wszystkie sesje miejsca w jednym oknie, przełączane datą
+ *  (od 6.12.2026 jedno wejście „Edytuj” w panelu miejsca). Zmiany w kilku sesjach zapisuje jedno „Zapisz”. */
 export default function SessionDialog(props: {
   place: Place;
-  session?: PhotoSession;
-  onSave: (input: Omit<SessionInput, "placeId" | "session">, onProgress: (done: number) => void) => Promise<string | null>;
-  onDelete?: () => Promise<string | null>;
+  sessions?: PhotoSession[];
+  initialId?: string;
+  onSave: (session: PhotoSession | undefined, input: Omit<SessionInput, "placeId" | "session">, onProgress: (done: number) => void) => Promise<string | null>;
+  onDelete?: (session: PhotoSession) => Promise<string | null>;
   onClose: () => void;
 }) {
-  const { session } = props;
+  const list = useMemo(() => [...(props.sessions ?? [])].sort((a, b) => b.shot_on.localeCompare(a.shot_on)), [props.sessions]);
+  const editMode = props.sessions !== undefined;
   const today = useMemo(() => isoDay(new Date()), []);
-  const [date, setDate] = useState(session?.shot_on ?? today);
-  const [note, setNote] = useState(session?.note ?? "");
-  const [files, setFiles] = useState<File[]>([]);
-  const [removed, setRemoved] = useState<string[]>([]);
-  const [coverKey, setCoverKey] = useState<string | null>(null); // null: bez zmiany okładki
+  const [activeId, setActiveId] = useState<string | null>(props.initialId ?? list[0]?.id ?? null);
+  const session = editMode ? list.find((x) => x.id === activeId) ?? list[0] : undefined;
+  const key = session?.id ?? "new";
+  const blank = (x?: PhotoSession): Draft => ({ date: x?.shot_on ?? today, note: x?.note ?? "", files: [], removed: [], coverKey: null });
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const d = drafts[key] ?? blank(session);
+  const patch = (fn: (cur: Draft) => Partial<Draft>) => setDrafts((all) => {
+    const cur = all[key] ?? blank(session);
+    return { ...all, [key]: { ...cur, ...fn(cur) } };
+  });
   const [done, setDone] = useState<number | null>(null);
   const [err, setErr] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const busy = done !== null;
 
-  const urls = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  // Po usunięciu sesji w tym oknie znika ona z listy; okno zamyka się po ostatniej.
+  useEffect(() => { if (editMode && !list.length) props.onClose(); }, [editMode, list.length, props]);
+  useEffect(() => { setConfirmDelete(false); setErr(""); }, [key]);
+
+  const urls = useMemo(() => d.files.map((f) => URL.createObjectURL(f)), [d.files]);
   useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
 
   const tiles: Tile[] = [
-    ...(session?.photos ?? []).filter((p) => !removed.includes(p.id)).map((p, i) => ({ key: `e:${p.id}`, src: p.thumb, label: `Zdjęcie ${i + 1}`, photoId: p.id })),
-    ...files.map((f, i) => ({ key: fileKey(f), src: urls[i], label: f.name, fileIndex: i })),
+    ...(session?.photos ?? []).filter((p) => !d.removed.includes(p.id)).map((p, i) => ({ key: `e:${p.id}`, src: p.thumb, label: `Zdjęcie ${i + 1}`, photoId: p.id })),
+    ...d.files.map((f, i) => ({ key: fileKey(f), src: urls[i], label: f.name, fileIndex: i })),
   ];
-  // Okładka na ekranie: wybrana, a bez wyboru pierwsze zdjęcie (zdjęcia sesji są już ułożone okładką do przodu).
-  const coverShown = (coverKey && tiles.some((t) => t.key === coverKey) ? coverKey : tiles[0]?.key) ?? null;
+  const coverShown = (d.coverKey && tiles.some((t) => t.key === d.coverKey) ? d.coverKey : tiles[0]?.key) ?? null;
 
-  const add = (list: FileList | null) => {
-    if (!list) return;
-    const imgs = [...list].filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
-    setFiles((cur) => [...cur, ...imgs.filter((f) => !cur.some((c) => fileKey(c) === fileKey(f)))]);
+  const add = (fl: FileList | null) => {
+    if (!fl) return;
+    const imgs = [...fl].filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+    patch((cur) => ({ files: [...cur.files, ...imgs.filter((f) => !cur.files.some((c) => fileKey(c) === fileKey(f)))] }));
   };
-  const remove = (t: Tile) => {
-    if (t.photoId) setRemoved((cur) => [...cur, t.photoId!]);
-    else setFiles((cur) => cur.filter((f) => fileKey(f) !== t.key));
-    if (coverKey === t.key) setCoverKey(null);
-  };
+  const remove = (t: Tile) => patch((cur) => ({
+    removed: t.photoId ? [...cur.removed, t.photoId] : cur.removed,
+    files: t.photoId ? cur.files : cur.files.filter((f) => fileKey(f) !== t.key),
+    coverKey: cur.coverKey === t.key ? null : cur.coverKey,
+  }));
+
+  const isDirty = (x: PhotoSession | undefined, dr: Draft) =>
+    !x || dr.date !== x.shot_on || dr.note !== (x.note ?? "") || dr.files.length > 0 || dr.removed.length > 0 || dr.coverKey !== null;
+  // Do zapisu: nowa sesja albo każda zmieniona sesja z listy (aktywna zawsze, żeby „Zapisz” coś robiło).
+  const pending = editMode
+    ? list.filter((x) => drafts[x.id] && isDirty(x, drafts[x.id]))
+    : [];
+  const changedOthers = pending.filter((x) => x.id !== session?.id).length;
+  const totalFiles = editMode ? pending.reduce((n, x) => n + drafts[x.id].files.length, 0) : d.files.length;
 
   const save = async () => {
-    if (!date || date > today) { setErr("Wybierz datę sesji, nie późniejszą niż dziś"); return; }
+    const jobs: { s?: PhotoSession; dr: Draft }[] = editMode ? pending.map((x) => ({ s: x, dr: drafts[x.id] })) : [{ dr: d }];
+    if (!jobs.length) { props.onClose(); return; }
+    const bad = jobs.find((j) => !j.dr.date || j.dr.date > today);
+    if (bad) { if (bad.s) setActiveId(bad.s.id); setErr("Wybierz datę sesji, nie późniejszą niż dziś"); return; }
     setErr(""); setDone(0);
-    const chosen = coverKey ? tiles.find((t) => t.key === coverKey) : undefined;
-    const cover = chosen ? (chosen.photoId ? { photoId: chosen.photoId } : { fileIndex: chosen.fileIndex! }) : undefined;
-    const msg = await props.onSave({ shotOn: date, note, files, removeIds: removed, cover }, setDone);
-    if (msg) { setErr(msg); setDone(null); return; }
+    let offset = 0;
+    for (const j of jobs) {
+      const own: Tile[] = [
+        ...(j.s?.photos ?? []).filter((p) => !j.dr.removed.includes(p.id)).map((p) => ({ key: `e:${p.id}`, src: "", label: "", photoId: p.id })),
+        ...j.dr.files.map((f, i) => ({ key: fileKey(f), src: "", label: "", fileIndex: i })),
+      ];
+      const chosen = j.dr.coverKey ? own.find((t) => t.key === j.dr.coverKey) : undefined;
+      const cover = chosen ? (chosen.photoId ? { photoId: chosen.photoId } : { fileIndex: chosen.fileIndex! }) : undefined;
+      const base = offset;
+      const msg = await props.onSave(j.s, { shotOn: j.dr.date, note: j.dr.note, files: j.dr.files, removeIds: j.dr.removed, cover }, (n) => setDone(base + n));
+      if (msg) { if (j.s) setActiveId(j.s.id); setErr(msg); setDone(null); return; }
+      offset += j.dr.files.length;
+      if (j.s) setDrafts((all) => { const { [j.s!.id]: _, ...rest } = all; return rest; });
+    }
     props.onClose();
   };
 
   const destroy = async () => {
-    if (!props.onDelete) return;
+    if (!props.onDelete || !session) return;
     setDone(0);
-    const msg = await props.onDelete();
-    if (msg) { setErr(msg); setDone(null); setConfirmDelete(false); return; }
-    props.onClose();
+    const msg = await props.onDelete(session);
+    setDone(null); setConfirmDelete(false);
+    if (msg) { setErr(msg); return; }
+    setDrafts((all) => { const { [session.id]: _, ...rest } = all; return rest; });
+    const next = list.find((x) => x.id !== session.id);
+    if (next) setActiveId(next.id);
   };
 
-  const title = session ? "Edytuj sesję" : props.place.shot ? "Nowa sesja zdjęciowa" : "Oznacz jako sfotografowane";
+  const title = editMode ? (list.length > 1 ? "Edytuj sesje" : "Edytuj sesję") : props.place.shot ? "Nowa sesja zdjęciowa" : "Oznacz jako sfotografowane";
   const count = session?.photos.length ?? 0;
+  if (editMode && !session) return null;
 
   return (
     <div className="modal shot-modal" role="dialog" aria-label={title} onClick={() => !busy && props.onClose()}>
@@ -84,9 +125,25 @@ export default function SessionDialog(props: {
         <h2>{title}</h2>
         <p className="muted">{props.place.name}</p>
 
+        {list.length > 1 && (
+          <div className="sessions-pick">
+            <div className="wn-seg" role="group" aria-label="Sesja">
+              {list.map((x) => {
+                const dr = drafts[x.id];
+                const changed = !!dr && isDirty(x, dr);
+                return (
+                  <button key={x.id} aria-pressed={x.id === session?.id} disabled={busy} onClick={() => setActiveId(x.id)}>
+                    <span className="wn-num">{dayLabel(dr?.date || x.shot_on)}</span>{changed && <i className="dot" aria-label="zmieniona" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <label className="field">
           <span>Data sesji</span>
-          <input type="date" value={date} max={today} disabled={busy} onChange={(e) => setDate(e.target.value)} />
+          <input type="date" value={d.date} max={today} disabled={busy} onChange={(e) => { const v = e.target.value; patch(() => ({ date: v })); }} />
         </label>
 
         <div className="field">
@@ -101,7 +158,7 @@ export default function SessionDialog(props: {
               return (
                 <figure key={t.key} className={isCover ? "cover" : undefined}>
                   <button className="pick" disabled={busy} aria-pressed={isCover} aria-label={isCover ? `${t.label}, okładka` : `Ustaw jako okładkę: ${t.label}`}
-                    onClick={() => setCoverKey(t.key)}>
+                    onClick={() => patch(() => ({ coverKey: t.key }))}>
                     <img src={t.src} alt="" />
                   </button>
                   {isCover && tiles.length > 1 && <span className="badge">okładka</span>}
@@ -116,22 +173,22 @@ export default function SessionDialog(props: {
           <input ref={input} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           <span className="hint">
             {tiles.length > 1 ? "Stuknij zdjęcie, żeby ustawić je jako okładkę. " : ""}
-            {removed.length > 0 ? `Usunięte zdjęcia (${removed.length}) znikną po zapisaniu. ` : ""}
-            {files.length > 0 || !session ? "Do archiwum trafia kopia o dłuższym boku 2560 px." : ""}
+            {d.removed.length > 0 ? `Usunięte zdjęcia (${d.removed.length}) znikną po zapisaniu. ` : ""}
+            {d.files.length > 0 || !session ? "Do archiwum trafia kopia o dłuższym boku 2560 px." : ""}
             {!session && " Zdjęcia możesz też dodać później."}
           </span>
         </div>
 
         <label className="field">
           <span>Notatka</span>
-          <textarea value={note} rows={3} disabled={busy} placeholder="Światło, pora dnia, co warto powtórzyć" onChange={(e) => setNote(e.target.value)} />
+          <textarea value={d.note} rows={3} disabled={busy} placeholder="Światło, pora dnia, co warto powtórzyć" onChange={(e) => { const v = e.target.value; patch(() => ({ note: v })); }} />
         </label>
 
         {err && <p className="err" role="alert">{err}</p>}
 
-        {confirmDelete ? (
+        {confirmDelete && session ? (
           <div className="confirm" role="alertdialog" aria-label="Usunąć sesję?">
-            <strong>Usunąć sesję z {dayLabel(session!.shot_on)}?</strong>
+            <strong>Usunąć sesję z {dayLabel(session.shot_on)}?</strong>
             <p>{count ? `Razem z nią znikną zdjęcia (${count}). ` : ""}Tego nie da się cofnąć. Miejsce zostaje sfotografowane.</p>
             <div className="actions">
               <span className="spacer" />
@@ -141,11 +198,11 @@ export default function SessionDialog(props: {
           </div>
         ) : (
           <div className="actions">
-            {session && props.onDelete && <button className="wn-link danger" disabled={busy} onClick={() => setConfirmDelete(true)}>Usuń sesję</button>}
+            {session && props.onDelete && <button className="wn-link danger" disabled={busy} onClick={() => setConfirmDelete(true)}>{list.length > 1 ? `Usuń sesję z ${dayLabel(session.shot_on)}` : "Usuń sesję"}</button>}
             <span className="spacer" />
             <button className="wn-btn secondary" disabled={busy} onClick={props.onClose}>Anuluj</button>
             <button className="wn-btn primary" disabled={busy} onClick={save}>
-              {busy && files.length ? `Wysyłam ${done} z ${files.length}` : busy ? "Zapisuję…" : "Zapisz"}
+              {busy && totalFiles ? `Wysyłam ${done} z ${totalFiles}` : busy ? "Zapisuję…" : changedOthers > 0 ? `Zapisz (${pending.length})` : "Zapisz"}
             </button>
           </div>
         )}

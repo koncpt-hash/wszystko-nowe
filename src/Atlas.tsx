@@ -88,7 +88,8 @@ export default function Atlas() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [shotOpen, setShotOpen] = useState(false);
-  const [editing, setEditing] = useState<PhotoSession | null>(null); // edycja sesji, także skrót „Dodaj zdjęcia”
+  const [editing, setEditing] = useState<{ placeId: string; id?: string } | null>(null); // edycja wszystkich sesji miejsca w jednym oknie
+  const editSession = (s: PhotoSession) => setEditing({ placeId: s.place_id, id: s.id });
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [fixOpen, setFixOpen] = useState(false); // korekta lokalizacji wybranego miejsca
   // Tryb trasy: promień i kierunek jazdy każdej trasy zostają zapamiętane na urządzeniu (SPEC: Trasy).
@@ -248,7 +249,7 @@ export default function Atlas() {
       state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)} onFix={() => setFixOpen(true)} onDelete={() => onDelete(selected)}
       sessionCount={sessions.filter((x) => x.place_id === selected.id).length}
       onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)}
-      sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onEdit={setEditing} />} />
+      sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onEdit={() => setEditing({ placeId: selected.id })} />} />
   );
 
   // Trasa przez przystanki zawsze w Google Maps; przy Apple Mapach i kilku przystankach pytamy (KA-C4).
@@ -287,18 +288,19 @@ export default function Atlas() {
     </div>
   );
 
-  const editPlace = editing && (allPlaces ?? places).find((p) => p.id === editing.place_id);
+  const editPlace = editing && (allPlaces ?? places).find((p) => p.id === editing.placeId);
   const shotDialog = editing && editPlace ? (
-    <SessionDialog key={editing.id} place={editPlace} session={editing} onClose={() => setEditing(null)}
-      onSave={(input, progress) => saveSession({ ...input, placeId: editPlace.id, session: editing }, progress)}
-      onDelete={async () => { const msg = await deleteSession(editing); if (!msg) setNotice("Sesja usunięta"); return msg; }} />
+    <SessionDialog key={editing.placeId} place={editPlace} sessions={sessions.filter((x) => x.place_id === editPlace.id)} initialId={editing.id}
+      onClose={() => setEditing(null)}
+      onSave={(session, input, progress) => saveSession({ ...input, placeId: editPlace.id, session }, progress)}
+      onDelete={async (session) => { const msg = await deleteSession(session); if (!msg) setNotice("Sesja usunięta"); return msg; }} />
   ) : shotOpen && selected && (
     <SessionDialog place={selected} onClose={() => setShotOpen(false)}
-      onSave={(input, progress) => saveSession({ ...input, placeId: selected.id }, progress)} />
+      onSave={(_, input, progress) => saveSession({ ...input, placeId: selected.id }, progress)} />
   );
 
   const archive = archiveOpen && (
-    <Archive sessions={sessions} places={allPlaces ?? places} onOpen={setViewer} onEdit={setEditing} onReorder={reorderSessions} onClose={() => setArchiveOpen(false)}
+    <Archive sessions={sessions} places={allPlaces ?? places} onOpen={setViewer} onEdit={editSession} onReorder={reorderSessions} onClose={() => setArchiveOpen(false)}
       onPlace={(p) => { if (p.deleted_at) { setNotice("To miejsce jest usunięte z atlasu"); return; } setArchiveOpen(false); open(p); }} />
   );
   const viewerLayer = viewer && (
