@@ -63,3 +63,19 @@ export function useAddresses(query: string, near: LatLng | null): { addresses: A
   const fresh = state.q === q;
   return { addresses: fresh ? state.addresses : [], loading: !fresh, failed: fresh && state.failed };
 }
+
+/** Miejscowość dla punktu (formularz nowego miejsca): „Warszawa, Śródmieście” albo sama miejscowość. */
+export async function reverseCity(at: LatLng, signal?: AbortSignal): Promise<string | null> {
+  if (!KEY) return null;
+  const params = new URLSearchParams({ key: KEY, language: "pl", limit: "1" });
+  const res = await fetch(`https://api.maptiler.com/geocoding/${at.lng.toFixed(6)},${at.lat.toFixed(6)}.json?${params}`, { signal });
+  if (!res.ok) return null;
+  const json = (await res.json()) as { features?: (Feature & { context?: { id: string; text: string }[] })[] };
+  const f = json.features?.[0];
+  if (!f) return null;
+  const ctx = [f, ...(f.context ?? [])] as { id: string; text: string }[];
+  const find = (kind: string) => ctx.find((c) => c.id.startsWith(kind))?.text;
+  const town = find("municipality") ?? find("place") ?? find("locality");
+  const part = find("neighbourhood") ?? find("municipal_district");
+  return town ? (part && part !== town ? `${town}, ${part}` : town) : null;
+}

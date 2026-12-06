@@ -43,6 +43,8 @@ type Props = {
   /** Adres z wyszukiwarki: zmiana `target.n` przesuwa mapę i stawia znacznik (KA-S3). */
   target: AddressTarget | null;
   onSelect: (id: string) => void;
+  /** Prawy klik na mapie: nowe miejsce w tym punkcie (SPEC: Dodawanie i edycja miejsc). */
+  onAddAt?: (at: LatLng) => void;
   /** Tryb trasy (SPEC: Trasy): linia z pasem promienia; null poza trybem trasy. */
   route?: MapRoute | null;
   /** Zmiana `fit.n` dopasowuje mapę do `fit.places` (zmiana karty albo filtrów, KA-W5). */
@@ -108,6 +110,7 @@ export default function MapView(props: Props) {
     m.on("load", () => { addImages(); applyFilters(m); applyRoute(m); });
     m.on("style.load", () => { addImages(); applyFilters(m); applyRoute(m); });
 
+    m.on("contextmenu", (e) => { latest.current.onAddAt?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }); });
     m.on("click", "pin", (e) => {
       const id = e.features?.[0]?.properties?.id as string | undefined;
       if (id) latest.current.onSelect(id);

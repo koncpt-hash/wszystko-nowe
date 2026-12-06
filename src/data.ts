@@ -1,7 +1,7 @@
 // Dane atlasu z Supabase: miejsca, trasy, przystanki; plus lokalizacja użytkownika.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase, type Place, type Route, type Stop, type Voivodeship, type Waypoint } from "./supabase";
+import { EDITABLE_FIELDS, supabase, type Place, type PlaceDraft, type Route, type Stop, type Voivodeship, type Waypoint } from "./supabase";
 import type { LatLng } from "./logic/geo";
 
 /** Tylko lokalnie: `?demo` pokazuje atlas na kopii bazy z backup/, bez logowania. Na produkcji zawsze false. */
@@ -87,7 +87,9 @@ export function useAtlasData() {
 
   useEffect(() => {
     if (DEMO) {
-      import("../backup/places.json").then((m) => setPlaces(m.default as unknown as Place[]));
+      // ?demo&proposals: pięć miejsc udaje propozycje z przeglądu (do sprawdzania skrzynki).
+      const fakeProposals = new URLSearchParams(window.location.search).has("proposals");
+      import("../backup/places.json").then((m) => setPlaces((m.default as unknown as Place[]).map((p, i) => (fakeProposals && i % 20 === 7 ? { ...p, pending: true } : p))));
       import("../backup/routes.json").then((m) => setRoutes(m.default as unknown as Route[]));
       return;
     }
@@ -276,6 +278,59 @@ export function useAtlasData() {
     return null;
   }, [loadPlaces]);
 
+  /** Nowe miejsce dodane ręcznie (SPEC: Dodawanie i edycja miejsc): od razu w atlasie, lokalizacja dokładna i ręczna.
+   *  Id z przedrostkiem „m-”, więc przegląd (własne id) nigdy go nie nadpisze. */
+  const addPlace = useCallback(async (d: PlaceDraft): Promise<{ id: string } | { error: string }> => {
+    const id = `m-${Date.now().toString(36)}`;
+    const row = {
+      id, ...d, region: "pl" as const, approx: false, location_manual: true, shot: false, build: null,
+      updated: null, pending: false, manual_fields: [] as string[],
+    };
+    if (DEMO) {
+      setPlaces((cur) => cur && [...cur, { ...row, voivodeship: null, deleted_at: null, created_at: new Date().toISOString() }]);
+      return { id };
+    }
+    const { data, error } = await supabase.from("places").insert(row).select().single();
+    if (error) return { error: `Nie udało się dodać miejsca: ${error.message}` };
+    setPlaces((cur) => cur && [...cur, data as Place]);
+    return { id };
+  }, []);
+
+  /** Zmiana danych miejsca („Edytuj dane”, „Popraw i dodaj”). Zmienione pola trafiają do manual_fields,
+   *  więc przegląd ich nie nadpisze; `accept` przyjmuje propozycję do atlasu. */
+  const updatePlace = useCallback(async (placeId: string, d: PlaceDraft, opts: { accept?: boolean } = {}): Promise<string | null> => {
+    const cur = places?.find((p) => p.id === placeId);
+    if (!cur) return "Nie ma takiego miejsca";
+    const changed = EDITABLE_FIELDS.filter((k) => (d[k] ?? null) !== (cur[k] ?? null));
+    const moved = d.lat !== cur.lat || d.lng !== cur.lng;
+    const patch: Partial<Place> = {};
+    for (const k of changed) (patch as Record<string, unknown>)[k] = d[k];
+    // Poprawki w propozycji przed przyjęciem też chronimy: to Twoja wersja danych.
+    if (changed.length) patch.manual_fields = [...new Set([...(cur.manual_fields ?? []), ...changed])];
+    if (moved) Object.assign(patch, { lat: d.lat, lng: d.lng, approx: false, location_manual: true });
+    if (opts.accept) patch.pending = false;
+    if (!Object.keys(patch).length) return null;
+    setPlaces((all) => all && all.map((p) => (p.id === placeId ? { ...p, ...patch } : p)));
+    if (DEMO) return null;
+    const { error } = await supabase.from("places").update(patch).eq("id", placeId);
+    if (error) {
+      loadPlaces();
+      return error.message.includes("pending") || error.message.includes("manual_fields")
+        ? "Nie udało się zapisać: w bazie brakuje kolumn pending i manual_fields (schema.sql)"
+        : `Nie udało się zapisać: ${error.message}`;
+    }
+    return null;
+  }, [places, loadPlaces]);
+
+  /** Przyjęcie propozycji bez zmian. */
+  const acceptPlace = useCallback(async (placeId: string): Promise<string | null> => {
+    setPlaces((all) => all && all.map((p) => (p.id === placeId ? { ...p, pending: false } : p)));
+    if (DEMO) return null;
+    const { error } = await supabase.from("places").update({ pending: false }).eq("id", placeId);
+    if (error) { loadPlaces(); return `Nie udało się dodać: ${error.message}`; }
+    return null;
+  }, [loadPlaces]);
+
   /** Korekta lokalizacji (SPEC: Korekta lokalizacji): punkt staje się dokładny i ręczny,
    *  cotygodniowy przegląd go nie nadpisze (trigger protect_manual_fields). */
   const setPlaceLocation = useCallback(async (placeId: string, at: LatLng): Promise<string | null> => {
@@ -322,9 +377,11 @@ export function useAtlasData() {
 
   // Atlas widzi tylko nieusunięte; Archiwum dostaje wszystkie, żeby sesje usuniętych miejsc zostały.
   const allPlaces = places;
-  const live = useMemo(() => places && places.filter((p) => !p.deleted_at), [places]);
+  const live = useMemo(() => places && places.filter((p) => !p.deleted_at && !p.pending), [places]);
+  // Propozycje z przeglądu: nieusunięte, czekające na decyzję; odrzucenie = deletePlace (deleted_at).
+  const proposals = useMemo(() => (places ?? []).filter((p) => p.pending && !p.deleted_at), [places]);
 
-  return { places: live, allPlaces, deletePlace, restorePlace, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession };
+  return { places: live, allPlaces, proposals, addPlace, updatePlace, acceptPlace, deletePlace, restorePlace, routes, stops, sessions, navApp, setNavApp, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession };
 }
 
 export type Located = { status: "pending" | "denied" | "ok"; position: LatLng | null; voivodeship: Voivodeship | null };

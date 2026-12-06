@@ -47,11 +47,17 @@ export function Header(props: { stats: string; onMenu: () => void; onSearch?: ()
 
 // ---------- Nadchodzące ----------
 
-export function UpcomingStrip({ places, reviewed, onPick }: { places: Place[]; reviewed: string | null; onPick: (p: Place) => void }) {
+export function UpcomingStrip({ places, reviewed, onPick, proposals = 0, onProposals }: {
+  places: Place[]; reviewed: string | null; onPick: (p: Place) => void; proposals?: number; onProposals?: () => void;
+}) {
   if (!places.length) return null;
   return (
     <section className="wn-band">
-      <div className="wn-band-head"><h2>Nadchodzące</h2>{reviewed && <span className="upd">przegląd {reviewed}</span>}</div>
+      <div className="wn-band-head">
+        <h2>Nadchodzące</h2>
+        {proposals > 0 && onProposals && <button className="props" onClick={onProposals}><b className="wn-num">{proposals}</b>{proposals === 1 ? "nowa propozycja" : proposals % 10 >= 2 && proposals % 10 <= 4 && (proposals % 100 < 12 || proposals % 100 > 14) ? "nowe propozycje" : "nowych propozycji"}</button>}
+        {reviewed && <span className="upd">przegląd {reviewed}</span>}
+      </div>
       <div className="wn-upcoming">
         {places.map((p) => {
           const k = openingKey(p)!;
@@ -253,7 +259,7 @@ export type { SheetState };
 export function PlaceSheet(props: {
   place: Place; here: LatLng | null; isStop: boolean; bottom: boolean; voivodeship: string | null;
   navigateHref: string; onClose: () => void; onStop: () => void; onShot: () => void; onUnmark: () => void;
-  onShowOnMap: () => void; onFix: () => void; onDelete: () => void; sessionCount?: number; sessions?: ReactNode;
+  onShowOnMap: () => void; onFix: () => void; onEditData: () => void; onDelete: () => void; sessionCount?: number; sessions?: ReactNode;
   /** Telefon: stan 1 (połowa ekranu) albo stan 2 (pełna wysokość), SPEC KA-T5–T8. */
   state?: SheetState; onState?: (s: SheetState) => void;
 }) {
@@ -303,6 +309,7 @@ export function PlaceSheet(props: {
               <div className="wn-sheet-menu" role="menu">
                 {menu === "open" ? (
                   <>
+                    <button role="menuitem" onClick={() => { setMenu("closed"); props.onEditData(); }}><Icon name="edytuj" />Edytuj dane</button>
                     <button role="menuitem" onClick={() => { setMenu("closed"); props.onFix(); }}><Icon name="lokalizacja" />Popraw lokalizację</button>
                     {place.shot && <button role="menuitem" className="danger" onClick={() => setMenu("unmark")}><Icon name="przywroc" />Cofnij oznaczenie</button>}
                     <button role="menuitem" className="danger" onClick={() => setMenu("delete")}><Icon name="usun" />Usuń miejsce</button>

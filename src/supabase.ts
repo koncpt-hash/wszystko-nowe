@@ -35,8 +35,16 @@ export type Place = {
   location_manual: boolean;
   /** Usunięte z atlasu (miękko); null albo brak kolumny = widoczne. */
   deleted_at?: string | null;
+  /** Propozycja z cotygodniowego przeglądu, czeka na decyzję (SPEC: Propozycje). */
+  pending?: boolean;
+  /** Pola poprawione ręcznie („Edytuj dane”); przegląd ich nie nadpisuje. */
+  manual_fields?: string[];
   created_at: string;
 };
+
+/** Pola, które formularz miejsca może zmienić (SPEC: Dodawanie i edycja miejsc). */
+export const EDITABLE_FIELDS = ["name", "city", "cat", "status", "date", "sort", "note", "src"] as const;
+export type PlaceDraft = Pick<Place, (typeof EDITABLE_FIELDS)[number] | "lat" | "lng">;
 
 export const VOIVODESHIPS = [
   "dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie",

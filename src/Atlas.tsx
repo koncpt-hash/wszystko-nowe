@@ -19,6 +19,9 @@ import Icon from "./Icon";
 import Import from "./Import";
 import SessionDialog from "./SessionDialog";
 import LocationFix from "./LocationFix";
+import type { LatLng } from "./logic/geo";
+import PlaceForm, { type PlaceFormMode } from "./PlaceForm";
+import Proposals from "./Proposals";
 import { Archive, dmy, SessionStrip, Viewer, type ViewerState } from "./Archive";
 import type { PhotoSession } from "./data";
 import MapView, { type AddressTarget } from "./MapView";
@@ -76,7 +79,7 @@ function FilterPanel({ groups, onToggle, onNewRoute }: { groups: ReturnType<type
 }
 
 export default function Atlas() {
-  const { places, allPlaces, deletePlace, restorePlace, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession, sessions, navApp, setNavApp } = useAtlasData();
+  const { places, allPlaces, proposals, addPlace, updatePlace, acceptPlace, deletePlace, restorePlace, routes, stops, error, toggleStop, clearStops, saveSession, deleteSession, reorderSessions, unmarkShot, setPlaceLocation, saveRoute, deleteRoute, lastSession, sessions, navApp, setNavApp } = useAtlasData();
   const located = useLocation();
   const phone = useIsPhone();
   const [state, dispatch] = useReducer(reducer, null, () => initialState(null));
@@ -84,7 +87,9 @@ export default function Atlas() {
   const [query, setQuery] = useState("");
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [notice, setNotice] = useState("");
-  const [undo, setUndo] = useState<{ id: string; name: string } | null>(null);
+  const [undo, setUndo] = useState<{ id: string; name: string; verb: string; back: string } | null>(null);
+  const [form, setForm] = useState<{ mode: PlaceFormMode; place?: Place; at?: LatLng | null } | null>(null);
+  const [proposalsOpen, setProposalsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [shotOpen, setShotOpen] = useState(false);
@@ -182,13 +187,19 @@ export default function Atlas() {
   const onDelete = async (p: Place) => {
     setSelectedId(null); setFixOpen(false); setNotice("");
     const msg = await deletePlace(p.id);
-    if (msg) setNotice(msg); else setUndo({ id: p.id, name: p.name });
+    if (msg) setNotice(msg); else setUndo({ id: p.id, name: p.name, verb: "Usunięto", back: "Miejsce przywrócone" });
   };
+  // Propozycje z przeglądu (SPEC: Propozycje).
+  const onReject = async (p: Place) => {
+    const msg = await deletePlace(p.id);
+    if (msg) setNotice(msg); else setUndo({ id: p.id, name: p.name, verb: "Odrzucono", back: "Propozycja wróciła" });
+  };
+  const onAccept = async (p: Place) => { const msg = await acceptPlace(p.id); setNotice(msg ?? `Dodano do atlasu: ${p.name}`); };
   const onRestore = async () => {
     if (!undo) return;
-    const { id } = undo; setUndo(null);
+    const { id, back } = undo; setUndo(null);
     const msg = await restorePlace(id);
-    setNotice(msg ?? "Miejsce przywrócone");
+    setNotice(msg ?? back);
   };
   const chooseNav = async (app: NavApp) => { setMenuOpen(false); const msg = await setNavApp(app); setNotice(msg ?? `Nawigacja: ${NAV_APP_LABEL[app]}`); };
   const pickSuggestion = (p: Place) => { act({ type: "pickSuggestion", place: p }); open(p); };
@@ -248,7 +259,7 @@ export default function Atlas() {
   const onMap = selected && !visible.some((p) => p.id === selected.id) ? [...visible, selected] : visible;
   const mapArea = (
     <div className="mapzone">
-      <MapView places={onMap} fit={{ n: fitN, places: visible }} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
+      <MapView places={onMap} onAddAt={(at) => setForm({ mode: "add", at })} fit={{ n: fitN, places: visible }} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
         focus={focus} target={target} route={activeRoute ? { id: activeRoute.id, line: activeLine, radiusKm: radius } : null} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
     </div>
   );
@@ -256,7 +267,7 @@ export default function Atlas() {
   const sheet = selected && (
     <PlaceSheet place={selected} here={here} isStop={stopIds.has(selected.id)} bottom={phone}
       voivodeship={selected.voivodeship} navigateHref={navigateUrl(selected, navApp)}
-      state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)} onFix={() => setFixOpen(true)} onDelete={() => onDelete(selected)}
+      state={sheetState} onState={setSheetState} onShowOnMap={() => showOnMap(selected)} onUnmark={() => onUnmark(selected.id)} onFix={() => setFixOpen(true)} onEditData={() => setForm({ mode: "edit", place: selected })} onDelete={() => onDelete(selected)}
       sessionCount={sessions.filter((x) => x.place_id === selected.id).length}
       onClose={() => setSelectedId(null)} onStop={() => onStop(selected.id)} onShot={() => setShotOpen(true)}
       sessions={<SessionStrip sessions={sessions.filter((x) => x.place_id === selected.id)} onOpen={setViewer} onEdit={() => setEditing({ placeId: selected.id })} />} />
@@ -274,6 +285,8 @@ export default function Atlas() {
 
   const menuPop = menuOpen && (
     <div className="menupop" role="menu" onMouseLeave={() => setMenuOpen(false)}>
+      <button role="menuitem" onClick={() => { setForm({ mode: "add", at: null }); setMenuOpen(false); }}><Icon name="plus" />Dodaj miejsce</button>
+      <button role="menuitem" onClick={() => { setProposalsOpen(true); setMenuOpen(false); }}><Icon name="lista" />Propozycje z przeglądu{proposals.length > 0 && <b className="count wn-num">{proposals.length}</b>}</button>
       <button role="menuitem" onClick={() => { setArchiveOpen(true); setMenuOpen(false); }}><Icon name="archiwum" />Archiwum</button>
       <button role="menuitem" onClick={newRoute}><Icon name="trasa" />Nowa trasa</button>
       <button role="menuitem" onClick={() => { setImportOpen(true); setMenuOpen(false); }}><Icon name="eksport" />Import danych</button>
@@ -345,8 +358,29 @@ export default function Atlas() {
       } : undefined} />
   );
 
+  const placeForm = form && (
+    <PlaceForm key={form.place?.id ?? "new"} mode={form.mode} place={form.place} at={form.at} here={here}
+      categories={categories(allPlaces ?? places)} onClose={() => setForm(null)}
+      onSave={async (d) => {
+        if (form.mode === "add") {
+          const r = await addPlace(d);
+          if ("error" in r) return r.error;
+          setNotice(`Dodano do atlasu: ${d.name}`);
+          setSelectedId(r.id); setSheetState("half"); setFocus((f) => ({ id: r.id, n: (f?.n ?? 0) + 1 }));
+          return null;
+        }
+        const msg = await updatePlace(form.place!.id, d, { accept: form.mode === "review" });
+        if (!msg) setNotice(form.mode === "review" ? `Dodano do atlasu: ${d.name}` : "Dane zapisane");
+        return msg;
+      }} />
+  );
+  const proposalsLayer = proposalsOpen && (
+    <Proposals places={proposals} here={here} onClose={() => setProposalsOpen(false)}
+      onAccept={onAccept} onReject={onReject} onFix={(p) => setForm({ mode: "review", place: p })} />
+  );
+
   const toast = undo
-    ? <div className="toast undo" role="status"><span>Usunięto: {undo.name}</span><button onClick={onRestore}>Cofnij</button></div>
+    ? <div className="toast undo" role="status"><span>{undo.verb}: {undo.name}</span><button onClick={onRestore}>Cofnij</button></div>
     : notice && <div className="toast" role="status">{notice}</div>;
 
   // ---------------- telefon ----------------
@@ -356,7 +390,7 @@ export default function Atlas() {
         <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
-        <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} />
+        <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} proposals={proposals.length} onProposals={() => setProposalsOpen(true)} />
         <div className="control">
           <div className="control-row">
             <button className="wn-filters-btn" onClick={() => setDraft(f)}><Icon name="filtry" />Filtry ({activeCount(f)})</button>
@@ -396,6 +430,8 @@ export default function Atlas() {
         {viewerLayer}
         {fixLayer}
         {routeEditor}
+        {proposalsLayer}
+        {placeForm}
         {toast}
       </div>
     );
@@ -420,7 +456,7 @@ export default function Atlas() {
           <div className="list-body">{cards}</div>
         </section>
         <section className="col-map">
-          <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} />
+          <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} proposals={proposals.length} onProposals={() => setProposalsOpen(true)} />
           {mapArea}
           {sheet && <div className="paneldock">{sheet}</div>}
           {stopsBar}
@@ -433,6 +469,8 @@ export default function Atlas() {
       {viewerLayer}
       {fixLayer}
       {routeEditor}
+      {proposalsLayer}
+      {placeForm}
       {toast}
     </div>
   );

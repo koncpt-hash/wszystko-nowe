@@ -406,3 +406,67 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
   .fix-panel.rt-panel { top: auto; bottom: 0; max-height: 62dvh; overflow: auto; }
   .rt-suggest { position: static; margin-top: 4px; box-shadow: inset 0 0 0 1px var(--line); }
 }
+
+/* ---------- formularz miejsca (dodaj, edytuj, popraw i dodaj) ---------- */
+.pf-layer { z-index: 46; } /* nad skrzynką propozycji (45) */
+.pf-body { display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); min-height: 0; }
+.pf-map { position: relative; min-height: 0; order: 2; }
+.pf-map .maplibregl-ctrl-attrib { background: color-mix(in oklab, var(--surface) 85%, transparent); color: var(--ink-muted); font: 400 12px/16px var(--font-text); }
+.pf-panel { order: 1; overflow: auto; display: grid; align-content: start; gap: var(--space-4); padding: var(--space-5) var(--space-5) max(var(--space-8), env(safe-area-inset-bottom)); background: var(--surface); border-right: 1px solid var(--line); }
+.pf-panel .field { display: grid; gap: var(--space-2); min-width: 0; }
+.pf-panel .field > span:first-child { font: 400 13px/18px var(--font-text); color: var(--ink-muted); }
+.pf-panel :is(input, select, textarea) {
+  width: 100%; min-width: 0; height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-s);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: 400 15px/22px var(--font-text);
+}
+.pf-panel textarea { height: auto; padding: 10px var(--space-3); resize: vertical; }
+.pf-panel input[type="month"] { font-family: var(--font-data); }
+.pf-panel :is(input, select, textarea)::placeholder { color: var(--ink-muted); }
+.pf-panel :is(input, select, textarea):focus { outline: 0; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pf-panel .hint { margin: 0; font: 400 12px/16px var(--font-text); color: var(--ink-muted); }
+.pf-panel .hint .wn-num { font-family: var(--font-data); color: var(--ink); }
+.pf-panel .err { margin: 0; color: var(--danger); font: 400 13px/18px var(--font-text); }
+.pf-panel .wn-seg { display: flex; }
+.pf-panel .wn-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding-inline: 8px; }
+.pf-panel .wn-seg .legend { width: 8px; height: 8px; border-radius: 50%; background: var(--pin); }
+.pf-panel .wn-seg .legend.plan { background: transparent; box-shadow: inset 0 0 0 1.5px var(--status-plan); }
+.pf-panel .legend.open { --pin: var(--status-open); }
+.pf-panel .legend.build { --pin: var(--status-build); }
+.pf-row { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: var(--space-3); }
+.pf-search { position: relative; }
+.pf-hits { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 3; margin: 0; padding: 6px; list-style: none; border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--shadow-panel); }
+.pf-hits button { display: grid; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-s); background: none; text-align: left; cursor: pointer; }
+.pf-hits button:hover { background: var(--surface-sunken); }
+.pf-hits b { font: 500 14px/20px var(--font-text); color: var(--ink); }
+.pf-hits span { font: 400 12px/16px var(--font-text); color: var(--ink-muted); }
+@media (max-width: 899px) {
+  .pf-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34dvh minmax(0, 1fr); }
+  .pf-map { order: 1; }
+  .pf-panel { order: 2; border-right: 0; border-top: 1px solid var(--line); padding-inline: var(--space-4); }
+  .pf-row { grid-template-columns: minmax(0, 1fr) 160px; }
+}
+
+/* ---------- propozycje z przeglądu ---------- */
+.wn-proposals { grid-template-rows: auto auto minmax(0, 1fr); }
+.wn-proposals > .hint { margin: 0; padding: var(--space-3) var(--space-6) 0; font: 400 13px/18px var(--font-text); color: var(--ink-muted); }
+.wn-proposals .empty { margin: var(--space-8) 0; text-align: center; font: 400 15px/22px var(--font-text); color: var(--ink-muted); }
+.pr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-4); padding-top: var(--space-3); }
+.pr-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-l); background: var(--surface); }
+.pr-card .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 400 12px/16px var(--font-text); color: var(--ink-muted); }
+.pr-card .meta > .wn-status, .pr-card .meta > .type { height: 26px; padding: 0 10px; border-radius: 6px; display: inline-flex; gap: 4px; align-items: center; box-shadow: inset 0 0 0 1px var(--line); }
+.pr-card h3 { margin: 0; font: 650 22px/27px var(--font-display); font-variation-settings: "wdth" 112; letter-spacing: -0.3px; text-wrap: balance; }
+.pr-card .note { margin: 0; font: 400 15px/22px var(--font-text); }
+.pr-card .approx { margin: 0; padding: 8px 12px; border-radius: var(--radius-s); background: var(--surface-sunken); font: 400 13px/18px var(--font-text); color: var(--ink-muted); }
+.pr-card > .wn-link { align-self: flex-start; }
+.pr-card .actions { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--space-2); margin-top: auto; padding-top: var(--space-2); }
+@media (max-width: 899px) {
+  .wn-proposals > .hint, .wn-proposals .body { padding-inline: var(--space-4); }
+  .pr-list { grid-template-columns: minmax(0, 1fr); }
+  .pr-card { padding: var(--space-4); }
+}
+
+/* liczba propozycji: w menu i w pasie Nadchodzące */
+.menupop .count { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: var(--radius-pill); background: var(--ink); color: var(--on-ink); font: 500 12px/1 var(--font-data); }
+.wn-band-head .props { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 4px; border: 0; border-radius: var(--radius-pill); background: var(--night-raised); color: var(--on-night); font: 500 12px/16px var(--font-text); cursor: pointer; }
+.wn-band-head .props b { min-width: 16px; height: 16px; padding: 0 4px; display: inline-grid; place-items: center; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 600 12px/1 var(--font-data); }
+.wn-band-head .props:hover { background: color-mix(in oklab, var(--night-raised) 80%, white); }

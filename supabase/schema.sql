@@ -54,6 +54,10 @@ alter table public.places add constraint places_voivodeship_check
 alter table public.places add column if not exists location_manual boolean not null default false;
 -- Usunięte miejsca (SPEC: Usuwanie miejsc): wiersz zostaje, atlas go ukrywa; przegląd nie przywraca.
 alter table public.places add column if not exists deleted_at timestamptz;
+-- Propozycje z przeglądu (SPEC: Propozycje): nowe miejsce z przeglądu czeka na decyzję w aplikacji.
+alter table public.places add column if not exists pending boolean not null default false;
+-- Pola poprawione ręcznie w aplikacji („Edytuj dane”); przegląd ich nie nadpisuje.
+alter table public.places add column if not exists manual_fields text[] not null default '{}';
 
 create index if not exists places_cat_idx on public.places (cat);
 create index if not exists places_voivodeship_idx on public.places (voivodeship);
@@ -127,6 +131,16 @@ begin
     new.shot := old.shot;
     new.build := old.build;
     new.deleted_at := old.deleted_at;
+    new.pending := old.pending;               -- tylko aplikacja przyjmuje propozycje
+    new.manual_fields := old.manual_fields;
+    if 'name'   = any(old.manual_fields) then new.name   := old.name;   end if;
+    if 'city'   = any(old.manual_fields) then new.city   := old.city;   end if;
+    if 'cat'    = any(old.manual_fields) then new.cat    := old.cat;    end if;
+    if 'status' = any(old.manual_fields) then new.status := old.status; end if;
+    if 'date'   = any(old.manual_fields) then new.date   := old.date;   end if;
+    if 'sort'   = any(old.manual_fields) then new.sort   := old.sort;   end if;
+    if 'note'   = any(old.manual_fields) then new.note   := old.note;   end if;
+    if 'src'    = any(old.manual_fields) then new.src    := old.src;    end if;
   elsif current_user = 'authenticated'
         and (new.lat is distinct from old.lat or new.lng is distinct from old.lng) then
     new.location_manual := true;
@@ -138,6 +152,20 @@ end $$;
 drop trigger if exists places_protect on public.places;
 create trigger places_protect before update on public.places
   for each row execute function public.protect_manual_fields();
+
+-- 5b'. Nowe miejsca z przeglądu (klucz service_role) trafiają do atlasu jako propozycje.
+create or replace function public.mark_review_proposal()
+returns trigger language plpgsql as $$
+begin
+  if current_user = 'service_role' then
+    new.pending := true;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists places_proposal on public.places;
+create trigger places_proposal before insert on public.places
+  for each row execute function public.mark_review_proposal();
 
 -- 5c. Przystanki: wspólne dla laptopa i telefonu, kolejność = kolejność dodania
 create table if not exists public.stops (
