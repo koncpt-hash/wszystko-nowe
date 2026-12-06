@@ -266,7 +266,7 @@
 /* ---------- pasek przystanków (ciemny, nad mapą i listą) ---------- */
 .wn-stops {
   display: flex; align-items: center; gap: var(--space-3);
-  padding: 6px 6px 6px var(--space-4); border-radius: var(--radius-l);
+  padding: 6px 6px 6px var(--space-5); border-radius: var(--radius-pill); /* pill od 6.12.2026, koncentryczny z „Nawiguj” */
   background: var(--night); color: var(--on-night); box-shadow: var(--shadow-panel);
 }
 .wn-stops .lbl { font: 700 15px/22px var(--font-text); white-space: nowrap; }
