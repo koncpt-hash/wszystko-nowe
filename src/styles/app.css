@@ -95,7 +95,6 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone .wn-band { margin: var(--space-3) var(--space-4) 0; border-radius: var(--radius-m); }
 .control { position: sticky; top: 0; z-index: 4; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); background: var(--ground); border-bottom: 1px solid var(--line); }
 .control-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
-.control .wn-tabs { gap: var(--space-4); }
 .chiprow { overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-4)); padding: 2px var(--space-4); }
 .chiprow .wn-chips { flex-wrap: nowrap; }
 .phone-list { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); }

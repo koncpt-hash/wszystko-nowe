@@ -124,13 +124,13 @@ export function Search(props: {
   );
 }
 
-// ---------- zakładki i etykiety ----------
+// ---------- przełącznik Do zrobienia / Sfotografowane / Wszystkie i etykiety ----------
 
 export function Tabs({ tab, counts, onTab }: { tab: Tab; counts: Record<Tab, number>; onTab: (t: Tab) => void }) {
   return (
-    <div className="wn-tabs" role="tablist">
+    <div className="wn-seg fill wn-tabs" role="group" aria-label="Które miejsca">
       {TABS.map((t) => (
-        <button key={t} className="wn-tab" role="tab" aria-selected={tab === t} onClick={() => onTab(t)}>
+        <button key={t} aria-pressed={tab === t} onClick={() => onTab(t)}>
           {TAB_LABEL[t]} <span className="n">{counts[t]}</span>
         </button>
       ))}
