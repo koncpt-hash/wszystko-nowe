@@ -301,8 +301,10 @@
 .wn-note { margin: 0; font: 400 17px/26px var(--font-text); max-width: 60ch; }
 .wn-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .wn-approx-note { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px 12px; border-radius: var(--radius-s); background: var(--surface-sunken); font: 400 13px/18px var(--font-text); color: var(--ink-muted); }
-.wn-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); border-top: 1px solid var(--line); background: var(--surface); }
-.wn-sheet-actions .wide { grid-column: 1 / -1; }
+.wn-sheet-actions { display: grid; grid-template-columns: minmax(0, 1fr) var(--size-button) var(--size-button); gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-5); border-top: 1px solid var(--line); background: var(--surface); }
+.wn-btn.square { width: var(--size-button); padding: 0; }
+/* przystanek dodany: jak przycisk na karcie w liście (ink, ptaszek) */
+.wn-sheet-actions .stop[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); box-shadow: none; }
 
 /* ---------- trasa: tabliczka kilometrowa ---------- */
 .wn-km {

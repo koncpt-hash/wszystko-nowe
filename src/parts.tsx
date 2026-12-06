@@ -348,13 +348,17 @@ export function PlaceSheet(props: {
           {place.src && <a className="wn-link" href={place.src} target="_blank" rel="noreferrer">Pokaż źródło<Icon name="zrodlo" /></a>}
         </div>
       </div>
+      {/* Jeden rząd (od 6.12.2026): Nawiguj szeroki, przystanek i aparat jako kwadraty 48 px.
+          Układ się nie zmienia; przy miejscu (500 m, KA-M4) aparat staje się główny, a Nawiguj drugorzędny. */}
       <div className="wn-sheet-actions">
-        <a className={`wn-btn ${near ? "secondary" : "primary"}`} href={props.navigateHref} target="_blank" rel="noreferrer"><Icon name="nawiguj" l />Nawiguj</a>
-        <button className="wn-btn secondary" aria-pressed={props.isStop} onClick={props.onStop}>
-          <Icon name={props.isStop ? "check" : "przystanek"} l />{props.isStop ? "Przystanek" : "Dodaj przystanek"}
+        <a className={`wn-btn ${near ? "secondary" : "primary"} nav`} href={props.navigateHref} target="_blank" rel="noreferrer"><Icon name="nawiguj" l />Nawiguj</a>
+        <button className="wn-btn secondary square stop" aria-pressed={props.isStop} onClick={props.onStop}
+          aria-label={props.isStop ? "Usuń z przystanków" : "Dodaj przystanek"} title={props.isStop ? "Usuń z przystanków" : "Dodaj przystanek"}>
+          <Icon name={props.isStop ? "check" : "plus"} l />
         </button>
-        <button className={`wn-btn ${near && !place.shot ? "primary" : "secondary"} wide`} onClick={props.onShot}>
-          <Icon name="aparat" l />{place.shot ? "Dodaj sesję zdjęciową" : "Oznacz jako sfotografowane"}
+        <button className={`wn-btn ${near ? "primary" : "secondary"} square`} onClick={props.onShot}
+          aria-label={place.shot ? "Dodaj sesję zdjęciową" : "Oznacz jako sfotografowane"} title={place.shot ? "Dodaj sesję zdjęciową" : "Oznacz jako sfotografowane"}>
+          <Icon name="aparat" l />
         </button>
       </div>
     </aside>
