@@ -112,6 +112,15 @@ export default function Atlas() {
   const [sheetState, setSheetState] = useState<SheetState>("half");
   const [routeChoice, setRouteChoice] = useState(false); // KA-C4
   const [phoneView, setPhoneView] = useState<"list" | "map">("map"); // SPEC: domyślnie Mapa
+  // Mapa na pełnym ekranie (od 7.12.2026): chowa filtry, listę i pasek trasy; zostają pinezki, trasa i przystanki.
+  const [mapFull, setMapFull] = useState(false);
+  useEffect(() => {
+    if (!mapFull) return;
+    // Esc zamyka pełny ekran, gdy nie ma otwartej karty miejsca (wtedy Esc zamyka kartę).
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".wn-sheet, [role=dialog]")) setMapFull(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mapFull]);
   // Wysokość przyklejonego paska (zakres, filtry, trasa): mapa na telefonie kończy się na dole ekranu pod nim.
   // Pasek pojawia się dopiero po wczytaniu danych, więc pomiar startuje z callback ref, nie z efektu przy montowaniu.
   const [controlH, setControlH] = useState(0);
@@ -273,7 +282,7 @@ export default function Atlas() {
   const onMap = selected && !visible.some((p) => p.id === selected.id) ? [...visible, selected] : visible;
   const mapArea = (
     <div className="mapzone">
-      <MapView places={onMap} onAddAt={(at) => setForm({ mode: "add", at })} fit={{ n: fitN, places: visible }} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
+      <MapView full={mapFull} onFull={() => setMapFull((v) => !v)} places={onMap} onAddAt={(at) => setForm({ mode: "add", at })} fit={{ n: fitN, places: visible }} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
         focus={focus} target={target} route={activeRoute ? { id: activeRoute.id, line: activeLine, radiusKm: radius } : null} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
     </div>
   );
@@ -415,7 +424,7 @@ export default function Atlas() {
   // ---------------- telefon ----------------
   if (phone) {
     return (
-      <div className={`wn-app phone${phoneView === "map" ? " mapview" : ""}`} style={{ "--control-h": `${controlH}px` } as React.CSSProperties}>
+      <div className={`wn-app phone${phoneView === "map" ? " mapview" : ""}${mapFull && phoneView === "map" ? " mapfull" : ""}`} style={{ "--control-h": `${controlH}px` } as React.CSSProperties}>
         <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
@@ -428,7 +437,7 @@ export default function Atlas() {
         {phoneView === "list" ? <main className="phone-list">{sortRow}{cards}</main> : mapArea}
         {stopsBar}
         {/* Lista / Mapa: jeden pływający przycisk w prawym dolnym rogu z nazwą widoku, do którego przejdziesz; przy przystankach obok ich paska, schowany przy karcie miejsca. */}
-        {!sheet && (
+        {!sheet && !(mapFull && phoneView === "map") && (
           <button className={`wn-viewswitch${stopsBar ? " with-stops" : ""}`} onClick={() => setPhoneView(phoneView === "list" ? "map" : "list")}>
             {phoneView === "list" ? <><Icon name="mapa" />Mapa</> : <><Icon name="lista" />Lista</>}
           </button>
@@ -468,7 +477,7 @@ export default function Atlas() {
 
   // ---------------- desktop ----------------
   return (
-    <div className="wn-app desk">
+    <div className={`wn-app desk${mapFull ? " mapfull" : ""}`}>
       <Header stats={headerStats(places)} compact={false} onMenu={() => setMenuOpen((o) => !o)} />
       {menuPop}
       <div className="cols">

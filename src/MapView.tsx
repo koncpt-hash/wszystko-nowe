@@ -33,6 +33,9 @@ export type AddressTarget = { lng: number; lat: number; bbox: [number, number, n
 const POLAND: LngLatBoundsLike = [[14.07, 49.0], [24.15, 54.9]];
 
 type Props = {
+  /** Mapa na pełnym ekranie (od 7.12.2026): stan i przełączanie należą do Atlasu. */
+  full?: boolean;
+  onFull?: () => void;
   places: Place[];
   stopOrder: Map<string, number>;
   selectedId: string | null;
@@ -255,9 +258,16 @@ export default function MapView(props: Props) {
   return (
     <div className="mapview">
       <div ref={box} className="mapview-canvas" aria-label="Mapa miejsc" />
-      {props.here && (
-        <button className="map-btn" aria-label="Moja lokalizacja" title="Moja lokalizacja" onClick={locate}><Icon name="lokalizacja" l /></button>
-      )}
+      <div className="map-btns">
+        {props.onFull && (
+          <button className="map-btn" aria-pressed={!!props.full} aria-label={props.full ? "Zamknij pełny ekran" : "Mapa na pełnym ekranie"} title={props.full ? "Zamknij pełny ekran" : "Mapa na pełnym ekranie"} onClick={props.onFull}>
+            <Icon name={props.full ? "pelny-ekran-zamknij" : "pelny-ekran"} l />
+          </button>
+        )}
+        {props.here && (
+          <button className="map-btn" aria-label="Moja lokalizacja" title="Moja lokalizacja" onClick={locate}><Icon name="lokalizacja" l /></button>
+        )}
+      </div>
     </div>
   );
 }

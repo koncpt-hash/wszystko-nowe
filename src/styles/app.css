@@ -29,6 +29,9 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .cards { display: grid; gap: var(--space-2); }
 .col-map { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: var(--space-3); gap: var(--space-3); }
 .col-map .wn-band { border-radius: var(--radius-m); }
+.desk.mapfull .col-map { position: fixed; inset: 0; z-index: 30; grid-template-rows: minmax(0, 1fr); padding: 0; background: var(--ground); }
+.desk.mapfull .col-map > .wn-band { display: none; }
+.desk.mapfull .mapzone { border-radius: 0; }
 .paneldock { position: absolute; top: var(--space-3); right: var(--space-3); bottom: var(--space-3); width: min(var(--size-panel), calc(100% - 2 * var(--space-3))); display: flex; align-items: flex-start; z-index: 4; }
 .paneldock .wn-sheet { max-height: 100%; }
 .stopsdock { position: absolute; left: 50%; bottom: max(var(--space-4), env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(440px, calc(100% - 2 * var(--space-4))); z-index: 6; }
@@ -36,8 +39,9 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 /* mapa */
 .mapzone { position: relative; min-height: 260px; border-radius: var(--radius-m); overflow: hidden; background: var(--map-land); }
 .mapview, .mapview-canvas { position: absolute; inset: 0; }
+/* Przyciski mapy w kolumnie w prawym dolnym rogu: pełny ekran nad „Moja lokalizacja”. */
+.map-btns { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; display: grid; gap: var(--space-2); }
 .map-btn {
-  position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2;
   display: grid; place-items: center; width: var(--size-tap); height: var(--size-tap);
   border: 0; border-radius: var(--radius-pill); background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-raised); cursor: pointer;
@@ -103,6 +107,11 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 /* Mapa od krawędzi do krawędzi; po przewinięciu (nagłówek i Nadchodzące schowane) wypełnia ekran pod przyklejonym paskiem. */
 .phone .mapzone { margin: 0; height: calc(100dvh - var(--control-h, 140px)); min-height: 320px; border-radius: 0; }
 .wn-app.phone.mapview { padding-bottom: 0; }
+/* Mapa na pełnym ekranie (od 7.12.2026): przykrywa nagłówek, Nadchodzące, zakres, filtry i pasek trasy.
+   Przyciski mapy idą do prawego górnego rogu, żeby nie wchodzić na pasek przystanków. */
+.phone.mapfull .mapzone { position: fixed; inset: 0; z-index: 5; height: auto; min-height: 0; }
+.phone.mapfull .stopsdock { right: var(--space-4); } /* bez Lista / Mapa pasek przystanków bierze całą szerokość */
+.phone.mapfull .map-btns { top: max(var(--space-4), env(safe-area-inset-top)); right: var(--space-4); bottom: auto; }
 .phone .stopsdock { position: fixed; left: var(--space-4); right: calc(var(--space-4) + 100px + var(--space-2)); width: auto; transform: none; } /* po prawej zostaje miejsce na Lista / Mapa */
 /* Pływający Lista / Mapa: w prawym dolnym rogu; przy przystankach przełącznik siedzi w ich pasku. */
 .phone .wn-viewswitch { position: fixed; right: var(--space-4); bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 6; }
