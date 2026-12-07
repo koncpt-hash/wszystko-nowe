@@ -387,8 +387,8 @@ export function StopsBar({ count, href, onGo, onClear, view }: {
         </button>
       )}
       {onGo
-        ? <button className="go" onClick={onGo}><Icon name="nawiguj" />Nawiguj</button>
-        : <a className="go" href={href} target="_blank" rel="noreferrer"><Icon name="nawiguj" />Nawiguj</a>}
+        ? <button className="go" onClick={onGo}>Nawiguj</button>
+        : <a className="go" href={href} target="_blank" rel="noreferrer">Nawiguj</a>}
     </div>
   );
 }
