@@ -179,10 +179,10 @@ export function FilterGroup({ title, options, onToggle, footer }: { title: strin
 // ---------- karta miejsca w liście ----------
 
 export function PlaceCard(props: {
-  place: Place; here: LatLng | null; selected: boolean; lastSession?: string; noPhotos?: boolean;
+  place: Place; here: LatLng | null; selected: boolean; isStop: boolean; lastSession?: string; noPhotos?: boolean;
   /** Tryb trasy: tabliczka „km 118” i odległość od trasy zamiast odległości ode mnie. */
   routePos?: RoutePosition;
-  onOpen: () => void; onHover?: (on: boolean) => void;
+  onOpen: () => void; onStop: () => void; onHover?: (on: boolean) => void;
 }) {
   const { place } = props;
   const dist = distanceText(place, props.here);
@@ -191,6 +191,10 @@ export function PlaceCard(props: {
       onMouseEnter={() => props.onHover?.(true)} onMouseLeave={() => props.onHover?.(false)}
       onKeyDown={(e) => { if (e.key === "Enter") props.onOpen(); }}>
       <div className="meta"><Status place={place} /><TypeLabel cat={place.cat} /></div>
+      <button className="stop" aria-pressed={props.isStop} aria-label={props.isStop ? "Usuń z przystanków" : "Dodaj przystanek"}
+        onClick={(e) => { e.stopPropagation(); props.onStop(); }}>
+        <Icon name={props.isStop ? "check" : "przystanek-dodaj"} />
+      </button>
       <h3 className="name">{place.name}</h3>
       {place.city && <span className="city">{place.city}</span>}
       {props.routePos ? (
