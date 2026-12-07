@@ -102,10 +102,8 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone-list { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .phone .mapzone { margin: var(--space-3) var(--space-4); height: calc(100dvh - 300px); min-height: 360px; border-radius: var(--radius-m); }
 .phone .stopsdock { position: fixed; }
-/* Pływający Lista / Mapa: w prawym dolnym rogu; z paskiem przystanków (52 px) stoi nad nim. */
+/* Pływający Lista / Mapa: w prawym dolnym rogu; przy przystankach przełącznik siedzi w ich pasku. */
 .phone .wn-viewswitch { position: fixed; right: var(--space-4); bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 6; }
-.phone.has-stops .wn-viewswitch { bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 52px + var(--space-3)); }
-.wn-app.phone.has-stops { padding-bottom: calc(152px + env(safe-area-inset-bottom)); }
 /* Karta miejsca od dołu: stan 1 (połowa ekranu, mapa nad nią zostaje klikalna) i stan 2 (pełna wysokość). */
 .sheetdock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: flex-end; pointer-events: none; }
 .sheetdock .wn-sheet { width: 100%; pointer-events: auto; transition: height .24s cubic-bezier(.2, .8, .2, 1); will-change: height; }

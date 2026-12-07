@@ -279,7 +279,10 @@ export default function Atlas() {
   const routeHref = stopPlaces.length === 0 ? "" : stopPlaces.length === 1 ? navigateUrl(stopPlaces[0], navApp) : routeUrl(stopPlaces);
   const askRoute = navApp === "apple" && stopPlaces.length > 1 ? () => setRouteChoice(true) : undefined;
   const stopsBar = stopPlaces.length > 0 && (
-    <div className="stopsdock"><StopsBar count={stopPlaces.length} href={routeHref} onGo={askRoute} onClear={clearStops} /></div>
+    <div className="stopsdock">
+      <StopsBar count={stopPlaces.length} href={routeHref} onGo={askRoute} onClear={clearStops}
+        view={phone ? { current: phoneView, onToggle: () => setPhoneView(phoneView === "list" ? "map" : "list") } : undefined} />
+    </div>
   );
   const routeChoiceModal = routeChoice && stopPlaces.length > 0 && (
     <AppleRouteChoice googleHref={routeUrl(stopPlaces)} appleFirstHref={navigateUrl(stopPlaces[0], "apple")} onClose={() => setRouteChoice(false)} />
@@ -401,7 +404,7 @@ export default function Atlas() {
   // ---------------- telefon ----------------
   if (phone) {
     return (
-      <div className={`wn-app phone${stopsBar ? " has-stops" : ""}`}>
+      <div className="wn-app phone">
         <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
@@ -413,8 +416,8 @@ export default function Atlas() {
         </div>
         {phoneView === "list" ? <main className="phone-list">{sortRow}{cards}</main> : mapArea}
         {stopsBar}
-        {/* Lista / Mapa: jeden pływający przycisk w prawym dolnym rogu z nazwą widoku, do którego przejdziesz; nad paskiem przystanków, schowany przy karcie miejsca. */}
-        {!sheet && (
+        {/* Lista / Mapa: jeden pływający przycisk w prawym dolnym rogu z nazwą widoku, do którego przejdziesz; przy przystankach w ich pasku, schowany przy karcie miejsca. */}
+        {!sheet && !stopsBar && (
           <button className="wn-viewswitch" onClick={() => setPhoneView(phoneView === "list" ? "map" : "list")}>
             {phoneView === "list" ? <><Icon name="mapa" />Mapa</> : <><Icon name="lista" />Lista</>}
           </button>

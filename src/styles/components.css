@@ -259,16 +259,17 @@
 
 /* ---------- pasek przystanków (ciemny, nad mapą i listą) ---------- */
 .wn-stops {
-  display: flex; align-items: center; gap: var(--space-3);
-  padding: 6px 6px 6px var(--space-5); border-radius: var(--radius-pill); /* pill od 6.12.2026, koncentryczny z „Nawiguj” */
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px; border-radius: var(--radius-pill); /* pill od 6.12.2026, koncentryczny z „Nawiguj” */
   background: var(--night); color: var(--on-night); box-shadow: var(--shadow-panel);
 }
-.wn-stops .lbl { font: 700 15px/22px var(--font-text); white-space: nowrap; }
-.wn-stops .seq { display: flex; gap: 3px; flex: 1; min-width: 0; overflow: hidden; }
-.wn-stops .seq b { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--night-raised); font: 500 12px/1 var(--font-data); color: var(--on-night); }
-.wn-stops .go { height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 600 15px/20px var(--font-display); font-variation-settings: "wdth" 110; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+/* Od 7.12.2026 bez słowa „Przystanki”: sama liczba w kółku, pełna nazwa w aria-label. */
+.wn-stops .count { display: grid; place-items: center; flex: none; min-width: 40px; height: 40px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--night-raised); font: 700 15px/1 var(--font-data); color: var(--on-night); }
+.wn-stops .spacer { flex: 1; }
+.wn-stops .view { flex: none; height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--night-raised); color: var(--on-night); font: 500 14px/20px var(--font-text); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.wn-stops .go { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 600 15px/20px var(--font-display); font-variation-settings: "wdth" 110; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .wn-stops .go:hover, .wn-stops .go:active { background: var(--accent-strong); }
-.wn-stops .clear { height: 40px; padding: 0 10px; border: 0; background: none; color: var(--on-night-muted); font: 500 13px/18px var(--font-text); cursor: pointer; }
+.wn-stops .clear { height: 40px; padding: 0 6px; white-space: nowrap; border: 0; background: none; color: var(--on-night-muted); font: 500 13px/18px var(--font-text); cursor: pointer; }
 .wn-stops .clear:hover { color: var(--on-night); }
 
 /* ---------- panel miejsca / karta od dołu ---------- */
