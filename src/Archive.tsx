@@ -90,6 +90,68 @@ export function Viewer(props: { state: ViewerState; place?: Place; onClose: () =
   const n = session.photos.length;
   const go = (d: number) => setI((cur) => (cur + d + n) % n);
 
+  // Telefon w poziomie (od 7.12.2026): zdjęcie na całą wysokość ekranu bez interfejsu; stuknięcie pokazuje interfejs.
+  const landscapeQ = "(orientation: landscape) and (max-height: 540px)";
+  const [landscape, setLandscape] = useState(() => window.matchMedia(landscapeQ).matches);
+  const [chrome, setChrome] = useState(!landscape);
+  useEffect(() => {
+    const mq = window.matchMedia(landscapeQ);
+    const on = () => { setLandscape(mq.matches); setChrome(!mq.matches); };
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const immersive = landscape && !chrome;
+
+  // Gesty kciukiem: w bok poprzednie / następne, w dół zamyka. Kierunek ustala się po pierwszych 10 px.
+  const [drag, setDrag] = useState<{ x: number; y: number; axis: "x" | "y" | null; animate: boolean }>({ x: 0, y: 0, axis: null, animate: false });
+  const start = useRef<{ x: number; y: number; t: number; id: number } | null>(null);
+  const moved = useRef(false);
+
+  const onDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse") return; // myszą: strzałki, Esc i przyciski
+    start.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+    moved.current = false;
+    setDrag({ x: 0, y: 0, axis: null, animate: false });
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const s0 = start.current;
+    if (!s0 || s0.id !== e.pointerId) return;
+    const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+    let axis = drag.axis;
+    if (!axis) {
+      if (Math.hypot(dx, dy) < 10) return;
+      axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      moved.current = true;
+      try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer już puszczony */ }
+    }
+    if (axis === "x") setDrag({ x: n > 1 ? dx : dx / 4, y: 0, axis, animate: false });
+    else setDrag({ x: 0, y: Math.max(0, dy), axis, animate: false });
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const s0 = start.current;
+    start.current = null;
+    // Po geście kliknięcie (jeśli przeglądarka je wyśle) nie przełącza interfejsu; potem stuknięcia działają.
+    if (moved.current) setTimeout(() => { moved.current = false; }, 350);
+    if (!s0 || s0.id !== e.pointerId || !drag.axis) return;
+    const dt = Math.max(1, performance.now() - s0.t);
+    if (drag.axis === "x") {
+      const v = drag.x / dt;
+      const w = window.innerWidth;
+      if (n > 1 && (Math.abs(drag.x) > w * 0.2 || Math.abs(v) > 0.4)) {
+        const d = drag.x < 0 ? 1 : -1;
+        go(d);
+        // nowe zdjęcie wjeżdża z przeciwnej strony
+        setDrag({ x: d * w * 0.35, y: 0, axis: null, animate: false });
+        requestAnimationFrame(() => requestAnimationFrame(() => setDrag({ x: 0, y: 0, axis: null, animate: true })));
+        return;
+      }
+    } else {
+      const v = drag.y / dt;
+      if (drag.y > 120 || v > 0.5) { props.onClose(); return; }
+    }
+    setDrag({ x: 0, y: 0, axis: null, animate: true });
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") props.onClose();
@@ -102,8 +164,16 @@ export function Viewer(props: { state: ViewerState; place?: Place; onClose: () =
 
   const ph = session.photos[i];
   if (!ph) return null;
+  const pull = drag.axis === "y" ? Math.min(1, drag.y / 400) : 0; // 0..1: jak daleko do zamknięcia
+  const imgStyle: React.CSSProperties = {
+    transform: `translate3d(${drag.x}px, ${drag.y}px, 0) scale(${1 - pull * 0.25})`,
+    transition: drag.animate ? "transform .22s cubic-bezier(.2,.8,.2,1)" : "none",
+  };
+  // Stuknięcie: w poziomie przełącza interfejs, w pionie stuknięcie w tło zamyka.
+  const onTap = () => { if (moved.current) { moved.current = false; return; } if (landscape) setChrome((c) => !c); else props.onClose(); };
   return (
-    <div className="wn-viewer" role="dialog" aria-label="Podgląd zdjęcia" onClick={props.onClose}>
+    <div className={`wn-viewer${immersive ? " immersive" : ""}`} role="dialog" aria-label="Podgląd zdjęcia" onClick={onTap}
+      style={{ "--pull": pull } as React.CSSProperties}>
       <header onClick={(e) => e.stopPropagation()}>
         <div className="t">
           <strong>{props.place?.name ?? "Sesja"}</strong>
@@ -112,8 +182,9 @@ export function Viewer(props: { state: ViewerState; place?: Place; onClose: () =
         <span className="wn-num n">{i + 1} / {n}</span>
         <button className="wn-btn-icon" aria-label="Zamknij" onClick={props.onClose}><Icon name="zamknij" l /></button>
       </header>
-      <figure onClick={(e) => e.stopPropagation()}>
-        <img key={ph.id} src={ph.full} alt={`${props.place?.name ?? ""}, zdjęcie ${i + 1}`} />
+      <figure onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+        onClick={(e) => { e.stopPropagation(); if (moved.current) { moved.current = false; return; } if (landscape) setChrome((c) => !c); }}>
+        <img key={ph.id} src={ph.full} alt={`${props.place?.name ?? ""}, zdjęcie ${i + 1}`} style={imgStyle} draggable={false} />
       </figure>
       {n > 1 && (
         <>

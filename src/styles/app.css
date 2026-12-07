@@ -258,7 +258,16 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone .wn-archive .grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-4) var(--space-3); }
 
 /* ---------- duży podgląd zdjęcia ---------- */
-.wn-viewer { position: fixed; inset: 0; z-index: 70; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--night); color: var(--on-night); }
+.wn-viewer { position: fixed; inset: 0; z-index: 70; display: grid; grid-template-rows: auto minmax(0, 1fr); background: color-mix(in oklab, var(--night) calc((1 - var(--pull, 0)) * 100%), transparent); color: var(--on-night); }
+/* Ciągnięcie w dół: tło blednie i odsłania kartę miejsca, interfejs znika razem z nim. */
+.wn-viewer header, .wn-viewer .nav { opacity: calc(1 - var(--pull, 0) * 2); }
+.wn-viewer figure { touch-action: none; user-select: none; -webkit-user-select: none; }
+.wn-viewer figure img { will-change: transform; -webkit-touch-callout: none; }
+/* Telefon w poziomie: zdjęcie na całą wysokość, bez nagłówka i strzałek; stuknięcie je pokazuje. */
+.wn-viewer.immersive { grid-template-rows: minmax(0, 1fr); background: #000; }
+.wn-viewer.immersive header, .wn-viewer.immersive .nav { display: none; }
+.wn-viewer.immersive figure, .phone .wn-viewer.immersive figure { padding: 0; }
+.wn-viewer.immersive figure img { max-height: 100dvh; border-radius: 0; }
 .wn-viewer header { display: flex; align-items: center; gap: var(--space-3); padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3) var(--space-3) var(--space-6); }
 .wn-viewer header .t { display: grid; flex: 1; min-width: 0; }
 .wn-viewer header strong { font: 500 16px/22px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
