@@ -131,7 +131,7 @@ export function Tabs({ tab, counts, onTab }: { tab: Tab; counts: Record<Tab, num
     <div className="wn-seg fill wn-tabs" role="group" aria-label="Które miejsca">
       {TABS.map((t) => (
         <button key={t} aria-pressed={tab === t} onClick={() => onTab(t)}>
-          {TAB_LABEL[t]} <span className="n">{counts[t]}</span>
+          {TAB_LABEL[t]}<span className="n">{counts[t]}</span>
         </button>
       ))}
     </div>
