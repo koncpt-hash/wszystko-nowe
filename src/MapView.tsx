@@ -131,7 +131,11 @@ export default function MapView(props: Props) {
     const obs = new MutationObserver(() => m.setStyle(buildStyle(data()), { diff: false }));
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-    return () => { obs.disconnect(); m.remove(); map.current = null; };
+    // Kontener zmienia wysokość bez zmiany okna (telefon: mapa do dołu ekranu pod paskiem filtrów).
+    const ro = new ResizeObserver(() => m.resize());
+    ro.observe(box.current!);
+
+    return () => { obs.disconnect(); ro.disconnect(); m.remove(); map.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

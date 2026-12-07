@@ -2,7 +2,7 @@
 // Desktop: filtry | lista | mapa z panelem miejsca. Telefon: nagłówek, Nadchodzące,
 // przyklejony blok sterowania, lista albo mapa, karta miejsca od dołu.
 
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { supabase, VOIVODESHIPS, type Place, type Route } from "./supabase";
 import { NAV_APP_LABEL, navigateUrl, routeUrl, useAtlasData, useLocation, type NavApp } from "./data";
 import {
@@ -112,6 +112,18 @@ export default function Atlas() {
   const [sheetState, setSheetState] = useState<SheetState>("half");
   const [routeChoice, setRouteChoice] = useState(false); // KA-C4
   const [phoneView, setPhoneView] = useState<"list" | "map">("map"); // SPEC: domyślnie Mapa
+  // Wysokość przyklejonego paska (zakres, filtry, trasa): mapa na telefonie kończy się na dole ekranu pod nim.
+  // Pasek pojawia się dopiero po wczytaniu danych, więc pomiar startuje z callback ref, nie z efektu przy montowaniu.
+  const [controlH, setControlH] = useState(0);
+  const controlObs = useRef<ResizeObserver | null>(null);
+  const controlRef = useCallback((el: HTMLDivElement | null) => {
+    controlObs.current?.disconnect();
+    controlObs.current = null;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setControlH(Math.round(el.getBoundingClientRect().height)));
+    ro.observe(el);
+    controlObs.current = ro;
+  }, []);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [phoneSearch, setPhoneSearch] = useState(false);
@@ -403,12 +415,12 @@ export default function Atlas() {
   // ---------------- telefon ----------------
   if (phone) {
     return (
-      <div className="wn-app phone">
+      <div className={`wn-app phone${phoneView === "map" ? " mapview" : ""}`} style={{ "--control-h": `${controlH}px` } as React.CSSProperties}>
         <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
         <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} proposals={proposals.length} onProposals={() => setProposalsOpen(true)} />
-        <div className="control">
+        <div className="control" ref={controlRef}>
           <Tabs tab={state.tab} counts={counts} onTab={(t) => act({ type: "setTab", tab: t })} />
           <div className="chiprow"><button className="wn-filters-btn" onClick={() => setDraft(f)}><Icon name="filtry" />Filtry ({activeCount(f)})</button><Chips chips={chips} shown={count.shown} total={count.total} onRemove={(c) => act({ type: "removeChip", chip: c })} onClear={() => act({ type: "clearFilters" })} /></div>
           {routeBar}

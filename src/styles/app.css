@@ -100,7 +100,9 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .chiprow .wn-chips { flex-wrap: nowrap; }
 .chiprow .wn-chips > * { flex: none; white-space: nowrap; }
 .phone-list { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
-.phone .mapzone { margin: var(--space-3) var(--space-4); height: calc(100dvh - 300px); min-height: 360px; border-radius: var(--radius-m); }
+/* Mapa od krawędzi do krawędzi; po przewinięciu (nagłówek i Nadchodzące schowane) wypełnia ekran pod przyklejonym paskiem. */
+.phone .mapzone { margin: 0; height: calc(100dvh - var(--control-h, 140px)); min-height: 320px; border-radius: 0; }
+.wn-app.phone.mapview { padding-bottom: 0; }
 .phone .stopsdock { position: fixed; left: var(--space-4); right: calc(var(--space-4) + 100px + var(--space-2)); width: auto; transform: none; } /* po prawej zostaje miejsce na Lista / Mapa */
 /* Pływający Lista / Mapa: w prawym dolnym rogu; przy przystankach przełącznik siedzi w ich pasku. */
 .phone .wn-viewswitch { position: fixed; right: var(--space-4); bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 6; }
