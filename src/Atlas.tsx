@@ -70,7 +70,7 @@ function FilterPanel({ groups, onToggle, onNewRoute }: { groups: ReturnType<type
   return (
     <>
       <FilterGroup chips title="Data otwarcia" options={groups.years} onToggle={(k) => onToggle("years", k)} />
-      <FilterGroup title="Status" options={groups.statuses} onToggle={(k) => onToggle("statuses", k)} />
+      <FilterGroup chips title="Status" options={groups.statuses} onToggle={(k) => onToggle("statuses", k)} />
       <FilterGroup title="Typ" options={groups.cats} onToggle={(k) => onToggle("cats", k)} />
       <FilterGroup title="Lokalizacja" options={groups.voivs} onToggle={(k) => onToggle("voivs", k)} />
       <FilterGroup title="Trasy" options={groups.rts} onToggle={(k) => onToggle("rts", k)}
