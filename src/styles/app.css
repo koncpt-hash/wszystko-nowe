@@ -261,26 +261,29 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .wn-viewer { position: fixed; inset: 0; z-index: 70; display: grid; grid-template-rows: auto minmax(0, 1fr); background: color-mix(in oklab, var(--night) calc((1 - var(--pull, 0)) * 100%), transparent); color: var(--on-night); }
 /* Ciągnięcie w dół: tło blednie i odsłania kartę miejsca, interfejs znika razem z nim. */
 .wn-viewer header, .wn-viewer .nav { opacity: calc(1 - var(--pull, 0) * 2); }
-.wn-viewer figure { touch-action: none; user-select: none; -webkit-user-select: none; }
+.wn-viewer figure { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Taśma: bieżące zdjęcie i sąsiedzi obok siebie, przesuwane razem (płynne przejście bez mrugnięcia). */
+.wn-viewer .track { position: absolute; inset: 0; will-change: transform; }
+.wn-viewer .slide { position: absolute; top: 0; bottom: 0; width: 100%; display: grid; place-items: center; padding: 0 var(--space-16, 64px) var(--space-6); box-sizing: border-box; }
+.wn-viewer .slide img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2px; }
 .wn-viewer figure img { will-change: transform; -webkit-touch-callout: none; }
 /* Telefon w poziomie: zdjęcie na całą wysokość, bez nagłówka i strzałek; stuknięcie je pokazuje. */
 .wn-viewer.immersive { grid-template-rows: minmax(0, 1fr); background: #000; }
 .wn-viewer.immersive header, .wn-viewer.immersive .nav { display: none; }
-.wn-viewer.immersive figure, .phone .wn-viewer.immersive figure { padding: 0; }
-.wn-viewer.immersive figure img { max-height: 100dvh; border-radius: 0; }
+.wn-viewer.immersive .slide, .phone .wn-viewer.immersive .slide { padding: 0; }
+.wn-viewer.immersive .slide img { max-height: 100dvh; border-radius: 0; }
 .wn-viewer header { display: flex; align-items: center; gap: var(--space-3); padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3) var(--space-3) var(--space-6); }
 .wn-viewer header .t { display: grid; flex: 1; min-width: 0; }
 .wn-viewer header strong { font: 500 16px/22px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wn-viewer header .t > span { font: 400 13px/18px var(--font-text); color: var(--on-night-muted); }
 .wn-viewer header .n { font: 500 13px/18px var(--font-data); color: var(--on-night-muted); }
 .wn-viewer .wn-btn-icon { color: var(--on-night); }
-.wn-viewer figure { margin: 0; display: grid; place-items: center; padding: 0 var(--space-16, 64px) var(--space-6); min-height: 0; }
-.wn-viewer figure img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2px; }
+.wn-viewer figure { margin: 0; min-height: 0; }
 .wn-viewer .nav { position: absolute; top: 50%; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--night-raised); color: var(--on-night); cursor: pointer; }
 .wn-viewer .nav:hover { background: color-mix(in oklab, var(--night-raised) 80%, white); }
 .wn-viewer .nav.prev { left: var(--space-3); transform: translateY(-50%) rotate(90deg); }
 .wn-viewer .nav.next { right: var(--space-3); transform: translateY(-50%) rotate(-90deg); }
-.phone .wn-viewer figure { padding: 0 0 var(--space-4); }
+.phone .wn-viewer .slide { padding: 0 0 var(--space-4); }
 .phone .wn-viewer .nav { top: auto; bottom: max(var(--space-4), env(safe-area-inset-bottom)); transform: none; }
 .phone .wn-viewer .nav.prev { transform: rotate(90deg); }
 .phone .wn-viewer .nav.next { transform: rotate(-90deg); }

@@ -86,9 +86,12 @@ export function SessionStrip(props: { sessions: PhotoSession[]; onOpen: (v: View
 
 export function Viewer(props: { state: ViewerState; place?: Place; onClose: () => void }) {
   const { session } = props.state;
-  const [i, setI] = useState(props.state.index);
   const n = session.photos.length;
-  const go = (d: number) => setI((cur) => (cur + d + n) % n);
+  // Wirtualny indeks bez zawijania: slajdy mają klucze v-1, v, v+1, więc po przesunięciu sąsiedni <img>
+  // (już wczytany) zostaje tym samym elementem i nic nie mruga.
+  const [v, setV] = useState(props.state.index);
+  const i = ((v % n) + n) % n;
+  const at = (k: number) => session.photos[((k % n) + n) % n];
 
   // Telefon w poziomie (od 7.12.2026): zdjęcie na całą wysokość ekranu bez interfejsu; stuknięcie pokazuje interfejs.
   const landscapeQ = "(orientation: landscape) and (max-height: 540px)";
@@ -102,13 +105,31 @@ export function Viewer(props: { state: ViewerState; place?: Place; onClose: () =
   }, []);
   const immersive = landscape && !chrome;
 
-  // Gesty kciukiem: w bok poprzednie / następne, w dół zamyka. Kierunek ustala się po pierwszych 10 px.
+  // Taśma zdjęć: x przesuwa całą taśmę (w bok), y tylko bieżące zdjęcie (w dół zamyka).
   const [drag, setDrag] = useState<{ x: number; y: number; axis: "x" | "y" | null; animate: boolean }>({ x: 0, y: 0, axis: null, animate: false });
   const start = useRef<{ x: number; y: number; t: number; id: number } | null>(null);
   const moved = useRef(false);
+  const busy = useRef(false); // trwa animacja przejścia
+  const figRef = useRef<HTMLElement>(null);
+  const GAP = 16; // odstęp między zdjęciami na taśmie
+  const width = () => (figRef.current?.clientWidth || window.innerWidth) + GAP;
+
+  /** Płynne przejście o d (−1 / +1): taśma dojeżdża do sąsiada, potem indeks się zmienia bez animacji. */
+  const slide = (d: number) => {
+    if (n < 2 || busy.current) return;
+    busy.current = true;
+    setDrag({ x: -d * width(), y: 0, axis: null, animate: true });
+  };
+  const onTrackEnd = (e: React.TransitionEvent) => {
+    if (e.target !== e.currentTarget || !busy.current) return;
+    const d = drag.x < 0 ? 1 : drag.x > 0 ? -1 : 0;
+    busy.current = false;
+    if (d) setV((cur) => cur + d);
+    setDrag({ x: 0, y: 0, axis: null, animate: false });
+  };
 
   const onDown = (e: React.PointerEvent) => {
-    if (e.pointerType === "mouse") return; // myszą: strzałki, Esc i przyciski
+    if (e.pointerType === "mouse" || busy.current) return; // myszą: strzałki, Esc i przyciski
     start.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
     moved.current = false;
     setDrag({ x: 0, y: 0, axis: null, animate: false });
@@ -135,19 +156,11 @@ export function Viewer(props: { state: ViewerState; place?: Place; onClose: () =
     if (!s0 || s0.id !== e.pointerId || !drag.axis) return;
     const dt = Math.max(1, performance.now() - s0.t);
     if (drag.axis === "x") {
-      const v = drag.x / dt;
-      const w = window.innerWidth;
-      if (n > 1 && (Math.abs(drag.x) > w * 0.2 || Math.abs(v) > 0.4)) {
-        const d = drag.x < 0 ? 1 : -1;
-        go(d);
-        // nowe zdjęcie wjeżdża z przeciwnej strony
-        setDrag({ x: d * w * 0.35, y: 0, axis: null, animate: false });
-        requestAnimationFrame(() => requestAnimationFrame(() => setDrag({ x: 0, y: 0, axis: null, animate: true })));
-        return;
-      }
+      const vel = drag.x / dt;
+      if (n > 1 && (Math.abs(drag.x) > width() * 0.2 || Math.abs(vel) > 0.4)) { slide(drag.x < 0 ? 1 : -1); return; }
     } else {
-      const v = drag.y / dt;
-      if (drag.y > 120 || v > 0.5) { props.onClose(); return; }
+      const vel = drag.y / dt;
+      if (drag.y > 120 || vel > 0.5) { props.onClose(); return; }
     }
     setDrag({ x: 0, y: 0, axis: null, animate: true });
   };
@@ -155,20 +168,20 @@ export function Viewer(props: { state: ViewerState; place?: Place; onClose: () =
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") props.onClose();
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight") slide(1);
+      if (e.key === "ArrowLeft") slide(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const ph = session.photos[i];
+  const ph = at(v);
   if (!ph) return null;
   const pull = drag.axis === "y" ? Math.min(1, drag.y / 400) : 0; // 0..1: jak daleko do zamknięcia
-  const imgStyle: React.CSSProperties = {
-    transform: `translate3d(${drag.x}px, ${drag.y}px, 0) scale(${1 - pull * 0.25})`,
-    transition: drag.animate ? "transform .22s cubic-bezier(.2,.8,.2,1)" : "none",
-  };
+  const ease = "transform .26s cubic-bezier(.2,.8,.2,1)";
+  const trackStyle: React.CSSProperties = { transform: `translate3d(${drag.x}px, 0, 0)`, transition: drag.animate && drag.axis !== "y" ? ease : "none" };
+  const curStyle: React.CSSProperties = { transform: `translate3d(0, ${drag.y}px, 0) scale(${1 - pull * 0.25})`, transition: drag.animate ? ease : "none" };
+  const slides = n > 1 ? [v - 1, v, v + 1] : [v];
   // Stuknięcie: w poziomie przełącza interfejs, w pionie stuknięcie w tło zamyka.
   const onTap = () => { if (moved.current) { moved.current = false; return; } if (landscape) setChrome((c) => !c); else props.onClose(); };
   return (
@@ -182,14 +195,23 @@ export function Viewer(props: { state: ViewerState; place?: Place; onClose: () =
         <span className="wn-num n">{i + 1} / {n}</span>
         <button className="wn-btn-icon" aria-label="Zamknij" onClick={props.onClose}><Icon name="zamknij" l /></button>
       </header>
-      <figure onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+      <figure ref={figRef} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         onClick={(e) => { e.stopPropagation(); if (moved.current) { moved.current = false; return; } if (landscape) setChrome((c) => !c); }}>
-        <img key={ph.id} src={ph.full} alt={`${props.place?.name ?? ""}, zdjęcie ${i + 1}`} style={imgStyle} draggable={false} />
+        <div className="track" style={trackStyle} onTransitionEnd={onTrackEnd}>
+          {slides.map((k) => {
+            const p = at(k);
+            return (
+              <div key={k} className="slide" style={{ left: `calc(${(k - v) * 100}% + ${(k - v) * GAP}px)` }} aria-hidden={k !== v}>
+                <img src={p.full} alt={k === v ? `${props.place?.name ?? ""}, zdjęcie ${i + 1}` : ""} style={k === v ? curStyle : undefined} draggable={false} />
+              </div>
+            );
+          })}
+        </div>
       </figure>
       {n > 1 && (
         <>
-          <button className="nav prev" aria-label="Poprzednie" onClick={(e) => { e.stopPropagation(); go(-1); }}><Icon name="rozwin" l /></button>
-          <button className="nav next" aria-label="Następne" onClick={(e) => { e.stopPropagation(); go(1); }}><Icon name="rozwin" l /></button>
+          <button className="nav prev" aria-label="Poprzednie" onClick={(e) => { e.stopPropagation(); slide(-1); }}><Icon name="rozwin" l /></button>
+          <button className="nav next" aria-label="Następne" onClick={(e) => { e.stopPropagation(); slide(1); }}><Icon name="rozwin" l /></button>
         </>
       )}
     </div>
