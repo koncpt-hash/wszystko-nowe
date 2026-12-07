@@ -413,7 +413,7 @@ export default function Atlas() {
         </div>
         {phoneView === "list" ? <main className="phone-list">{sortRow}{cards}</main> : mapArea}
         {stopsBar}
-        {/* Lista / Mapa: jeden pływający przycisk z nazwą widoku, do którego przejdziesz; nad paskiem przystanków, schowany przy karcie miejsca. */}
+        {/* Lista / Mapa: jeden pływający przycisk w prawym dolnym rogu z nazwą widoku, do którego przejdziesz; nad paskiem przystanków, schowany przy karcie miejsca. */}
         {!sheet && (
           <button className="wn-viewswitch" onClick={() => setPhoneView(phoneView === "list" ? "map" : "list")}>
             {phoneView === "list" ? <><Icon name="mapa" />Mapa</> : <><Icon name="lista" />Lista</>}
