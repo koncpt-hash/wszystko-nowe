@@ -124,7 +124,7 @@ export function Search(props: {
   );
 }
 
-// ---------- przełącznik Do zrobienia / Sfotografowane / Wszystkie i etykiety ----------
+// ---------- przełącznik Do zrobienia / Zrobione / Wszystkie i etykiety ----------
 
 export function Tabs({ tab, counts, onTab }: { tab: Tab; counts: Record<Tab, number>; onTab: (t: Tab) => void }) {
   return (

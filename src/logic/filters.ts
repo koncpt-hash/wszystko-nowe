@@ -11,7 +11,7 @@ import { capitalize, comparePl, fold } from "./text";
 
 export type Tab = "todo" | "shot" | "all";
 export const TABS: Tab[] = ["todo", "shot", "all"];
-export const TAB_LABEL: Record<Tab, string> = { todo: "Do zrobienia", shot: "Sfotografowane", all: "Wszystkie" };
+export const TAB_LABEL: Record<Tab, string> = { todo: "Do zrobienia", shot: "Zrobione", all: "Wszystkie" };
 
 export type Filters = {
   upcoming: boolean;
