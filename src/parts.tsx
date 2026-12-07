@@ -157,8 +157,22 @@ export function Chips({ chips, shown, total, onRemove, onClear, onMap }: { chips
 
 export type Option = { key: string; label: string; n: number; checked: boolean; icon?: string };
 
-export function FilterGroup({ title, options, onToggle, footer }: { title: string; options: Option[]; onToggle: (key: string) => void; footer?: ReactNode }) {
+export function FilterGroup({ title, options, onToggle, footer, chips }: { title: string; options: Option[]; onToggle: (key: string) => void; footer?: ReactNode; chips?: boolean }) {
   if (!options.length && !footer) return null;
+  // Wariant chipsów (od 7.12.2026, Data otwarcia): krótkie etykiety obok siebie, zaznaczenie przez aria-pressed.
+  if (chips) return (
+    <div className="wn-fgroup">
+      <h3>{title}</h3>
+      <div className="wn-fchips" role="group" aria-label={title}>
+        {options.map((o) => (
+          <button key={o.key} type="button" className={`wn-fchip${o.n === 0 && !o.checked ? " zero" : ""}`} aria-pressed={o.checked} onClick={() => onToggle(o.key)}>
+            {o.label}<span className="n">{o.n}</span>
+          </button>
+        ))}
+      </div>
+      {footer}
+    </div>
+  );
   return (
     <div className="wn-fgroup">
       <h3>{title}</h3>

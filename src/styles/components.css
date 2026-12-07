@@ -207,6 +207,21 @@
 .wn-opt .n { font: 400 12px/16px var(--font-data); color: var(--ink-muted); }
 .wn-opt.zero { color: var(--ink-muted); }
 
+/* chipsy do zaznaczania (Data otwarcia, od 7.12.2026) */
+.wn-fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wn-fchip {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  border: 0; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink); cursor: pointer;
+  font: 500 13px/18px var(--font-text); white-space: nowrap;
+}
+.wn-fchip:hover { background: var(--line); }
+.wn-fchip .n { font: 400 12px/16px var(--font-data); color: var(--ink-muted); }
+.wn-fchip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.wn-fchip[aria-pressed="true"] .n { color: var(--on-ink); opacity: .7; }
+.wn-fchip.zero { color: var(--ink-muted); }
+.wn-fchip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .wn-fchip { height: 40px; padding: 0 14px; } } /* palec: większy cel dotyku */
+
 /* ---------- karta miejsca w liście ---------- */
 .wn-card {
   display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3);

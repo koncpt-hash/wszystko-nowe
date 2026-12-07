@@ -69,7 +69,7 @@ function toggleAction(group: string, key: string): Action {
 function FilterPanel({ groups, onToggle, onNewRoute }: { groups: ReturnType<typeof filterGroups>; onToggle: (group: string, key: string) => void; onNewRoute: () => void }) {
   return (
     <>
-      <FilterGroup title="Data otwarcia" options={groups.years} onToggle={(k) => onToggle("years", k)} />
+      <FilterGroup chips title="Data otwarcia" options={groups.years} onToggle={(k) => onToggle("years", k)} />
       <FilterGroup title="Status" options={groups.statuses} onToggle={(k) => onToggle("statuses", k)} />
       <FilterGroup title="Typ" options={groups.cats} onToggle={(k) => onToggle("cats", k)} />
       <FilterGroup title="Lokalizacja" options={groups.voivs} onToggle={(k) => onToggle("voivs", k)} />
