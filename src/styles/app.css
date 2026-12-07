@@ -101,7 +101,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .chiprow .wn-chips > * { flex: none; white-space: nowrap; }
 .phone-list { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .phone .mapzone { margin: var(--space-3) var(--space-4); height: calc(100dvh - 300px); min-height: 360px; border-radius: var(--radius-m); }
-.phone .stopsdock { position: fixed; }
+.phone .stopsdock { position: fixed; left: var(--space-4); right: calc(var(--space-4) + 100px + var(--space-2)); width: auto; transform: none; } /* po prawej zostaje miejsce na Lista / Mapa */
 /* Pływający Lista / Mapa: w prawym dolnym rogu; przy przystankach przełącznik siedzi w ich pasku. */
 .phone .wn-viewswitch { position: fixed; right: var(--space-4); bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 6; }
 /* Karta miejsca od dołu: stan 1 (połowa ekranu, mapa nad nią zostaje klikalna) i stan 2 (pełna wysokość). */

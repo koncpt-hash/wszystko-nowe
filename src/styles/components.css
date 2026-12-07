@@ -252,10 +252,12 @@
 
 /* ---------- przełącznik Lista / Mapa na telefonie (pływający, nad listą i mapą) ---------- */
 .wn-viewswitch {
-  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px;
+  /* stała szerokość: „Lista” i „Mapa” mają ten sam rozmiar, przycisk nie skacze po przełączeniu */
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100px; height: 44px; padding: 0;
   border: 0; border-radius: var(--radius-pill); background: var(--ink); color: var(--on-ink); cursor: pointer;
   font: 500 14px/20px var(--font-text); box-shadow: var(--shadow-panel);
 }
+.wn-viewswitch.with-stops { height: 52px; } /* tej samej wysokości co pasek przystanków obok */
 
 /* ---------- pasek przystanków (ciemny, nad mapą i listą) ---------- */
 .wn-stops {
@@ -266,7 +268,6 @@
 /* Od 7.12.2026 bez słowa „Przystanki”: sama liczba w kółku, pełna nazwa w aria-label. */
 .wn-stops .count { display: grid; place-items: center; flex: none; min-width: 40px; height: 40px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--night-raised); font: 700 15px/1 var(--font-data); color: var(--on-night); }
 .wn-stops .spacer { flex: 1; }
-.wn-stops .view { flex: none; height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--night-raised); color: var(--on-night); font: 500 14px/20px var(--font-text); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 .wn-stops .go { flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 600 15px/20px var(--font-display); font-variation-settings: "wdth" 110; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .wn-stops .go:hover, .wn-stops .go:active { background: var(--accent-strong); }
 .wn-stops .clear { height: 40px; padding: 0 6px; white-space: nowrap; border: 0; background: none; color: var(--on-night-muted); font: 500 13px/18px var(--font-text); cursor: pointer; }

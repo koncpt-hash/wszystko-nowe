@@ -370,22 +370,13 @@ export function PlaceSheet(props: {
 
 // ---------- przystanki ----------
 
-export function StopsBar({ count, href, onGo, onClear, view }: {
-  count: number; href: string; onGo?: () => void; onClear: () => void;
-  /** Telefon: przełącznik Lista / Mapa w tym samym rzędzie; pokazuje widok, do którego przejdziesz. */
-  view?: { current: "list" | "map"; onToggle: () => void };
-}) {
+export function StopsBar({ count, href, onGo, onClear }: { count: number; href: string; onGo?: () => void; onClear: () => void }) {
   const label = count === 1 ? "1 przystanek" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? `${count} przystanki` : `${count} przystanków`;
   return (
     <div className="wn-stops">
       <span className="count wn-num" role="img" aria-label={label} title={label}>{count}</span>
       <button className="clear" onClick={onClear}>Wyczyść</button>
       <span className="spacer" />
-      {view && (
-        <button className="view" onClick={view.onToggle}>
-          {view.current === "list" ? <><Icon name="mapa" />Mapa</> : <><Icon name="lista" />Lista</>}
-        </button>
-      )}
       {onGo
         ? <button className="go" onClick={onGo}>Nawiguj</button>
         : <a className="go" href={href} target="_blank" rel="noreferrer">Nawiguj</a>}
