@@ -190,12 +190,13 @@
 .wn-fgroup { display: grid; gap: 2px; }
 .wn-fgroup h3 { margin: 0 0 6px; font: 600 15px/22px var(--font-text); }
 .wn-opt {
+  position: relative; /* ukryte pole wyboru zostaje w wierszu; bez tego wystawało poza kolumnę i przewijało całą stronę */
   display: grid; grid-template-columns: 20px auto 1fr auto; align-items: center; gap: 10px;
   min-height: 36px; padding: 0 8px; margin: 0 -8px; border-radius: var(--radius-s); cursor: pointer;
   font: 500 13px/18px var(--font-text); color: var(--ink);
 }
 .wn-opt:hover { background: var(--surface-sunken); }
-.wn-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.wn-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .wn-opt .box {
   display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-xs);
   background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: transparent;
