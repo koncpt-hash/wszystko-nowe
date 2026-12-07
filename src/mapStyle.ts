@@ -157,3 +157,22 @@ export function pinImages(ratio: number) {
   })();
   return { ring, badge };
 }
+
+// ---------- satelita (korekta lokalizacji i formularz miejsca, od 7.12.2026) ----------
+
+/** Zdjęcia satelitarne są tylko z kluczem MapTiler; bez niego przełącznika nie ma. */
+export const HAS_SATELLITE = !!KEY;
+
+/** Włącza albo wyłącza warstwę zdjęć satelitarnych. Źródło dodaje się dopiero przy pierwszym włączeniu,
+ *  żeby zwykła mapa nie pobierała kafelków satelity. Nazwy miejscowości zostają nad zdjęciem. */
+export function setSatellite(m: import("maplibre-gl").Map, on: boolean) {
+  if (!KEY) return;
+  const apply = () => {
+    if (!m.getSource("satellite")) {
+      m.addSource("satellite", { type: "raster", url: `https://api.maptiler.com/tiles/satellite-v2/tiles.json?key=${KEY}`, tileSize: 256 });
+      m.addLayer({ id: "satellite", type: "raster", source: "satellite", layout: { visibility: "none" } }, m.getLayer("place-label") ? "place-label" : undefined);
+    }
+    m.setLayoutProperty("satellite", "visibility", on ? "visible" : "none");
+  };
+  if (m.isStyleLoaded()) apply(); else m.once("load", apply);
+}

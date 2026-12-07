@@ -11,6 +11,7 @@ import { COORDS_ERROR, formatCoords, parseCoords, round6 } from "./logic/coords"
 import { STATUS_LABEL, STATUSES, type Category } from "./logic/labels";
 import { geocode, MIN_QUERY, reverseCity, type Address } from "./geocode";
 import { buildStyle } from "./mapStyle";
+import SatelliteToggle from "./SatelliteToggle";
 
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
 const POLAND = { lat: 52.07, lng: 19.48 };
@@ -141,7 +142,7 @@ export default function PlaceForm(props: {
         <button className="wn-btn primary" disabled={busy} onClick={save}>{busy ? "Zapisuję…" : SAVE[props.mode]}</button>
       </header>
       <div className="pf-body">
-        <div className="pf-map" ref={box} aria-label="Mapa: stuknij w miejsce budynku albo przeciągnij pinezkę" />
+        <div className="pf-map" ref={box} aria-label="Mapa: stuknij w miejsce budynku albo przeciągnij pinezkę"><SatelliteToggle map={map} /></div>
         <div className="pf-panel">
           <div className="field loc">
             <span>Lokalizacja</span>

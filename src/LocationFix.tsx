@@ -10,6 +10,7 @@ import type { LatLng } from "./logic/geo";
 import { distanceKm, formatDistance } from "./logic/geo";
 import { COORDS_ERROR, formatCoords, parseCoords, round6 } from "./logic/coords";
 import { buildStyle } from "./mapStyle";
+import SatelliteToggle from "./SatelliteToggle";
 
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
 
@@ -101,7 +102,7 @@ export default function LocationFix(props: { place: Place; onSave: (at: LatLng) 
         <button className="wn-btn secondary" disabled={busy} onClick={props.onClose}>Anuluj</button>
         <button className="wn-btn primary" disabled={!moved || busy} onClick={save}>{busy ? "Zapisuję…" : "Zapisz"}</button>
       </header>
-      <div className="fix-map" ref={box} aria-label="Mapa: przeciągnij pinezkę albo stuknij w miejsce budynku" />
+      <div className="fix-map" ref={box} aria-label="Mapa: przeciągnij pinezkę albo stuknij w miejsce budynku"><SatelliteToggle map={map} /></div>
       <div className="fix-panel" ref={panel}>
         <p className="hint">Przeciągnij pinezkę albo stuknij w mapę w miejscu budynku.</p>
         <div className="readout">
