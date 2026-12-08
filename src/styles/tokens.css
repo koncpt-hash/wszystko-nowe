@@ -35,6 +35,8 @@
   --ground: #f4f5f7; /* Tło aplikacji i paneli: kolumna filtrów, tło listy. Chłodna, jasna szarość (od 8.12.2026, kierunek trezor.io). */
   --surface: #ffffff; /* Karty miejsc, panel miejsca, menu, pole wyszukiwania. Białe karty na chłodnym tle. */
   --surface-sunken: #e2e5e9; /* Tor przełącznika segmentowego, przycisk drugorzędny, tło ikon typu i pigułek statusu na białych kartach. Na ground tylko z obrysem lub cieniem w środku (od 8.12.2026). */
+  --control-fill: #dde0e3; /* Tło chipsów filtrów, aktywnych filtrów i wyboru sortowania na ground (od 8.12.2026). Zaznaczony chip: ink. */
+  --control-fill-hover: #d1d5d9; /* Chip i wybór sortowania pod kursorem. */
   --line: #d9dce1; /* Linie podziału i obrysy kart. Nie dla obrysu kontrolek. */
   --line-strong: #7c8187; /* Obrys pól, pól wyboru i kontrolek (min. 3:1 na surface i ground). */
   --ink: #1d1f23; /* Tekst główny na ground, surface i surface-sunken; zaznaczenie i fokus. */
@@ -69,6 +71,8 @@
   --ground: #151719;
   --surface: #1c1e20;
   --surface-sunken: #2a2c2e;
+  --control-fill: #2f3134;
+  --control-fill-hover: #3a3d40;
   --line: #313335;
   --line-strong: #7c8187;
   --ink: #f0f1f3;

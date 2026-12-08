@@ -54,10 +54,10 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .sortrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font: 500 14px/20px var(--font-text); color: var(--ink-muted); }
 .sortrow select {
   appearance: none; height: 32px; padding: 0 28px 0 12px; border: 0; border-radius: var(--radius-pill);
-  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23888' d='M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E") no-repeat right 10px center / 12px;
-  box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 14px/20px var(--font-text); cursor: pointer;
+  background: var(--control-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23888' d='M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E") no-repeat right 10px center / 12px;
+  color: var(--ink); font: 500 14px/20px var(--font-text); cursor: pointer;
 }
-.sortrow select:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sortrow select:hover { background-color: var(--control-fill-hover); }
 .sortrow select:disabled { opacity: .45; cursor: not-allowed; }
 
 .search { position: relative; }
