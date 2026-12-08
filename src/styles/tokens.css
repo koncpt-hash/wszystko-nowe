@@ -127,54 +127,54 @@
   --font-display: "Hubot Sans", "Helvetica Neue", Arial, sans-serif;
   --font-text: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
   --font-data: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
-  --text-display: 500 40px/48px var(--font-display); /* Tylko ekran logowania, puste stany i nagłówek Archiwum. Nie częściej niż raz na ekran. Hubot Sans, szerokość 125. */
-  --text-title-l: 500 32px/40px var(--font-display); /* Nazwa miejsca w panelu miejsca i w karcie od dołu (stan 2). Hubot Sans, szerokość 112. */
-  --text-title-m: 500 24px/32px var(--font-display); /* Nazwa miejsca w karcie od dołu (stan 1), nagłówki sekcji Archiwum. Hubot Sans, szerokość 106. */
-  --text-title-s: 500 18px/24px var(--font-display); /* Nazwa miejsca na karcie w liście i w pasku Nadchodzące. Hubot Sans, szerokość 100. */
-  --text-date-l: 500 28px/32px var(--font-display); /* Dzień i miesiąc otwarcia na kartach Nadchodzących, bez roku. Hubot Sans, szerokość 110, cyfry tabelaryczne. */
+  --text-display: 700 40px/48px var(--font-display); /* Tylko ekran logowania, puste stany i nagłówek Archiwum. Nie częściej niż raz na ekran. Hubot Sans, szerokość 125. */
+  --text-title-l: 700 32px/40px var(--font-display); /* Nazwa miejsca w panelu miejsca i w karcie od dołu (stan 2). Hubot Sans, szerokość 112. */
+  --text-title-m: 700 24px/32px var(--font-display); /* Nazwa miejsca w karcie od dołu (stan 1), nagłówki sekcji Archiwum. Hubot Sans, szerokość 106. */
+  --text-title-s: 700 18px/24px var(--font-display); /* Nazwa miejsca na karcie w liście i w pasku Nadchodzące. Hubot Sans, szerokość 100. */
+  --text-date-l: 700 28px/32px var(--font-display); /* Dzień i miesiąc otwarcia na kartach Nadchodzących, bez roku. Hubot Sans, szerokość 110, cyfry tabelaryczne. */
   --text-body-l: 400 18px/28px var(--font-text); /* Notatka w panelu miejsca. */
   --text-body: 400 16px/24px var(--font-text); /* Tekst podstawowy interfejsu. */
-  --text-body-strong: 600 16px/24px var(--font-text); /* Etykiety pasków, wyróżnienia w tekście. */
-  --text-button: 400 16px/24px var(--font-text); /* Przyciski. */
-  --text-label: 400 14px/20px var(--font-text); /* Zakładki, etykiety filtrów, opcje w panelu filtrów. */
-  --text-caption: 400 12px/16px var(--font-text); /* Status i typ na karcie, dopiski. Najmniejszy rozmiar w aplikacji. */
-  --text-data: 400 14px/20px var(--font-data); /* Daty, odległości, liczniki, współrzędne. Mona Sans z cyframi tabelarycznymi (tnum). */
-  --text-data-s: 400 12px/16px var(--font-data); /* Licznik wyników, liczby przy zakładkach i opcjach filtrów, km na trasie. */
-  --text-stat: 500 16px/20px var(--font-data); /* Statystyka w nagłówku: wszystkie / sfotografowane (odsetek). */
+  --text-body-strong: 700 16px/24px var(--font-text); /* Etykiety pasków, wyróżnienia w tekście. */
+  --text-button: 600 16px/24px var(--font-text); /* Przyciski. */
+  --text-label: 500 14px/20px var(--font-text); /* Zakładki, etykiety filtrów, opcje w panelu filtrów. */
+  --text-caption: 500 12px/16px var(--font-text); /* Status i typ na karcie, dopiski. Najmniejszy rozmiar w aplikacji. */
+  --text-data: 500 14px/20px var(--font-data); /* Daty, odległości, liczniki, współrzędne. Mona Sans z cyframi tabelarycznymi (tnum). */
+  --text-data-s: 500 12px/16px var(--font-data); /* Licznik wyników, liczby przy zakładkach i opcjach filtrów, km na trasie. */
+  --text-stat: 700 16px/20px var(--font-data); /* Statystyka w nagłówku: wszystkie / sfotografowane (odsetek). */
 }
 .display {
   font-family: var(--font-display);
   font-size: 40px;
   line-height: 48px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -1.12px;
 }
 .title-l {
   font-family: var(--font-display);
   font-size: 32px;
   line-height: 40px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.8px;
 }
 .title-m {
   font-family: var(--font-display);
   font-size: 24px;
   line-height: 32px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.48px;
 }
 .title-s {
   font-family: var(--font-display);
   font-size: 18px;
   line-height: 24px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.24px;
 }
 .date-l {
   font-family: var(--font-display);
   font-size: 28px;
   line-height: 32px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.56px;
 }
 .body-l {
@@ -195,48 +195,48 @@
   font-family: var(--font-text);
   font-size: 16px;
   line-height: 24px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.16px;
 }
 .button {
   font-family: var(--font-text);
   font-size: 16px;
   line-height: 24px;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: 0;
 }
 .label {
   font-family: var(--font-text);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .caption {
   font-family: var(--font-text);
   font-size: 12px;
   line-height: 16px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .data {
   font-family: var(--font-data);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .data-s {
   font-family: var(--font-data);
   font-size: 12px;
   line-height: 16px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .stat {
   font-family: var(--font-data);
   font-size: 16px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0;
 }
