@@ -55,7 +55,7 @@ export function UpcomingStrip({ places, reviewed, onPick, proposals = 0, onPropo
     <section className="wn-band">
       <div className="wn-band-head">
         <h2>Nadchodzące</h2>
-        {proposals > 0 && onProposals && <button className="props" onClick={onProposals}><b className="wn-num">{proposals}</b>{proposals === 1 ? "nowa propozycja" : proposals % 10 >= 2 && proposals % 10 <= 4 && (proposals % 100 < 12 || proposals % 100 > 14) ? "nowe propozycje" : "nowych propozycji"}</button>}
+        {proposals > 0 && onProposals && <button className="props" onClick={onProposals} aria-label={`Propozycje z przeglądu: ${proposals}`}><b className="wn-num">{proposals}</b>{proposals === 1 ? "nowa" : proposals % 10 >= 2 && proposals % 10 <= 4 && (proposals % 100 < 12 || proposals % 100 > 14) ? "nowe" : "nowych"}</button>}
         {reviewed && <span className="upd">przegląd {reviewed}</span>}
       </div>
       <div className="wn-upcoming">
