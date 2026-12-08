@@ -33,7 +33,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .desk.mapfull .col-map > .wn-band { display: none; }
 .desk.mapfull .mapzone { border-radius: 0; }
 .paneldock { position: absolute; top: var(--space-3); right: var(--space-3); bottom: var(--space-3); width: min(var(--size-panel), calc(100% - 2 * var(--space-3))); display: flex; align-items: flex-start; z-index: 4; }
-.paneldock .wn-sheet { max-height: 100%; }
+.paneldock .wn-sheet { height: min(620px, 100%); max-height: 100%; } /* od 8.12.2026: stała wysokość, przyciski akcji zawsze na dole; długa treść przewija się w środku */
 .stopsdock { position: absolute; left: 50%; bottom: max(var(--space-4), env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(440px, calc(100% - 2 * var(--space-4))); z-index: 6; }
 
 /* mapa */
