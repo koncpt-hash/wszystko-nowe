@@ -32,67 +32,69 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 :root, [data-theme="light"] {
-  --ground: #f0efea; /* Tło aplikacji i paneli: kolumna filtrów, tło listy, tło karty od dołu poza treścią. Kolor świeżego tynku, nie kremu. */
-  --surface: #faf9f6; /* Karty miejsc, panel miejsca, menu, pole wyszukiwania. */
-  --surface-sunken: #e6e4dd; /* Nieaktywne etykiety filtrów, przycisk drugorzędny, tło ikon typu, tor przełącznika Lista/Mapa. */
-  --line: #d8d5cc; /* Linie podziału i obrysy kart. Nie dla obrysu kontrolek. */
-  --line-strong: #8c887e; /* Obrys pól, pól wyboru i kontrolek (min. 3:1 na surface i ground). */
-  --ink: #161513; /* Tekst główny na ground, surface i surface-sunken; zaznaczenie i fokus. */
-  --ink-muted: #5f5b53; /* Tekst drugorzędny: miejscowość, typ, liczniki, metadane; na ground, surface i surface-sunken. */
+  --ground: #f4f5f7; /* Tło aplikacji i paneli: kolumna filtrów, tło listy. Chłodna, jasna szarość (od 8.12.2026, kierunek trezor.io). */
+  --surface: #ffffff; /* Karty miejsc, panel miejsca, menu, pole wyszukiwania. Białe karty na chłodnym tle. */
+  --surface-sunken: #e6e8eb; /* Nieaktywne etykiety filtrów, przycisk drugorzędny, tło ikon typu, tor przełącznika Lista/Mapa. */
+  --line: #dee0e4; /* Linie podziału i obrysy kart. Nie dla obrysu kontrolek. */
+  --line-strong: #7c8187; /* Obrys pól, pól wyboru i kontrolek (min. 3:1 na surface i ground). */
+  --ink: #1d1f23; /* Tekst główny na ground, surface i surface-sunken; zaznaczenie i fokus. */
+  --ink-muted: #5d6268; /* Tekst drugorzędny: miejscowość, typ, liczniki, metadane; na ground, surface i surface-sunken. */
   --on-ink: var(--ground); /* Tekst i ikony na wypełnieniu ink (przycisk główny, skupisko pinezek, numer przystanku). */
-  --night: #1c1b18; /* Ciemne pasy: pasek Nadchodzące, pasek przystanków, karta startowa Jedź. W ciemnym motywie jaśniejszy od ground, żeby przeplot dalej był widoczny. */
-  --night-raised: #2b2a26; /* Karty na pasie night (karty Nadchodzących). */
-  --on-night: #f0efea; /* Tekst na night i night-raised. */
-  --on-night-muted: #a9a59b; /* Tekst drugorzędny na night i night-raised (daty aktualizacji, miejscowości). */
-  --accent: #007a4d; /* Zieleń tablic miejscowości (RAL 6024), dostrojona do ekranu. Jedyny kolorowy akcent: przycisk główny (Nawiguj, przy miejscu Oznacz jako sfotografowane) i Nawiguj na pasku przystanków. Najwyżej jeden na ekranie; nigdy na pinezkach, statusach ani w tekście. */
-  --accent-strong: #006a43; /* Przycisk główny pod kursorem i wciśnięty. */
-  --on-accent: #ffffff; /* Tekst i ikony na accent, jak biały napis na tablicy (5,4:1 w jasnym motywie, 4,8:1 w ciemnym). */
-  --status-open: #2f5a8f; /* Status otwarte: wypełnienie pinezki i kropka w etykiecie statusu. Ciemny niebieski, najciemniejszy z trzech statusów, żeby różnił się od budowy jasnością, nie tylko barwą. Nie zielony: zieleń należy do accent. */
-  --status-build: #c9661a; /* Status w budowie: wypełnienie pinezki i kropka. Pomarańcz siatki budowlanej. Nie jako kolor tekstu na jasnym tle. */
-  --status-plan: #5d6a78; /* Status zapowiedziane: obrys pustej pinezki (wnętrze surface) i obrys kropki. Pusta forma = obiektu jeszcze nie ma. */
+  --night: #1d1f23; /* Ciemne pasy: pasek Nadchodzące, pasek przystanków, karta startowa Jedź. W ciemnym motywie jaśniejszy od ground, żeby przeplot dalej był widoczny. */
+  --night-raised: #2b2e32; /* Karty na pasie night (karty Nadchodzących). */
+  --on-night: #f4f5f7; /* Tekst na night i night-raised. */
+  --on-night-muted: #9a9fa6; /* Tekst drugorzędny na night i night-raised (daty aktualizacji, miejscowości). */
+  --accent: #60e198; /* Jasna, świeża zieleń (od 8.12.2026). Jedyny kolorowy akcent: przycisk główny, Nawiguj na pasku przystanków, licznik propozycji. Napis na niej zawsze on-accent (ciemny), nigdy biały. Najwyżej jeden na ekranie; nigdy na pinezkach ani statusach. Jako kolor ikony na jasnym tle: accent-text. */
+  --accent-strong: #4bce81; /* Przycisk główny pod kursorem i wciśnięty. */
+  --on-accent: #062d16; /* Tekst i ikony na accent: ciemna zieleń na jasnej (9:1). */
+  --accent-text: #24844c; /* Zieleń jako kolor ikony lub tekstu na jasnym tle (4,7:1 na surface). Wypełnienia: accent. */
+  --status-open: #3666bf; /* Status otwarte: wypełnienie pinezki i kropka w etykiecie statusu. Ciemny niebieski, najciemniejszy z trzech statusów, żeby różnił się od budowy jasnością, nie tylko barwą. Nie zielony: zieleń należy do accent. */
+  --status-build: #cd682d; /* Status w budowie: wypełnienie pinezki i kropka. Pomarańcz siatki budowlanej. Nie jako kolor tekstu na jasnym tle. */
+  --status-plan: #7c8187; /* Status zapowiedziane: obrys pustej pinezki (wnętrze surface) i obrys kropki. Pusta forma = obiektu jeszcze nie ma. */
   --status-shot: var(--ink); /* Sfotografowane: czwarty kolor pinezki, niezależny od statusu. Kolor tuszu, jak wywołany negatyw. */
-  --danger: #a8321f; /* Komunikaty błędów (np. Kod jest nieprawidłowy lub wygasł) i potwierdzenie Cofnij oznaczenie; tekst na surface i ground. */
+  --danger: #bc3841; /* Komunikaty błędów (np. Kod jest nieprawidłowy lub wygasł) i potwierdzenie Cofnij oznaczenie; tekst na surface i ground. */
   --focus: var(--ink); /* Pierścień fokusu: 2 px w kolorze focus po 2 px odstępu w kolorze tła. */
-  --map-land: #ebeae4; /* Styl mapy: ląd. Wyciszony, o pół tonu ciemniejszy od ground, żeby pinezki były pierwszym planem. */
-  --map-water: #d3d9db; /* Styl mapy: woda. */
-  --map-park: #dfe3d7; /* Styl mapy: zieleń i lasy. */
-  --map-building: #e1dfd8; /* Styl mapy: obrysy budynków przy dużym przybliżeniu. */
-  --map-road: #faf9f6; /* Styl mapy: drogi lokalne. */
+  --map-land: #eceef1; /* Styl mapy: ląd. Wyciszony, o pół tonu ciemniejszy od ground, żeby pinezki były pierwszym planem. */
+  --map-water: #d4dce6; /* Styl mapy: woda. */
+  --map-park: #dfeee5; /* Styl mapy: zieleń i lasy. */
+  --map-building: #e3e5e9; /* Styl mapy: obrysy budynków przy dużym przybliżeniu. */
+  --map-road: #ffffff; /* Styl mapy: drogi lokalne. */
   --map-road-major: #ffffff; /* Styl mapy: drogi krajowe, ekspresowe i autostrady. Bez kolorów kategorii dróg. */
-  --map-label: #7f7b72; /* Styl mapy: nazwy miejscowości i dzielnic, bez wersalików. */
-  --shadow-pin: 0 1px 2px rgba(22, 21, 19, 0.35); /* Pinezka na mapie. */
-  --shadow-raised: 0 1px 2px rgba(22, 21, 19, 0.06), 0 4px 12px rgba(22, 21, 19, 0.06); /* Karta w liście pod kursorem, menu. */
-  --shadow-panel: 0 1px 2px rgba(22, 21, 19, 0.08), 0 16px 40px rgba(22, 21, 19, 0.14); /* Panel miejsca, karta od dołu, pasek przystanków nad mapą. */
+  --map-label: #7c8187; /* Styl mapy: nazwy miejscowości i dzielnic, bez wersalików. */
+  --shadow-pin: 0 1px 2px rgba(0, 40, 71, 0.30); /* Pinezka na mapie. */
+  --shadow-raised: 0px 2px 4px -2px #00284714, 0px 0px 2px 0px #0028470f, 0px 8px 16px -2px #0028470a; /* Karta w liście pod kursorem, menu. */
+  --shadow-panel: 0px 16px 32px -4px #0028471f, 0px 0px 16px 0px #00284714; /* Panel miejsca, karta od dołu, pasek przystanków nad mapą. */
 }
 [data-theme="dark"] {
-  --ground: #121211;
-  --surface: #1b1a18;
-  --surface-sunken: #272623;
-  --line: #34322e;
-  --line-strong: #79756c;
-  --ink: #edeae2;
-  --ink-muted: #a7a398;
+  --ground: #151719;
+  --surface: #1c1e20;
+  --surface-sunken: #2a2c2e;
+  --line: #313335;
+  --line-strong: #7c8187;
+  --ink: #f0f1f3;
+  --ink-muted: #9a9fa6;
   --on-ink: var(--ground);
-  --night: #24231f;
-  --night-raised: #302f2a;
-  --on-night: #edeae2;
-  --on-night-muted: #a7a398;
-  --accent: #008351;
-  --accent-strong: #00714a;
-  --on-accent: #ffffff;
-  --status-open: #5b88c6;
-  --status-build: #f2a250;
-  --status-plan: #9daab8;
+  --night: #232527;
+  --night-raised: #313335;
+  --on-night: #f0f1f3;
+  --on-night-muted: #9a9fa6;
+  --accent: #60e198;
+  --accent-strong: #83e7af;
+  --on-accent: #062d16;
+  --accent-text: #5ad38e;
+  --status-open: #72a3fe;
+  --status-build: #f7a06e;
+  --status-plan: #9a9fa6;
   --status-shot: var(--ink);
-  --danger: #f08a73;
+  --danger: #fa757e;
   --focus: var(--ink);
-  --map-land: #181816;
-  --map-water: #20262a;
-  --map-park: #1c211b;
-  --map-building: #1f1e1b;
-  --map-road: #2a2926;
-  --map-road-major: #38362f;
-  --map-label: #8d897f;
+  --map-land: #1a1c1e;
+  --map-water: #1f2a36;
+  --map-park: #18241d;
+  --map-building: #202224;
+  --map-road: #2a2c2e;
+  --map-road-major: #383b3e;
+  --map-label: #8a8f96;
   --shadow-pin: 0 1px 2px rgba(0, 0, 0, 0.6);
   --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.5);
@@ -106,13 +108,13 @@
   --space-6: 24px; /* Odstęp między grupami filtrów. */
   --space-8: 32px; /* Odstęp między sekcjami panelu miejsca. */
   --space-12: 48px; /* Puste stany, odstęp nad ekranem logowania. */
-  --radius-xs: 2px; /* Tabliczka km na trasie, pole wyboru. */
-  --radius-s: 4px; /* Pola tekstowe, ikony typu, miniatury. */
-  --radius-m: 8px; /* Karty miejsc, przyciski, karty Nadchodzących. */
+  --radius-xs: 4px; /* Tabliczka km na trasie, pole wyboru. */
+  --radius-s: 8px; /* Pola tekstowe, ikony typu, miniatury. */
+  --radius-m: 12px; /* Karty miejsc, przyciski, karty Nadchodzących. */
   --radius-l: 20px; /* Panel miejsca na desktopie, górne rogi karty od dołu, pasek przystanków. */
   --radius-pill: 999px; /* Etykiety filtrów, przełącznik Lista/Mapa, przycisk przystanku na karcie. */
   --size-tap: 44px; /* Najmniejszy cel dotyku na telefonie. */
-  --size-button: 48px; /* Wysokość przycisków akcji w panelu i karcie od dołu. */
+  --size-button: 52px; /* Wysokość przycisków akcji w panelu i karcie od dołu. */
   --size-pin: 14px; /* Średnica pinezki na mapie. */
   --size-pin-selected: 22px; /* Średnica pinezki otwartej w panelu. */
   --size-icon: 16px; /* Ikony w liście i etykietach filtrów. */
@@ -125,89 +127,89 @@
   --font-display: "Hubot Sans", "Helvetica Neue", Arial, sans-serif;
   --font-text: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
   --font-data: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
-  --text-display: 800 44px/48px var(--font-display); /* Tylko ekran logowania, puste stany i nagłówek Archiwum. Nie częściej niż raz na ekran. Hubot Sans, szerokość 125. */
-  --text-title-l: 650 30px/35px var(--font-display); /* Nazwa miejsca w panelu miejsca i w karcie od dołu (stan 2). Hubot Sans, szerokość 112. */
-  --text-title-m: 600 24px/30px var(--font-display); /* Nazwa miejsca w karcie od dołu (stan 1), nagłówki sekcji Archiwum. Hubot Sans, szerokość 106. */
-  --text-title-s: 600 18px/23px var(--font-display); /* Nazwa miejsca na karcie w liście i w pasku Nadchodzące. Hubot Sans, szerokość 100. */
-  --text-date-l: 600 28px/28px var(--font-display); /* Dzień i miesiąc otwarcia na kartach Nadchodzących, bez roku. Hubot Sans, szerokość 110, cyfry tabelaryczne. */
-  --text-body-l: 400 17px/26px var(--font-text); /* Notatka w panelu miejsca. */
-  --text-body: 400 15px/22px var(--font-text); /* Tekst podstawowy interfejsu. */
-  --text-body-strong: 700 15px/22px var(--font-text); /* Etykiety pasków, wyróżnienia w tekście. */
-  --text-button: 500 15px/20px var(--font-text); /* Przyciski. */
-  --text-label: 500 13px/18px var(--font-text); /* Zakładki, etykiety filtrów, opcje w panelu filtrów. */
+  --text-display: 500 40px/48px var(--font-display); /* Tylko ekran logowania, puste stany i nagłówek Archiwum. Nie częściej niż raz na ekran. Hubot Sans, szerokość 125. */
+  --text-title-l: 500 32px/40px var(--font-display); /* Nazwa miejsca w panelu miejsca i w karcie od dołu (stan 2). Hubot Sans, szerokość 112. */
+  --text-title-m: 500 24px/32px var(--font-display); /* Nazwa miejsca w karcie od dołu (stan 1), nagłówki sekcji Archiwum. Hubot Sans, szerokość 106. */
+  --text-title-s: 500 18px/24px var(--font-display); /* Nazwa miejsca na karcie w liście i w pasku Nadchodzące. Hubot Sans, szerokość 100. */
+  --text-date-l: 500 28px/32px var(--font-display); /* Dzień i miesiąc otwarcia na kartach Nadchodzących, bez roku. Hubot Sans, szerokość 110, cyfry tabelaryczne. */
+  --text-body-l: 400 18px/28px var(--font-text); /* Notatka w panelu miejsca. */
+  --text-body: 400 16px/24px var(--font-text); /* Tekst podstawowy interfejsu. */
+  --text-body-strong: 600 16px/24px var(--font-text); /* Etykiety pasków, wyróżnienia w tekście. */
+  --text-button: 400 16px/24px var(--font-text); /* Przyciski. */
+  --text-label: 400 14px/20px var(--font-text); /* Zakładki, etykiety filtrów, opcje w panelu filtrów. */
   --text-caption: 400 12px/16px var(--font-text); /* Status i typ na karcie, dopiski. Najmniejszy rozmiar w aplikacji. */
-  --text-data: 400 13px/18px var(--font-data); /* Daty, odległości, liczniki, współrzędne. Mona Sans z cyframi tabelarycznymi (tnum). */
+  --text-data: 400 14px/20px var(--font-data); /* Daty, odległości, liczniki, współrzędne. Mona Sans z cyframi tabelarycznymi (tnum). */
   --text-data-s: 400 12px/16px var(--font-data); /* Licznik wyników, liczby przy zakładkach i opcjach filtrów, km na trasie. */
-  --text-stat: 700 16px/20px var(--font-data); /* Statystyka w nagłówku: wszystkie / sfotografowane (odsetek). */
+  --text-stat: 500 16px/20px var(--font-data); /* Statystyka w nagłówku: wszystkie / sfotografowane (odsetek). */
 }
 .display {
   font-family: var(--font-display);
-  font-size: 44px;
+  font-size: 40px;
   line-height: 48px;
-  font-weight: 800;
-  letter-spacing: -0.88px;
+  font-weight: 500;
+  letter-spacing: -1.12px;
 }
 .title-l {
   font-family: var(--font-display);
-  font-size: 30px;
-  line-height: 35px;
-  font-weight: 650;
-  letter-spacing: -0.45px;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.8px;
 }
 .title-m {
   font-family: var(--font-display);
   font-size: 24px;
-  line-height: 30px;
-  font-weight: 600;
-  letter-spacing: -0.24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.48px;
 }
 .title-s {
   font-family: var(--font-display);
   font-size: 18px;
-  line-height: 23px;
-  font-weight: 600;
-  letter-spacing: 0;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
 }
 .date-l {
   font-family: var(--font-display);
   font-size: 28px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.28px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.56px;
 }
 .body-l {
   font-family: var(--font-text);
-  font-size: 17px;
-  line-height: 26px;
+  font-size: 18px;
+  line-height: 28px;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.24px;
 }
 .body {
   font-family: var(--font-text);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: -0.16px;
 }
 .body-strong {
   font-family: var(--font-text);
-  font-size: 15px;
-  line-height: 22px;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.16px;
 }
 .button {
   font-family: var(--font-text);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .label {
   font-family: var(--font-text);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .caption {
@@ -219,8 +221,8 @@
 }
 .data {
   font-family: var(--font-data);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -235,6 +237,6 @@
   font-family: var(--font-data);
   font-size: 16px;
   line-height: 20px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0;
 }
