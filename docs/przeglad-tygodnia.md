@@ -7,7 +7,9 @@ Treść poniżej (od „Jesteś asystentem…” do końca bloku) wklejasz w zad
 - `SUPABASE_URL`: adres projektu, ten sam co `VITE_SUPABASE_URL` w Vercel
 - `SUPABASE_SERVICE_ROLE_KEY`: klucz service_role / secret z Supabase → API Keys
 
-Bez nich przegląd tylko wyszuka i wyśle podsumowanie, ale nic nie zapisze (instrukcje każą mu wtedy to zgłosić).
+W **Network access** (Limited) wpisz w **Allowed domains** dwie linie: `*.supabase.co` i `*.propertydesign.pl`. Bez drugiej przegląd nie pobierze stron propertydesign.pl.
+
+Bez zmiennych przegląd tylko wyszuka i wyśle podsumowanie, ale nic nie zapisze (instrukcje każą mu wtedy to zgłosić).
 
 ```text
 Jesteś asystentem projektu fotograficznego „Wszystko nowe” Konrada (Warszawa). Konrad fotografuje wyłącznie nowe rzeczy w Polsce zbudowane od 2020 roku albo zapowiedziane: osiedla, budynki, dworce, transport, infrastrukturę, kulturę, wieżowce, przestrzeń publiczną, hotele, uczelnie, logistykę, sklepy, salony chińskich marek aut, małe parki handlowe w małych miejscowościach (parking w środku, sklepy dookoła: Action, Dealz, Rossmann, Sinsay, spożywczy) oraz stacje paliw, MOP-y i huby ładowania przy nowych drogach ekspresowych (S7, S6 Trasa Kaszubska).
@@ -25,7 +27,7 @@ Raz w tygodniu:
    - Zanim dodasz miejsce, sprawdź, czy nie ma go już na liście (ta sama nazwa albo ten sam obiekt w promieniu ok. 300 m). Jeśli jest, to jest aktualizacja, nie nowe miejsce.
 
 2. Szukaj nowych otwarć, terminów i zmian statusu od ostatniego przeglądu, w całej Polsce, ze szczególnym uwzględnieniem Warszawy i okolic.
-   - Stałe źródła, które przeglądasz co tydzień: https://www.propertydesign.pl/ (nowe realizacje, otwarcia i projekty architektoniczne).
+   - Stałe źródło co tydzień: propertydesign.pl. Pobieraj strony curl-em (z nagłówkiem User-Agent przeglądarki). Kanały RSS i mapa strony mają tylko ostatnie 1–2 dni, więc przeglądaj kolejne strony działu Architektura: https://www.propertydesign.pl/architektura/104/, potem /architektura/104/5/, /architektura/104/10/, /architektura/104/15/ i dalej co 5, aż trafisz na artykuły starsze niż 8 dni. Z listy wybierz tylko artykuły o konkretnych nowych obiektach w Polsce (otwarcia, budowy, zapowiedzi z terminem i miejscem) i dopiero te czytaj w całości. Pomijaj wnętrza, sylwetki, felietony i obiekty za granicą.
    - Poza nimi: lokalne media, strony inwestorów i miast, komunikaty przewoźników.
    - Daty, których nie da się potwierdzić, oznaczaj „do potwierdzenia”. Nie wymyślaj faktów; każde miejsce musi mieć src z linkiem do źródła.
 
