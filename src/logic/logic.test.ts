@@ -249,7 +249,7 @@ describe("wyszukiwarka", () => {
     const shot = place({ name: "Dino Łomża", shot: true });
     const [sug] = searchSuggestions([shot], "dino lomza", "todo");
     expect(sug.otherTab).toBe("shot");
-    expect(OTHER_TAB_HINT[sug.otherTab!]).toBe("w Sfotografowanych");
+    expect(OTHER_TAB_HINT[sug.otherTab!]).toBe("w Zrobionych");
     expect(reducer(initialState(null), { type: "pickSuggestion", place: shot }).tab).toBe("shot");
   });
 

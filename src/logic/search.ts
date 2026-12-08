@@ -12,8 +12,8 @@ export type Suggestion = {
 };
 
 export const OTHER_TAB_HINT: Record<Exclude<Tab, "all">, string> = {
-  todo: "w Do zrobienia",
-  shot: "w Sfotografowanych",
+  todo: "w Planowanych",
+  shot: "w Zrobionych",
 };
 
 export const NOTHING_FOUND = "Nic nie znaleziono";

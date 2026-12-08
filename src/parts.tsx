@@ -124,7 +124,7 @@ export function Search(props: {
   );
 }
 
-// ---------- przełącznik Do zrobienia / Zrobione / Wszystkie i etykiety ----------
+// ---------- przełącznik Planowane / Zrobione / Wszystkie i etykiety ----------
 
 export function Tabs({ tab, counts, onTab }: { tab: Tab; counts: Record<Tab, number>; onTab: (t: Tab) => void }) {
   return (
@@ -342,7 +342,7 @@ export function PlaceSheet(props: {
                 ) : (
                   <div className="confirm">
                     <strong>Cofnąć oznaczenie?</strong>
-                    <p>Miejsce wróci do zakładki Do zrobienia. Sesje i zdjęcia zostaną w Archiwum.</p>
+                    <p>Miejsce wróci do zakładki Planowane. Sesje i zdjęcia zostaną w Archiwum.</p>
                     <div className="row">
                       <button className="wn-btn secondary" onClick={() => setMenu("closed")}>Anuluj</button>
                       <button className="wn-btn danger" onClick={() => { setMenu("closed"); props.onUnmark(); }}>Cofnij</button>
