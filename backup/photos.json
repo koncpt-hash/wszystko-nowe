@@ -1,1 +1,82 @@
-[]
+[
+ {
+  "id": "0fc62025-eca4-413b-80f4-8b28deceefec",
+  "session_id": "75caac74-5f25-4c55-a86e-af538ee51e75",
+  "path": "hotel-golebiewski-pobierowo/75caac74-5f25-4c55-a86e-af538ee51e75/001-_DSF1157.jpg",
+  "width": 2048,
+  "height": 1536,
+  "created_at": "2026-12-04T18:05:25.082486+00:00"
+ },
+ {
+  "id": "4e41e4d9-f8c9-45b9-b80c-8c4a585cc25d",
+  "session_id": "75caac74-5f25-4c55-a86e-af538ee51e75",
+  "path": "hotel-golebiewski-pobierowo/75caac74-5f25-4c55-a86e-af538ee51e75/002-_DSF1165.jpg",
+  "width": 2048,
+  "height": 1536,
+  "created_at": "2026-12-04T18:05:25.944103+00:00"
+ },
+ {
+  "id": "3e6086e3-e61d-4010-a6bb-199420c30159",
+  "session_id": "d7aec44f-02e6-420d-8bb6-28405036e4e0",
+  "path": "hotel-linea-mare-pobierowo/d7aec44f-02e6-420d-8bb6-28405036e4e0/001-_DSF1216.jpg",
+  "width": 2048,
+  "height": 1536,
+  "created_at": "2026-12-04T18:07:26.384522+00:00"
+ },
+ {
+  "id": "46733584-c721-45a4-a463-2d368943ba02",
+  "session_id": "75caac74-5f25-4c55-a86e-af538ee51e75",
+  "path": "hotel-golebiewski-pobierowo/75caac74-5f25-4c55-a86e-af538ee51e75/mxafts23-001-image.jpg",
+  "width": 1920,
+  "height": 2560,
+  "created_at": "2026-12-05T13:18:14.734393+00:00"
+ },
+ {
+  "id": "40a13159-ab44-46ae-ae91-b784d9a73079",
+  "session_id": "159ca09b-c046-4046-af19-771cef40d391",
+  "path": "aldi-orzechowa-37/159ca09b-c046-4046-af19-771cef40d391/mxaj75oa-001-_DSF0639.jpg",
+  "width": 2048,
+  "height": 1536,
+  "created_at": "2026-12-05T14:52:16.957142+00:00"
+ },
+ {
+  "id": "faab722e-b3a8-4be9-8a9f-f291d5ee8c21",
+  "session_id": "21d007aa-ebb1-4ecd-899b-e7cdec6d893b",
+  "path": "sport-warsaw-west-tennis-club/21d007aa-ebb1-4ecd-899b-e7cdec6d893b/mxaj9vm4-001-_DSF1665.jpg",
+  "width": 1536,
+  "height": 2048,
+  "created_at": "2026-12-05T14:54:23.539132+00:00"
+ },
+ {
+  "id": "19c22ed0-991f-4f0b-b28e-55f7488989c1",
+  "session_id": "c1e359a0-cd4e-4887-bd87-6625b0f36a8f",
+  "path": "park-swiderek-otwock/c1e359a0-cd4e-4887-bd87-6625b0f36a8f/mxbw7kmx-001-_DSF1804.jpg",
+  "width": 2048,
+  "height": 1536,
+  "created_at": "2026-12-06T13:44:19.541091+00:00"
+ },
+ {
+  "id": "91635aa7-a03d-466f-8dc4-417d2bb7c865",
+  "session_id": "6df3af4f-0214-468c-ae86-cae4fe685276",
+  "path": "osiedle-modern-mokotow/6df3af4f-0214-468c-ae86-cae4fe685276/mxbwl7zz-001-_DSF1444-2.jpg",
+  "width": 2048,
+  "height": 1536,
+  "created_at": "2026-12-06T13:54:57.258981+00:00"
+ },
+ {
+  "id": "ba900dad-2e26-4b57-b2e7-59a27962f10a",
+  "session_id": "bf67dd56-c0c8-4b3e-b39c-be36bb4058bc",
+  "path": "uw-wydzial-psychologii-ochota/bf67dd56-c0c8-4b3e-b39c-be36bb4058bc/mxbwzm79-001-_DSF0744.jpg",
+  "width": 2048,
+  "height": 1536,
+  "created_at": "2026-12-06T14:06:07.643126+00:00"
+ },
+ {
+  "id": "16b2428a-2564-443f-a11e-e2dd311e090a",
+  "session_id": "3c41e56c-7865-4010-9679-84f981a40620",
+  "path": "pustostan-51-908-21-599/3c41e56c-7865-4010-9679-84f981a40620/mxcctogd-001-_DSF0122.jpg",
+  "width": 2048,
+  "height": 1536,
+  "created_at": "2026-12-06T21:29:22.867075+00:00"
+ }
+]

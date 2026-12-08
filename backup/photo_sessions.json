@@ -1,1 +1,92 @@
-[]
+[
+ {
+  "id": "d7aec44f-02e6-420d-8bb6-28405036e4e0",
+  "place_id": "hotel-linea-mare-pobierowo",
+  "shot_on": "2026-11-09",
+  "note": null,
+  "created_at": "2026-12-04T18:07:25.454104+00:00",
+  "cover_photo_id": null,
+  "position": 1
+ },
+ {
+  "id": "75caac74-5f25-4c55-a86e-af538ee51e75",
+  "place_id": "hotel-golebiewski-pobierowo",
+  "shot_on": "2026-11-09",
+  "note": null,
+  "created_at": "2026-12-04T18:05:24.205983+00:00",
+  "cover_photo_id": null,
+  "position": 3
+ },
+ {
+  "id": "159ca09b-c046-4046-af19-771cef40d391",
+  "place_id": "aldi-orzechowa-37",
+  "shot_on": "2026-10-07",
+  "note": null,
+  "created_at": "2026-12-05T14:52:15.716744+00:00",
+  "cover_photo_id": null,
+  "position": null
+ },
+ {
+  "id": "21d007aa-ebb1-4ecd-899b-e7cdec6d893b",
+  "place_id": "sport-warsaw-west-tennis-club",
+  "shot_on": "2026-12-05",
+  "note": null,
+  "created_at": "2026-12-05T14:54:22.691005+00:00",
+  "cover_photo_id": null,
+  "position": null
+ },
+ {
+  "id": "c1e359a0-cd4e-4887-bd87-6625b0f36a8f",
+  "place_id": "park-swiderek-otwock",
+  "shot_on": "2026-12-06",
+  "note": null,
+  "created_at": "2026-12-06T13:44:16.060655+00:00",
+  "cover_photo_id": null,
+  "position": null
+ },
+ {
+  "id": "6df3af4f-0214-468c-ae86-cae4fe685276",
+  "place_id": "osiedle-modern-mokotow",
+  "shot_on": "2026-11-15",
+  "note": null,
+  "created_at": "2026-12-06T13:52:57.629614+00:00",
+  "cover_photo_id": null,
+  "position": null
+ },
+ {
+  "id": "bf67dd56-c0c8-4b3e-b39c-be36bb4058bc",
+  "place_id": "uw-wydzial-psychologii-ochota",
+  "shot_on": "2026-10-24",
+  "note": null,
+  "created_at": "2026-12-06T09:46:33.510504+00:00",
+  "cover_photo_id": null,
+  "position": null
+ },
+ {
+  "id": "d142b890-ae97-4229-ae8e-c83611f14af1",
+  "place_id": "osiedle-mokopolis",
+  "shot_on": "2026-12-06",
+  "note": null,
+  "created_at": "2026-12-06T14:07:27.061163+00:00",
+  "cover_photo_id": null,
+  "position": null
+ },
+ {
+  "id": "f7244f1f-e95f-4685-a738-64b247a8ca51",
+  "place_id": "zabka-cl-malopole",
+  "shot_on": "2026-10-24",
+  "note": null,
+  "created_at": "2026-12-06T14:17:02.317448+00:00",
+  "cover_photo_id": null,
+  "position": null
+ },
+ {
+  "id": "3c41e56c-7865-4010-9679-84f981a40620",
+  "place_id": "pustostan-51-908-21-599",
+  "shot_on": "2026-09-05",
+  "note": null,
+  "created_at": "2026-12-06T21:29:21.436589+00:00",
+  "cover_photo_id": null,
+  "position": null
+ }
+]
