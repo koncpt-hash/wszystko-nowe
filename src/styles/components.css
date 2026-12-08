@@ -150,17 +150,18 @@
 .wn-suggest mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--status-build); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 /* ---------- przełącznik segmentowy (Lista / Mapa, zakres listy, status) ---------- */
-.wn-seg { display: inline-flex; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.wn-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--surface-sunken); } /* od 8.12.2026: jak trezor.io, zaokrąglony prostokąt zamiast pigułki */
 .wn-seg button {
-  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px;
-  border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px;
+  border: 0; border-radius: 10px; background: none; cursor: pointer;
   font: 500 14px/20px var(--font-text); color: var(--ink-muted);
 }
 .wn-seg button:hover { color: var(--ink); }
-.wn-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-raised); }
+.wn-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0px 2px 4px -2px #00284714, 0px 0px 2px 0px #0028470f; }
 /* Na całą szerokość (Do zrobienia / Zrobione / Wszystkie): segmenty równej szerokości (od 7.12.2026). */
 .wn-seg.fill { display: flex; }
-.wn-seg.fill button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 4px; white-space: nowrap; }
+.wn-seg.fill button { flex: 1 1 0; min-width: 0; justify-content: center; gap: 4px; padding: 0 4px; white-space: nowrap; }
+@media (max-width: 400px) { .wn-seg.fill button { font-size: 13px; } } /* pogrubiony aktywny segment mieści się też na wąskich telefonach */
 .wn-seg .n { font: 600 12px/16px var(--font-data); color: var(--ink); } /* od 7.12.2026: 600 i ink zamiast ink-muted, także w nieaktywnych segmentach */
 
 /* ---------- etykiety aktywnych filtrów ---------- */
