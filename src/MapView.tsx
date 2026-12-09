@@ -146,10 +146,15 @@ export default function MapView(props: Props) {
     });
 
     m.on("contextmenu", (e) => { latest.current.onAddAt?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }); });
+    // Pierwsze kliknięcie w pinezkę otwiera kartę miejsca, drugie (w już wybraną) robi przelot z bliska w 3D,
+    // jak „Pokaż na mapie” (od 9.12.2026). Szybkie podwójne kliknięcie daje to samo, bez zwykłego przybliżenia mapy.
     m.on("click", "pin", (e) => {
       const id = e.features?.[0]?.properties?.id as string | undefined;
-      if (id) latest.current.onSelect(id);
+      if (!id) return;
+      if (id === latest.current.selectedId) { const p = latest.current.places.find((x) => x.id === id); if (p) diveTo(m, p); return; }
+      latest.current.onSelect(id);
     });
+    m.on("dblclick", "pin", (e) => { e.preventDefault(); });
     m.on("click", "cluster", async (e) => {
       const f = e.features?.[0];
       if (!f) return;
@@ -262,6 +267,13 @@ export default function MapView(props: Props) {
     return () => { m.off("resize", onResize); };
   }, []);
 
+  /** Przelot łukiem z bliska (zoom 16, pochylenie 3D) z uwzględnieniem panelu miejsca. */
+  function diveTo(m: MlMap, p: Place) {
+    const { right, bottom } = latest.current.inset;
+    const zoom = Math.max(m.getZoom(), 16);
+    m.flyTo({ center: [p.lng, p.lat], zoom, pitch: pitchForZoom(zoom), curve: 1.6, speed: 1.1, maxDuration: 2600, essential: false, padding: { top: 0, left: 0, right, bottom } });
+  }
+
   // Celebracja oznaczenia: dwa rozchodzące się pierścienie wokół pinezki (2 × 900 ms), bez animacji przy ograniczeniu ruchu.
   useEffect(() => {
     const m = map.current;
@@ -294,11 +306,10 @@ export default function MapView(props: Props) {
     const cv = m.getCanvas();
     const w = cv.clientWidth - right, h = cv.clientHeight - bottom;
     const visible = pt.x > 24 && pt.y > 24 && pt.x < w - 24 && pt.y < h - 24;
-    const close = props.focus.close;
-    // Przelot łukiem (od 9.12.2026): kamera oddala się, przesuwa i nurkuje do miejsca.
-    // „Pokaż na mapie” (close) leci z bliska, na zoom 16 z pochyleniem 3D; zwykłe otwarcie z listy tylko wtedy, gdy miejsca nie widać.
-    if (!visible || m.getZoom() < 8 || (close && m.getZoom() < 16)) {
-      const zoom = close ? Math.max(m.getZoom(), 16) : Math.max(m.getZoom(), 11);
+    // Przelot łukiem (od 9.12.2026): „Pokaż na mapie” (close) leci z bliska w 3D; zwykłe otwarcie z listy tylko wtedy, gdy miejsca nie widać.
+    if (props.focus.close) diveTo(m, p);
+    else if (!visible || m.getZoom() < 8) {
+      const zoom = Math.max(m.getZoom(), 11);
       m.flyTo({ center: [p.lng, p.lat], zoom, pitch: pitchForZoom(zoom), curve: 1.6, speed: 1.1, maxDuration: 2600, essential: false, padding: { top: 0, left: 0, right, bottom } });
     }
   }, [props.focus?.n]);
