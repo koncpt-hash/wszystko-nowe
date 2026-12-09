@@ -96,9 +96,12 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
   padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top));
   background: var(--ground);
 }
+/* od 9.12.2026: stały pasek z pełnym tłem przy górnej krawędzi. Safari 26 na iOS przedłuża jego kolor
+   pod pasek statusu, zamiast rozmywać przewijaną treść gradientem. */
+.wn-app.phone::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 7; height: max(env(safe-area-inset-top), 2px); background: var(--ground); pointer-events: none; }
 .phone-search { padding: var(--space-3) var(--space-4) 0; }
 .phone .wn-band { margin: var(--space-3) var(--space-4) 0; border-radius: var(--radius-m); }
-.control { position: sticky; top: 0; z-index: 4; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); background: var(--ground); border-bottom: 1px solid var(--line); }
+.control { position: sticky; top: env(safe-area-inset-top); z-index: 4; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); background: var(--ground); border-bottom: 1px solid var(--line); }
 .chiprow { overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-4)); padding: 2px var(--space-4); }
 .chiprow { display: flex; align-items: center; gap: var(--space-2); }
 .chiprow .wn-filters-btn { flex: none; }
