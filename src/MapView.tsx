@@ -32,6 +32,14 @@ export type AddressTarget = { lng: number; lat: number; bbox: [number, number, n
 
 const POLAND: LngLatBoundsLike = [[14.07, 49.0], [24.15, 54.9]];
 
+/** Pochylenie mapy zależne od przybliżenia (od 9.12.2026): płasko do zoomu 14, potem łagodnie do 50° przy zoomie 16,
+ *  żeby budynki w 3D było widać jako bryły. Przy oddaleniu mapa sama wraca do widoku z góry. */
+export function pitchForZoom(z: number): number {
+  if (z <= 14) return 0;
+  if (z >= 16) return 50;
+  return Math.round(((z - 14) / 2) * 50);
+}
+
 type Props = {
   /** Mapa na pełnym ekranie (od 7.12.2026): stan i przełączanie należą do Atlasu. */
   full?: boolean;
@@ -42,7 +50,9 @@ type Props = {
   hoveredId: string | null;
   here: LatLng | null;
   /** Zmiana `focus.n` przesuwa mapę na miejsce (np. z paska Nadchodzące). */
-  focus: { id: string; n: number } | null;
+  focus: { id: string; n: number; close?: boolean } | null;
+  /** Zmiana `pulse.n` puszcza pierścień wokół pinezki (miejsce właśnie oznaczone jako sfotografowane). */
+  pulse?: { id: string; n: number } | null;
   /** Adres z wyszukiwarki: zmiana `target.n` przesuwa mapę i stawia znacznik (KA-S3). */
   target: AddressTarget | null;
   onSelect: (id: string) => void;
@@ -128,6 +138,12 @@ export default function MapView(props: Props) {
     m.on("styleimagemissing", addImages);
     m.on("load", () => { addImages(); applyFilters(m); applyRoute(m); });
     m.on("style.load", () => { addImages(); applyFilters(m); applyRoute(m); });
+
+    // Po każdym ruchu (zoom kółkiem, szczypanie, przelot) mapa dochyla się do kąta pasującego do przybliżenia.
+    m.on("moveend", () => {
+      const want = pitchForZoom(m.getZoom());
+      if (Math.abs(m.getPitch() - want) > 1) m.easeTo({ pitch: want, duration: 600 });
+    });
 
     m.on("contextmenu", (e) => { latest.current.onAddAt?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }); });
     m.on("click", "pin", (e) => {
@@ -246,6 +262,27 @@ export default function MapView(props: Props) {
     return () => { m.off("resize", onResize); };
   }, []);
 
+  // Celebracja oznaczenia: dwa rozchodzące się pierścienie wokół pinezki (2 × 900 ms), bez animacji przy ograniczeniu ruchu.
+  useEffect(() => {
+    const m = map.current;
+    const pulse = props.pulse;
+    if (!m || !pulse || !m.getLayer("pulse")) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    m.setFilter("pulse", ["==", ["get", "id"], pulse.id]);
+    const t0 = performance.now(), dur = 900, rounds = 2;
+    let raf = 0;
+    const tick = (now: number) => {
+      const e = (now - t0) / dur;
+      if (e >= rounds) { m.setPaintProperty("pulse", "circle-stroke-opacity", 0); m.setFilter("pulse", ["==", ["get", "id"], ""]); return; }
+      const t = e % 1, eased = 1 - Math.pow(1 - t, 3);
+      m.setPaintProperty("pulse", "circle-radius", 8 + 30 * eased);
+      m.setPaintProperty("pulse", "circle-stroke-opacity", 0.9 * (1 - t));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [props.pulse?.n]);
+
   // Przesunięcie na wybrane miejsce, gdy jest poza widokiem (KA-W4).
   useEffect(() => {
     const m = map.current;
@@ -257,8 +294,12 @@ export default function MapView(props: Props) {
     const cv = m.getCanvas();
     const w = cv.clientWidth - right, h = cv.clientHeight - bottom;
     const visible = pt.x > 24 && pt.y > 24 && pt.x < w - 24 && pt.y < h - 24;
-    if (!visible || m.getZoom() < 8) {
-      m.flyTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 11), duration: 700, padding: { top: 0, left: 0, right, bottom } });
+    const close = props.focus.close;
+    // Przelot łukiem (od 9.12.2026): kamera oddala się, przesuwa i nurkuje do miejsca.
+    // „Pokaż na mapie” (close) leci z bliska, na zoom 16 z pochyleniem 3D; zwykłe otwarcie z listy tylko wtedy, gdy miejsca nie widać.
+    if (!visible || m.getZoom() < 8 || (close && m.getZoom() < 16)) {
+      const zoom = close ? Math.max(m.getZoom(), 16) : Math.max(m.getZoom(), 11);
+      m.flyTo({ center: [p.lng, p.lat], zoom, pitch: pitchForZoom(zoom), curve: 1.6, speed: 1.1, maxDuration: 2600, essential: false, padding: { top: 0, left: 0, right, bottom } });
     }
   }, [props.focus?.n]);
 

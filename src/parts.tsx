@@ -58,17 +58,17 @@ function useCountUp(target: number, duration = 1400, delay = 250): number {
   return Math.round(value);
 }
 
-export function Header(props: { progress: { total: number; shot: number; pct: number }; onMenu: () => void; onSearch?: () => void; compact: boolean }) {
+export function Header(props: { progress: { total: number; shot: number; pct: number }; celebrate?: number; onMenu: () => void; onSearch?: () => void; compact: boolean }) {
   const { total, shot, pct } = props.progress;
   const label = `Sfotografowane: ${shot} z ${total} (${pct}%)`;
   const shownPct = useCountUp(pct);
   return (
-    <header className="wn-header" style={{ "--progress": `${pct}%` } as CSSProperties}>
+    <header className={`wn-header${props.celebrate ? " celebrate" : ""}`} data-celebrate={props.celebrate} style={{ "--progress": `${pct}%` } as CSSProperties}>
       <Logo height={props.compact ? 29 : 26} />
       <span className="spacer" />
       {/* od 9.12.2026: odsetek na zielono, obok sfotografowane/wszystkie; dolna krawędź nagłówka to pasek postępu */}
       <span className="wn-stat" title="odsetek sfotografowanych, sfotografowane/wszystkie" aria-label={label}>
-        <b className="pct">{shownPct}%</b> {shot}/{total}
+        <b className="pct" key={props.celebrate ?? 0}>{shownPct}%</b> {shot}/{total}
       </span>
       <span className="wn-progress" role="progressbar" aria-label="Postęp projektu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} />
       {props.compact && props.onSearch && (

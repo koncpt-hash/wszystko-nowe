@@ -134,7 +134,7 @@ export default function Atlas() {
     controlObs.current = ro;
   }, []);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
+  const [focus, setFocus] = useState<{ id: string; n: number; close?: boolean } | null>(null);
   const [phoneSearch, setPhoneSearch] = useState(false);
   const [target, setTarget] = useState<AddressTarget | null>(null); // adres z wyszukiwarki (KA-S3)
   const [draft, setDraft] = useState<Filters | null>(null); // warstwa filtrów na telefonie
@@ -161,6 +161,27 @@ export default function Atlas() {
   }, [viewKey]);
 
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(t); }, [notice]);
+
+  // Celebracja oznaczenia (od 9.12.2026): gdy przybywa sfotografowanych, pinezka pulsuje, licznik w nagłówku podskakuje,
+  // pasek postępu miga, a przy przekroczeniu kolejnej dziesiątki procent pojawia się komunikat „20% projektu za tobą”.
+  const [celebrate, setCelebrate] = useState<{ id: string; n: number } | null>(null);
+  const [celebrateOn, setCelebrateOn] = useState(0);
+  const shotRef = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!places?.length) return;
+    const now = new Set(places.filter((p) => p.shot).map((p) => p.id));
+    const before = shotRef.current;
+    shotRef.current = now;
+    if (!before) return;
+    const added = [...now].find((id) => !before.has(id));
+    if (!added) return;
+    setCelebrate((c) => ({ id: added, n: (c?.n ?? 0) + 1 }));
+    setCelebrateOn((n) => n + 1);
+    const pctBefore = Math.floor((before.size / places.length) * 10);
+    const pctNow = Math.floor((now.size / places.length) * 10);
+    if (pctNow > pctBefore) setNotice(`${pctNow * 10}% projektu za tobą`);
+  }, [places]);
+  useEffect(() => { if (!celebrateOn) return; const t = setTimeout(() => setCelebrateOn(0), 1600); return () => clearTimeout(t); }, [celebrateOn]);
   useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 8000); return () => clearTimeout(t); }, [undo]);
 
   const here = located.position;
@@ -203,7 +224,7 @@ export default function Atlas() {
   };
   const showOnMap = (p: Place) => {
     if (phone) { setPhoneView("map"); setSheetState("half"); }
-    setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1 }));
+    setFocus((f) => ({ id: p.id, n: (f?.n ?? 0) + 1, close: true })); // „Pokaż na mapie”: przelot z bliska, w 3D
   };
   const onUnmark = async (id: string) => { const msg = await unmarkShot(id); if (msg) setNotice(msg); };
   // Usunięcie: karta się zamyka, przez 8 s można cofnąć z komunikatu (SPEC: Usuwanie miejsc).
@@ -283,7 +304,7 @@ export default function Atlas() {
   const mapArea = (
     <div className="mapzone">
       <MapView full={mapFull} onFull={() => setMapFull((v) => !v)} places={onMap} onAddAt={(at) => setForm({ mode: "add", at })} fit={{ n: fitN, places: visible }} stopOrder={stopOrder} selectedId={selectedId} hoveredId={hoveredId} here={here}
-        focus={focus} target={target} route={activeRoute ? { id: activeRoute.id, line: activeLine, radiusKm: radius } : null} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
+        focus={focus} pulse={celebrate} target={target} route={activeRoute ? { id: activeRoute.id, line: activeLine, radiusKm: radius } : null} inset={{ right: !phone && selected ? 440 : 0, bottom: phone && selected ? Math.round(window.innerHeight * 0.55) : 0 }} onSelect={(id) => { const p = places.find((x) => x.id === id); if (p) { setSelectedId(id); setSheetState("half"); } }} />
     </div>
   );
 
@@ -425,7 +446,7 @@ export default function Atlas() {
   if (phone) {
     return (
       <div className={`wn-app phone${phoneView === "map" ? " mapview" : ""}${mapFull && phoneView === "map" ? " mapfull" : ""}`} style={{ "--control-h": `${controlH}px` } as React.CSSProperties}>
-        <Header progress={headerProgress(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
+        <Header progress={headerProgress(places)} celebrate={celebrateOn || undefined} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
         <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} proposals={proposals.length} onProposals={() => setProposalsOpen(true)} />
@@ -478,7 +499,7 @@ export default function Atlas() {
   // ---------------- desktop ----------------
   return (
     <div className={`wn-app desk${mapFull ? " mapfull" : ""}`}>
-      <Header progress={headerProgress(places)} compact={false} onMenu={() => setMenuOpen((o) => !o)} />
+      <Header progress={headerProgress(places)} celebrate={celebrateOn || undefined} compact={false} onMenu={() => setMenuOpen((o) => !o)} />
       {menuPop}
       <div className="cols">
         <aside className="col-filters" aria-label="Filtry">

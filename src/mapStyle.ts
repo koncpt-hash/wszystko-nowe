@@ -78,6 +78,15 @@ export function buildStyle(data: FeatureCollection<Point, PinProps>): StyleSpeci
         paint: { "line-color": c.line, "line-opacity": 0.35, "line-width": 1, "line-dasharray": [3, 3] } },
       { id: "border", type: "line", source: "base", "source-layer": "boundary", filter: ["<=", ["get", "admin_level"], 4],
         paint: { "line-color": c.line, "line-opacity": ["match", ["get", "admin_level"], 2, 0.6, 0.3], "line-width": 1, "line-dasharray": [4, 2] } },
+      // Budynki w 3D (od 9.12.2026): od zoomu 15 wyrastają z płaskich obrysów do swojej wysokości (render_height z OpenMapTiles).
+      { id: "building-3d", type: "fill-extrusion", source: "base", "source-layer": "building", minzoom: 15,
+        paint: {
+          "fill-extrusion-color": c.building,
+          "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 15, 0, 16, ["coalesce", ["get", "render_height"], 8]],
+          "fill-extrusion-base": ["interpolate", ["linear"], ["zoom"], 15, 0, 16, ["coalesce", ["get", "render_min_height"], 0]],
+          "fill-extrusion-opacity": 0.85,
+          "fill-extrusion-vertical-gradient": true,
+        } },
       { id: "place-label", type: "symbol", source: "base", "source-layer": "place",
         filter: ["in", ["get", "class"], ["literal", ["city", "town", "village", "suburb"]]],
         layout: {
@@ -105,6 +114,9 @@ export function buildStyle(data: FeatureCollection<Point, PinProps>): StyleSpeci
       { id: "cluster-count", type: "symbol", source: "places", filter: ["has", "point_count"],
         layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": FONT, "text-size": 12, "text-allow-overlap": true },
         paint: { "text-color": c.onInk } },
+      // Celebracja oznaczenia (od 9.12.2026): rozchodzący się pierścień w kolorze sfotografowanych; promień i krycie animuje MapView.
+      { id: "pulse", type: "circle", source: "places", filter: ["==", ["get", "id"], ""],
+        paint: { "circle-radius": 8, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": c.shot, "circle-stroke-width": 3, "circle-stroke-opacity": 0 } },
       { id: "hover", type: "circle", source: "places", filter: ["==", ["get", "id"], ""],
         paint: { "circle-radius": 14.4, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": c.ink, "circle-stroke-width": 1.5 } },
       { id: "approx", type: "symbol", source: "places", filter: ["all", ["!", ["has", "point_count"]], ["get", "approx"]],
