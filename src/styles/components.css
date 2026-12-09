@@ -179,6 +179,7 @@
 }
 .wn-chip button::before { content: ""; position: absolute; inset: -10px; } /* cel dotyku 44 px */
 .wn-chip button:hover { background: var(--control-fill-hover); color: var(--ink); }
+@media (pointer: coarse) { .wn-chip { height: 40px; padding: 0 4px 0 14px; } .wn-chip button { width: 32px; height: 32px; } .wn-chip button::before { inset: -6px; } } /* od 9.12.2026: palec: równo z przyciskiem Filtry (40 px), większy krzyżyk */
 .wn-chips.on-map .wn-chip { background: var(--surface); box-shadow: var(--shadow-raised); }
 .wn-count { font: 500 12px/16px var(--font-data); color: var(--ink-muted); white-space: nowrap; }
 .wn-filters-btn {
