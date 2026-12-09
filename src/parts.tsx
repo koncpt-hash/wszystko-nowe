@@ -31,16 +31,44 @@ export function distanceText(place: Place, here: LatLng | null): string | null {
 
 // ---------- nagłówek ----------
 
+/** Liczba „dojeżdża” do wartości tym samym ruchem co pasek postępu (ease-out expo ≈ cubic-bezier(.16,1,.3,1), 1,4 s po 0,25 s). */
+function useCountUp(target: number, duration = 1400, delay = 250): number {
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [value, setValue] = useState(reduce ? target : 0);
+  const from = useRef(reduce ? target : 0);
+  const first = useRef(true);
+  useEffect(() => {
+    if (reduce) { setValue(target); return; }
+    const start0 = from.current;
+    const wait = first.current ? delay : 0;
+    first.current = false;
+    let raf = 0;
+    const t0 = performance.now() + wait;
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - t0) / duration));
+      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      const v = start0 + (target - start0) * eased;
+      from.current = v;
+      setValue(v);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration, delay, reduce]);
+  return Math.round(value);
+}
+
 export function Header(props: { progress: { total: number; shot: number; pct: number }; onMenu: () => void; onSearch?: () => void; compact: boolean }) {
   const { total, shot, pct } = props.progress;
   const label = `Sfotografowane: ${shot} z ${total} (${pct}%)`;
+  const shownPct = useCountUp(pct);
   return (
     <header className="wn-header" style={{ "--progress": `${pct}%` } as CSSProperties}>
       <Logo height={props.compact ? 29 : 26} />
       <span className="spacer" />
       {/* od 9.12.2026: odsetek na zielono, obok sfotografowane/wszystkie; dolna krawędź nagłówka to pasek postępu */}
       <span className="wn-stat" title="odsetek sfotografowanych, sfotografowane/wszystkie" aria-label={label}>
-        <b className="pct">{pct}%</b> {shot}/{total}
+        <b className="pct">{shownPct}%</b> {shot}/{total}
       </span>
       <span className="wn-progress" role="progressbar" aria-label="Postęp projektu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} />
       {props.compact && props.onSearch && (
