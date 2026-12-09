@@ -214,7 +214,6 @@ export function PlaceCard(props: {
       {props.routePos ? (
         <div className="foot route">
           <span className="onroute"><KmSign km={props.routePos.km} /><span>{offRouteText(props.routePos.offKm)}</span></span>
-          <span>{place.shot && props.lastSession ? `sesja ${props.lastSession}` : place.date}</span>
         </div>
       ) : (
         <div className="foot">
