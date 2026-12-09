@@ -1,6 +1,6 @@
 # Wszystko nowe — specyfikacja interfejsu
 
-Kopia dokumentu z 30.11.2026. Wersja robocza, edytowana na bieżąco: https://claude.ai/artifact/TVT2Mr7CVtei9DCx17Sv3F. Przy rozbieżnościach obowiązuje nowsza wersja; po zmianach w dokumencie trzeba odświeżyć ten plik.
+Wersja z 9.12.2026: opisuje aplikację w obecnym kształcie (wszystko-nowe.vercel.app). Wcześniejsze wersje: Claude Docs (robocza od 28.11.2026) i docs/SPEC.md w repozytorium.
 
 ## Cel i zakres
 
@@ -9,9 +9,10 @@ Aplikacja to osobisty atlas projektu fotograficznego „Wszystko nowe”: mapa n
 - **Adres:** wszystko-nowe.vercel.app
 - **Stos:** Vite + React + TypeScript, Supabase (baza, logowanie kodem z maila, magazyn zdjęć), Vercel
 - **Mapa:** MapLibre z jasnym stylem MapTiler lub OpenFreeMap; nazwy dzielnic bez wersalików
-- **Kierunek wizualny:** mapa w stylu Placeme (pełny ekran, lista z boku, wyciszone tło); typografia i paleta w duchu harvey.ai / jackandjill.ai (szeryfowe nagłówki, ciepłe kolory, przeplot jasnych i ciemnych sekcji)
-- **Zasady stałe:** bez tekstu wersalikami, minimum 12 px
-- **Poza zakresem tej specyfikacji:** nic; wersja na telefon, desktop, Archiwum i Kolekcje są opisane niżej.
+- **Kierunek wizualny:** od 8.12.2026 w duchu trezor.io: chłodne szarości, jeden zielony akcent (#60e198), zaokrąglone kontrolki, grube kroje (tytuły 700, przyciski 600, małe teksty 500). Kroje Hubot Sans (nagłówki) i Mona Sans (tekst). Tryb jasny i ciemny. Wartości tokenów żyją w design systemie: https://claude.ai/artifact/9Ts8gVraP285bVFNDDh6dh
+- **Zasady stałe:** bez tekstu wersalikami, bez kursywy, minimum 12 px.
+- **Zasady kształtu:** pełne zaokrąglenie (pigułka) mają tylko elementy klikalne (chipsy filtrów, przyciski); informacje (status, typ na karcie) to etykiety z promieniem 4 px. Zagnieżdżone zaokrąglenia: promień wewnętrzny = zewnętrzny minus odstęp (np. przełącznik 12 px z odstępem 4 px → segmenty 8 px).
+- **Poza zakresem tej specyfikacji:** nic; wersja na telefon, desktop, Archiwum i Kolekcje są opisane niżej. Kopia tej specyfikacji leży w repozytorium jako docs/SPEC.md.
 
 **Jak czytać kryteria akceptacji.** Sekcje z logiką warunkową mają job story (po co to jest) i kryteria w formacie Zakładając / Kiedy / Wtedy (jak sprawdzić, że działa). Kryterium oznaczone „propozycja” to założenie, które wyszło przy pisaniu i czeka na decyzję.
 
@@ -60,21 +61,21 @@ Logowanie odbywa się bez hasła, 6-cyfrowym kodem z maila, raz na urządzenie; 
 
 ## Układ ekranu
 
-Ekran składa się z mapy i listy miejsc, nad którą stoją trzy zakładki z licznikami.
+Ekran składa się z mapy i listy miejsc, nad którą stoi przełącznik zakresu z trzema segmentami i licznikami.
 
 | Element | Zachowanie |
 | --- | --- |
-| Nagłówek | Statystyki w formacie „100/10 (10%)”: wszystkie miejsca / sfotografowane (odsetek). Więcej nie trzeba. |
-| Zakładki nad listą | Do zrobienia (domyślna), Sfotografowane, Wszystkie; każda z licznikiem |
-| Pasek „Nadchodzące” | Zawsze 6 najbliższych otwarć w całej bazie, niezależnie od filtrów |
-| Lista | Karty miejsc z ikoną „+” (dodaj przystanek); klik otwiera modal |
+| Nagłówek | Logo i statystyki w formacie „100/10 (10%)”: wszystkie miejsca / sfotografowane (odsetek). Więcej nie trzeba. |
+| Przełącznik zakresu nad listą | Planowane (domyślny), Zrobione, Wszystkie; każdy z licznikiem. Segmenty równej szerokości, aktywny biały i pogrubiony (styl trezor.io) |
+| Pasek „Nadchodzące” | Zawsze 6 najbliższych otwarć w całej bazie, niezależnie od filtrów; obok tytułu plakietka propozycji z przeglądu („1 nowa”, „3 nowe”, „16 nowych”) i data ostatniego przeglądu |
+| Lista | Karty miejsc: etykiety statusu i typu, nazwa, miejscowość, termin, odległość i ikona przystanku (map-pin-area); klik otwiera kartę miejsca |
 | Mapa | Piny według statusu; miejsca o przybliżonej lokalizacji mają pin przerywany |
 
-Status w filtrze ma tylko trzy stany: otwarte, w budowie, zapowiedziane. „Sfotografowane” nie jest statusem, tylko zakładką.
+Status w filtrze ma tylko trzy stany: otwarte, w budowie, zapowiedziane. „Zrobione” nie jest statusem, tylko zakresem listy.
 
 ## Widok startowy
 
-Na starcie aplikacja pokazuje zakładkę „Do zrobienia” z filtrem województwa, w którym jesteś; to samo na desktopie i na telefonie.
+Na starcie aplikacja pokazuje zakres „Planowane” z filtrem województwa, w którym jesteś; to samo na desktopie i na telefonie.
 
 - **Domyślny filtr:** Lokalizacja = województwo według geolokalizacji, widoczny jako etykieta (np. „Mazowieckie ×”). Bez zgody na lokalizację: mazowieckie.
 - **Mapa:** wyśrodkowana na Twojej lokalizacji, a bez zgody na wybranym województwie.
@@ -88,7 +89,7 @@ Na starcie aplikacja pokazuje zakładkę „Do zrobienia” z filtrem województ
 
 - Zakładając, że dałem zgodę na lokalizację i jestem w zachodniopomorskim,
 - kiedy otwieram aplikację,
-- wtedy widzę zakładkę „Do zrobienia”, etykietę „Zachodniopomorskie ×” i mapę wyśrodkowaną na mnie.
+- wtedy widzę zakres „Planowane”, etykietę „Zachodniopomorskie ×” i mapę wyśrodkowaną na mnie.
 
 **KA-W2. Start bez lokalizacji**
 
@@ -108,6 +109,12 @@ Na starcie aplikacja pokazuje zakładkę „Do zrobienia” z filtrem województ
 - kiedy stukam w jego kartę,
 - wtedy mapa przesuwa się na to miejsce i otwiera się jego karta, a filtry się nie zmieniają (propozycja).
 
+**KA-W5. Automatyczny zoom po zmianie filtrów**
+
+- Zakładając, że jestem w zakresie Zrobione z filtrem mazowieckie,
+- kiedy zmieniam kartę albo filtry (np. województwo na pomorskie),
+- wtedy mapa od razu przybliża się tak, żeby wszystkie widoczne miejsca były w kadrze (z marginesem 48 px, najbliżej zoom 13, z uwzględnieniem panelu miejsca). Wyjątki: start aplikacji (zostaje KA-W1/KA-W2), tryb trasy (kadr trzyma trasa) i zmiana sortowania (bez zoomu). Na telefonie w widoku Lista kadr ustawia się przy przejściu na Mapę, a kadr liczy się tylko dla widocznej części mapy (bez części schowanej pod dolną krawędzią ekranu i pod przyklejonym paskiem).
+
 ## Filtry
 
 Panel filtrów ma pięć grup, a aktywne filtry widać jako etykiety nad listą.
@@ -120,9 +127,9 @@ Panel filtrów ma pięć grup, a aktywne filtry widać jako etykiety nad listą.
 
 Ta sama kolejność obowiązuje na desktopie i na telefonie.
 
-**Etykiety aktywnych filtrów** stoją nad listą, każda z krzyżykiem, obok licznik wyników w formacie „6 z 109”.
+**Etykiety aktywnych filtrów** stoją nad listą, każda z krzyżykiem, obok licznik wyników w formacie „6 z 109” i link „Wyczyść”. W panelu filtrów Data otwarcia i Status to chipsy do zaznaczania, Typ, Lokalizacja i Trasy to listy z polami wyboru. Na ekranach dotykowych chipsy i etykiety mają 40 px wysokości, równo z przyciskiem „Filtry (n)”.
 
-**„Wyczyść filtry”** zdejmuje wszystkie filtry z panelu, ale nie zmienia wybranej zakładki. Osobnego przycisku „Widok domyślny” nie ma: powrót to Wyczyść filtry, a potem Data otwarcia → Nadchodzące.
+**„Wyczyść”** (przy etykietach; na pustej liście jako przycisk „Wyczyść filtry”) zdejmuje wszystkie filtry z panelu, ale nie zmienia wybranego zakresu. Osobnego przycisku „Widok domyślny” nie ma: powrót to Wyczyść filtry, a potem Data otwarcia → Nadchodzące.
 
 **„Nadchodzące”** oznacza 6 najbliższych otwarć. Połączone z innymi filtrami daje 6 najbliższych w ich obrębie (np. 6 najbliższych data center w mazowieckim). Pasek na górze ekranu pokazuje zawsze globalne 6.
 
@@ -130,11 +137,11 @@ Ta sama kolejność obowiązuje na desktopie i na telefonie.
 
 *Job story: Kiedy planuję wyjazd, chcę zawęzić mapę do regionu, typu i terminu, żeby widzieć tylko to, co warto objechać.*
 
-**KA-F1. „Wyczyść filtry” nie zmienia zakładki**
+**KA-F1. „Wyczyść” nie zmienia zakresu**
 
-- Zakładając, że jestem w zakładce „Sfotografowane” i mam aktywne filtry Status i Typ,
-- kiedy naciskam „Wyczyść filtry”,
-- wtedy wszystkie filtry panelu są odznaczone, etykiety nad listą znikają, a zakładka „Sfotografowane” zostaje wybrana.
+- Zakładając, że jestem w zakresie „Zrobione” i mam aktywne filtry Status i Typ,
+- kiedy naciskam „Wyczyść”,
+- wtedy wszystkie filtry panelu są odznaczone, etykiety nad listą znikają, a zakres „Zrobione” zostaje wybrany.
 
 **KA-F2. Usunięcie jednej etykiety**
 
@@ -170,11 +177,11 @@ Ta sama kolejność obowiązuje na desktopie i na telefonie.
 
 Jedno pole wyszukiwania przeszukuje Twoje miejsca i adresy, a wynik działa jak dodatkowy filtr.
 
-- **Miejsce w układzie:** nad listą, nad zakładkami. Na telefonie ikona lupy, która rozwija pole.
+- **Miejsce w układzie:** nad listą, nad przełącznikiem zakresu. Na telefonie ikona lupy, która rozwija pole.
 - **Wyniki w dwóch grupach:**
   - *Miejsca:* dopasowanie po nazwie, mieście i notatce (np. „Dino”, „Garwolin”, „Atman”).
   - *Adresy i miejscowości:* wyszukiwanie MapTiler; wybór wyniku przesuwa mapę, nie filtruje listy.
-- **Jak filtr:** zatwierdzone wyszukiwanie zawęża listę i mapę, pojawia się etykieta „Szukaj: Dino ×” obok innych filtrów. „Wyczyść filtry” zdejmuje także ją; zakładka się nie zmienia.
+- **Jak filtr:** zatwierdzone wyszukiwanie zawęża listę i mapę, pojawia się etykieta „Szukaj: Dino ×” obok innych filtrów. „Wyczyść” zdejmuje także ją; zakres się nie zmienia.
 - **Polskie znaki:** wielkość liter i polskie znaki są ignorowane.
 
 ### Kryteria akceptacji: wyszukiwarka
@@ -219,26 +226,26 @@ Jedno pole wyszukiwania przeszukuje Twoje miejsca i adresy, a wynik działa jak 
 
 **KA-S7. Szukanie w innej zakładce (propozycja)**
 
-- Zakładając, że jestem w zakładce „Do zrobienia”, a szukane miejsce jest sfotografowane,
+- Zakładając, że jestem w zakresie „Planowane”, a szukane miejsce jest sfotografowane,
 - kiedy wpisuję jego nazwę,
-- wtedy podpowiedź pokazuje je z dopiskiem „w Sfotografowanych”, a jej wybór przełącza zakładkę i otwiera modal.
+- wtedy podpowiedź pokazuje je z dopiskiem „w Zrobionych”, a jej wybór przełącza zakres i otwiera kartę miejsca.
 
 ## Sortowanie listy
 
-Lista ma cztery opcje sortowania, a domyślna zależy od zakładki i lokalizacji.
+Lista ma cztery opcje sortowania, a domyślna zależy od zakresu i lokalizacji.
 
 | Sortowanie | Zasada | Domyślne gdy |
 | --- | --- | --- |
-| Najbliżej mnie | Od najbliższego według lokalizacji | Do zrobienia, Wszystkie (z lokalizacją) |
-| Data otwarcia | Od najbliższej przyszłej daty; miejsca bez daty na końcu | Do zrobienia, Wszystkie (bez lokalizacji) |
+| Najbliżej mnie | Od najbliższego według lokalizacji | Planowane, Wszystkie (z lokalizacją) |
+| Data otwarcia | Od najbliższej przyszłej daty; miejsca bez daty na końcu | Planowane, Wszystkie (bez lokalizacji) |
 | Ostatnio dodane | Od najnowszego wpisu w bazie | — |
 | Nazwa A–Z | Alfabetycznie, z polskimi znakami | — |
-| Data sesji (najnowsze) | Tylko w zakładce Sfotografowane | Sfotografowane |
+| Data sesji (najnowsze) | Tylko w zakresie Zrobione | Zrobione |
 
-- **Miejsce:** rząd „Sortuj: … ▾” nad listą, tylko w widoku Lista (na desktopie też nad listą). Na telefonie wybór otwiera kartę od dołu z opcjami.
+- **Miejsce:** rząd „Sortuj: … ▾” nad listą, tylko w widoku Lista; lista wyboru z szarym tłem jak chipsy. Na telefonie wybór otwiera systemową listę opcji.
 - **To nie filtr:** sortowanie nie ma etykiety, a „Wyczyść filtry” go nie zmienia.
 - **Z „Nadchodzące”:** gdy ten filtr jest aktywny, lista sortuje się po dacie otwarcia, a wybór sortowania jest chwilowo nieaktywny z dopiskiem dlaczego.
-- **Zapamiętywanie:** wybrane sortowanie zostaje dla danej zakładki do końca sesji (propozycja).
+- **Zapamiętywanie:** wybrane sortowanie zostaje dla danego zakresu do końca sesji (propozycja).
 
 ### Kryteria akceptacji: sortowanie
 
@@ -246,7 +253,7 @@ Lista ma cztery opcje sortowania, a domyślna zależy od zakładki i lokalizacji
 
 **KA-O1. Domyślne z lokalizacją**
 
-- Zakładając, że lokalizacja jest włączona i jestem w zakładce „Do zrobienia”,
+- Zakładając, że lokalizacja jest włączona i jestem w zakresie „Planowane”,
 - kiedy otwieram widok Lista,
 - wtedy sortowanie to „Najbliżej mnie”, a każda karta pokazuje odległość.
 
@@ -256,9 +263,9 @@ Lista ma cztery opcje sortowania, a domyślna zależy od zakładki i lokalizacji
 - kiedy otwieram widok Lista,
 - wtedy sortowanie to „Data otwarcia”, a opcja „Najbliżej mnie” jest na liście z dopiskiem „włącz lokalizację”.
 
-**KA-O3. Zakładka Sfotografowane**
+**KA-O3. Zakres Zrobione**
 
-- Zakładając, że przechodzę do zakładki „Sfotografowane”,
+- Zakładając, że przechodzę do zakresu „Zrobione”,
 - kiedy patrzę na sortowanie,
 - wtedy domyślnie jest „Data sesji (najnowsze)”.
 
@@ -282,19 +289,97 @@ Lista ma cztery opcje sortowania, a domyślna zależy od zakładki i lokalizacji
 
 ## Skróty
 
-Dwa skróty w nagłówku prowadzą do widoków specjalnych.
+Menu w nagłówku prowadzi do widoków specjalnych: Dodaj miejsce, Propozycje z przeglądu (z liczbą), Archiwum, Typy miejsc, Nowa trasa, Import danych, wybór aplikacji do nawigacji (Google Maps / Apple Mapy) i Wyloguj.
 
-- **Sfotografowane** otwiera Archiwum: siatkę zdjęć z sesji (szczegóły w sekcji Wersja desktopowa).
-- **Trasy** włącza tryb trasy: trasa narysowana na mapie, miejsca w kolejności jazdy, odległości w kilometrach i wybór promienia od trasy: 5, 10, 20 lub 40 km.
+- **Archiwum:** siatka sesji zdjęciowych, szczegóły w sekcji Archiwum.
+- **Trasy** (filtr) włącza tryb trasy: trasa narysowana na mapie, miejsca w kolejności jazdy, odległości w kilometrach i wybór promienia od trasy: 5, 10, 20 lub 40 km.
 
-## Modal miejsca
+## Trasy
 
-Modal ma dwa przyciski obok siebie, trzeci pod nimi na całą szerokość i dwa linki.
+Trasa to linia przejazdu z nazwą, startem i metą. Trasy są wspólne dla laptopa i telefonu (tabela routes). Atlas ma ich dowolnie wiele; pierwsza to Warszawa → Ustronie Morskie.
 
-- **Rząd 1:** „Nawiguj” i „Dodaj przystanek” obok siebie (bez listy rozwijanej; na telefonie wygodniej). Po dodaniu drugi przycisk zmienia się w „Przystanek ✓”.
-- **Rząd 2:** „Oznacz jako sfotografowane” na całą szerokość.
+- **Kierunek:** każdą trasę można jechać w obie strony. Przełącznik „Tam / Z powrotem” przy wybranej trasie odwraca kolejność listy i liczenie kilometrów: „km 0” to zawsze start wybranego kierunku (Warszawa → Ustronie Morskie albo Ustronie Morskie → Warszawa). Wybrany kierunek zostaje zapamiętany na urządzeniu.
+- **Nowa trasa:** „Nowa trasa” na liście tras. Start i meta to dowolne miejsca w Polsce: adres, miejscowość albo miejsce z atlasu, wyszukiwane tak jak w wyszukiwarce, albo „Moja lokalizacja” jako start. Opcjonalnie do 3 punktów pośrednich, żeby poprowadzić trasę konkretną drogą (np. przez S7 zamiast A2). Atlas wyznacza przebieg drogami i pokazuje go na mapie z długością w km, zanim trasa zostanie zapisana. Nazwa podpowiada się sama („Kraków → Zakopane”) i można ją zmienić.
+- **Edycja i usuwanie:** trasę można przemianować, zmienić start, metę i punkty pośrednie (przebieg liczy się od nowa) albo usunąć z potwierdzeniem. Usunięcie trasy nie zmienia miejsc.
+- **Tryb trasy:** wybrana trasa jest narysowana na mapie razem z pasem wybranego promienia (5, 10, 20 lub 40 km); lista pokazuje miejsca z pasa w kolejności jazdy, każde z pozycją na trasie („km 118”) i odległością od trasy. Przystanki dodane w trybie trasy działają jak zwykle (jedna nawigacja przez kilka miejsc po drodze).
+
+**KA-R1. Droga powrotna**
+
+- kiedy wybieram trasę Warszawa → Ustronie Morskie i przełączam na „Z powrotem”,
+- wtedy lista zaczyna się od miejsc najbliżej Ustronia Morskiego, „km 0” jest w Ustroniu, a mapa się nie zmienia.
+
+**KA-R2. Nowa trasa z dowolnego miejsca**
+
+- kiedy dodaję trasę ze startem w Krakowie i metą w Zakopanem,
+- wtedy widzę jej przebieg i długość na mapie przed zapisaniem, a po zapisaniu trasa jest na liście tras na laptopie i na telefonie.
+
+**KA-R3. Przebieg nie do wyznaczenia**
+
+- kiedy serwis wyznaczania tras nie odpowiada albo nie znajdzie drogi,
+- wtedy widzę komunikat „Nie udało się wyznaczyć trasy. Spróbuj za chwilę albo zmień punkty”, a niczego nie zapisuje się w bazie.
+
+Przebieg wyznacza publiczny serwer OSRM: bezpłatny, bez konta i klucza, do serwera idą tylko współrzędne punktów. To serwer pokazowy bez gwarancji dostępności; gdy nie odpowiada, obowiązuje KA-R3, a serwis można wymienić bez zmian w interfejsie (decyzja 5.12.2026, zamiast płatnego OpenRouteService).
+
+## Usuwanie miejsc
+
+Każde miejsce można usunąć z atlasu: ⋯ w karcie miejsca → „Usuń miejsce” → potwierdzenie. Karta się zamyka, a przez 8 sekund komunikat „Usunięto: nazwa” ma przycisk „Cofnij”.
+
+- **Miękkie usunięcie:** wiersz zostaje w bazie z datą `deleted_at`, atlas go nie pokazuje (mapa, lista, liczniki, Nadchodzące, wyszukiwarka). Cotygodniowy przegląd i import nie przywracają usuniętego miejsca: trigger `protect_manual_fields` nie pozwala kluczowi service_role zdjąć tej daty.
+- **Co zostaje:** sesje i zdjęcia zostają w Archiwum (nazwa miejsca w kaflu nie otwiera już mapy). Przystanek z usuniętego miejsca znika.
+- **KA-U1:** po usunięciu miejsce znika ze wszystkich widoków na obu urządzeniach, a po następnym przeglądzie nie wraca.
+- **KA-U2:** „Cofnij” przywraca miejsce z tymi samymi danymi i sesjami (bez przystanku).
+
+## Propozycje z przeglądu
+
+Cotygodniowy przegląd nie dodaje miejsc do atlasu sam (decyzja 6.12.2026): do każdego miejsca i tak nie da się dotrzeć, więc o liście decyduje użytkownik. Każdy nowy wiersz zapisany przez przegląd (klucz service_role) baza oznacza jako propozycję (`pending`, trigger `places_proposal`); przegląd nie może tego zmienić. Propozycji nie ma na mapie, liście, w licznikach ani w pasie Nadchodzące.
+
+- **Skrzynka „Propozycje z przeglądu”** w menu (z liczbą) i jako „N nowych propozycji” w pasie Nadchodzące. Karta propozycji: status, typ, nazwa, miejscowość z odległością, termin, województwo, uwaga o przybliżonej lokalizacji, notatka, źródło.
+- **Dodaj:** propozycja trafia do atlasu bez zmian.
+- **Popraw i dodaj:** formularz miejsca z danymi propozycji; zapis przyjmuje ją do atlasu, a zmienione pola zostają ręczne.
+- **Odrzuć:** propozycja znika na stałe (`deleted_at`, przegląd jej nie przywróci); przez 8 s komunikat z „Cofnij”.
+- Miejsca, które już są w atlasie, przegląd dalej aktualizuje, z wyjątkiem pól poprawionych ręcznie.
+
+## Typy miejsc
+
+Typy (park handlowy, hotel, dworzec…) są zarządzane w aplikacji (decyzja 6.12.2026). Lista żyje w bazie (tabela `categories`: identyfikator, nazwa, ikona); pole `cat` miejsca wskazuje identyfikator. Cotygodniowy przegląd wybiera typ tylko z tej listy, nowe typy dodaje wyłącznie użytkownik.
+
+- **Okno „Typy miejsc”** w menu: lista typów z ikoną, nazwą i liczbą miejsc.
+- **Nowy typ:** nazwa i ikona z zestawu (ikony obecnych typów i dodatkowe z Phosphor). Identyfikator powstaje z nazwy i się nie zmienia. Dwóch typów o tej samej nazwie nie ma.
+- **Edytuj:** nazwa i ikona; miejsca zostają przy typie, zmienia się tylko etykieta w kartach, filtrach i formularzu.
+- **Połącz:** wszystkie miejsca typu przechodzą do wybranego typu, a połączony typ znika. Zmiana typu jest chroniona przed przeglądem (`manual_fields`). Aktywny filtr połączonego typu przechodzi na typ docelowy.
+- **Usuń:** tylko typ bez miejsc.
+
+**KA-TY1. Typ spoza listy w propozycji**
+
+- Zakładając, że przegląd zapisał propozycję z typem, którego nie ma na liście,
+- kiedy otwieram skrzynkę propozycji,
+- wtedy karta mówi, że typ jest spoza listy, „Dodaj” jest wyłączone, a „Popraw i dodaj” otwiera formularz z pustym polem Typ i podpowiedzią, co zaproponował przegląd.
+
+**Przegląd:** przed zapisem czyta tabelę `categories` i wpisuje w `cat` jeden z jej identyfikatorów (do zmiany w instrukcji przeglądu).
+
+**KA-PR1.** Po przeglądzie nowe miejsca czekają w skrzynce, a lista i liczniki się nie zmieniają.
+
+**KA-PR2.** Odrzucona propozycja nie wraca po następnym przeglądzie.
+
+## Dodawanie i edycja miejsc
+
+- **Dodaj miejsce:** z menu albo prawym klikiem na mapie (desktop; punkt kliknięcia to lokalizacja). Miejsce dodane ręcznie jest od razu w atlasie, ma dokładną, ręczną lokalizację i id z przedrostkiem „m-”, więc przegląd go nie dotyka.
+- **Edytuj dane:** w menu ⋯ karty miejsca. Zmienione pola (nazwa, miejscowość, typ, status, termin, miesiąc i rok, notatka, źródło) trafiają do `manual_fields`; przegląd ich nie nadpisuje.
+- **Formularz** (wspólny dla dodania, edycji i „Popraw i dodaj”): mapa z pinezką do przeciągnięcia (stuknięcie w mapę ją przenosi), pole „Adres, współrzędne albo link z Google Maps”, nazwa i typ (obowiązkowe), status, termin opisem i miesiąc z rokiem (do sortowania i filtra lat), miejscowość podpowiadana z mapy, notatka, źródło. Województwo liczy baza z punktu.
+
+**KA-E1.** Ręcznie dodane miejsce pojawia się od razu na liście i mapie, z otwartą kartą.
+
+**KA-E2.** Po „Edytuj dane” i kolejnym przeglądzie poprawione pola zostają takie, jak je zapisałem.
+
+## Karta miejsca
+
+Karta miejsca (na desktopie panel nad mapą, na telefonie karta od dołu) ma przyciski akcji w jednym rzędzie przyklejonym do dołu, a nad nimi przewijaną treść.
+
+- **Przyciski:** „Nawiguj” szeroki (bez ikony), obok dwa kwadraty 48 px: przystanek (ikona map-pin-area; po dodaniu wciśnięty) i „Oznacz jako sfotografowane” (ikona upload). Przy miejscu (ok. 500 m) główny staje się przycisk oznaczania.
+- **Treść:** etykiety statusu i typu, nazwa, fakty wiersz po wierszu (adres z odległością, termin, województwo…), sesje zdjęciowe z miniaturami 4:3 i jednym „Edytuj”, notatka.
+- **Wysokość:** na desktopie panel ma stałą wysokość (620 px albo cała dostępna), więc przyciski są zawsze w tym samym miejscu.
 - **Linki:** „Pokaż na mapie” i „Pokaż źródło ↗”.
-- **Menu „⋯”:** „Cofnij oznaczenie”, z potwierdzeniem.
+- **Menu „⋯”:** „Edytuj dane”, „Cofnij oznaczenie” (z potwierdzeniem; sesje i zdjęcia zostają w Archiwum), „Usuń miejsce”.
 
 ### Kontekstowy przycisk główny
 
@@ -314,39 +399,39 @@ Oznaczenie tworzy sesję zdjęciową; jedno miejsce może mieć wiele sesji.
 - **Bez zdjęć:** zapis jest dozwolony; miejsce dostaje oznaczenie „brak zdjęć” i zdjęcia można dodać później.
 - **Magazyn:** prywatny zasobnik „photos” w Supabase; tabele photo_sessions i photos już są w schemacie.
 
-### Kryteria akceptacji: modal
+### Kryteria akceptacji: karta miejsca
 
 *Job story: Kiedy stoję przy obiekcie, chcę jednym ruchem oznaczyć go jako sfotografowany, żeby nie szukać go na liście i nie tracić światła.*
 
 **KA-M1. Daleko od miejsca**
 
 - Zakładając, że geolokalizacja jest włączona i jestem dalej niż 500 m od miejsca,
-- kiedy otwieram jego modal,
+- kiedy otwieram jego kartę,
 - wtedy przyciskiem głównym jest „Nawiguj”.
 
 **KA-M2. Przy miejscu**
 
 - Zakładając, że jestem w promieniu 500 m od miejsca,
-- kiedy otwieram jego modal,
+- kiedy otwieram jego kartę,
 - wtedy przyciskiem głównym jest „Oznacz jako sfotografowane”, a „Nawiguj” jest drugorzędny.
 
 **KA-M3. Brak zgody na lokalizację (propozycja)**
 
 - Zakładając, że nie dałem zgody na geolokalizację,
-- kiedy otwieram modal,
+- kiedy otwieram kartę miejsca,
 - wtedy przyciskiem głównym jest „Nawiguj” i nie pojawia się żaden komunikat o błędzie.
 
 **KA-M4. Przycisk nie skacze pod palcem (propozycja)**
 
-- Zakładając, że modal jest otwarty i w tym czasie wchodzę w promień 500 m,
+- Zakładając, że karta miejsca jest otwarta i w tym czasie wchodzę w promień 500 m,
 - kiedy patrzę na przyciski,
-- wtedy ich układ się nie zmienia; nowy układ pojawia się przy następnym otwarciu modalu.
+- wtedy ich układ się nie zmienia; nowy układ pojawia się przy następnym otwarciu karty.
 
 **KA-M5. Zapis bez zdjęć**
 
 - Zakładając, że w oknie oznaczania podałem datę i nie dodałem zdjęć,
 - kiedy naciskam „Zapisz”,
-- wtedy miejsce przechodzi do zakładki „Sfotografowane”, pinezka dostaje kolor sfotografowanych, a karta oznaczenie „brak zdjęć”.
+- wtedy miejsce przechodzi do zakresu „Zrobione”, pinezka dostaje kolor sfotografowanych, a karta oznaczenie „brak zdjęć”.
 
 **KA-M6. Data sesji (propozycja)**
 
@@ -354,19 +439,19 @@ Oznaczenie tworzy sesję zdjęciową; jedno miejsce może mieć wiele sesji.
 - kiedy patrzę na pole daty,
 - wtedy domyślnie jest dzisiejsza data, a daty z przyszłości nie da się wybrać.
 
-**KA-M7. Cofnięcie oznaczenia (do decyzji)**
+**KA-M7. Cofnięcie oznaczenia**
 
 - Zakładając, że miejsce jest sfotografowane i ma sesję ze zdjęciami,
 - kiedy wybieram ⋯ → „Cofnij oznaczenie” i potwierdzam,
-- wtedy miejsce wraca do zakładki „Do zrobienia”. Do decyzji: czy sesje i zdjęcia są usuwane, czy zostają w Archiwum.
+- wtedy miejsce wraca do zakresu „Planowane”, a sesje i zdjęcia zostają w Archiwum.
 
 ## Przystanki i nawigacja
 
-Przystanki zbiera się z modalu („Dodaj przystanek”) albo ikoną „+” na karcie w liście.
+Przystanki zbiera się z karty miejsca albo ikoną przystanku (map-pin-area) na karcie w liście.
 
-- Po dodaniu pierwszego pojawia się pasek: „Przystanki (n) · Nawiguj · Wyczyść”.
-- „Nawiguj” otwiera trasę w Google Maps od bieżącej lokalizacji przez kolejne przystanki (limit Google: 10 punktów).
-- „Nawiguj” w modalu prowadzi do jednego miejsca.
+- Po dodaniu pierwszego pojawia się pasek w kształcie pigułki: liczba przystanków, „Nawiguj”, „Wyczyść”. Na telefonie obok niego, po prawej, stoi przycisk Lista / Mapa.
+- „Nawiguj” w pasku otwiera trasę w Google Maps od bieżącej lokalizacji przez kolejne przystanki (limit Google: 10 punktów); przy wybranych Apple Mapach najpierw pyta (KA-C4).
+- „Nawiguj” w karcie miejsca prowadzi do jednego miejsca.
 
 ### Kryteria akceptacji: przystanki
 
@@ -375,12 +460,12 @@ Przystanki zbiera się z modalu („Dodaj przystanek”) albo ikoną „+” na 
 **KA-P1. Pierwszy przystanek**
 
 - Zakładając, że nie mam żadnych przystanków,
-- kiedy klikam „+” na karcie miejsca,
-- wtedy pojawia się pasek „Przystanki (1) · Nawiguj · Wyczyść”, a „+” na karcie zmienia się w „✓”.
+- kiedy stukam ikonę przystanku na karcie miejsca,
+- wtedy pojawia się pasek przystanków z liczbą 1, a ikona na karcie jest wciśnięta.
 
-**KA-P2. Usunięcie przystanku z modalu**
+**KA-P2. Usunięcie przystanku z karty miejsca**
 
-- Zakładając, że miejsce jest przystankiem i w modalu widzę „Przystanek ✓”,
+- Zakładając, że miejsce jest przystankiem i w karcie miejsca jego przycisk przystanku jest wciśnięty,
 - kiedy naciskam ten przycisk,
 - wtedy miejsce przestaje być przystankiem, a licznik w pasku zmniejsza się o 1.
 
@@ -404,7 +489,7 @@ Przystanki zbiera się z modalu („Dodaj przystanek”) albo ikoną „+” na 
 
 ## Korekta lokalizacji
 
-Miejsca z przybliżoną lokalizacją mają przerywany pin i link „Popraw” w modalu.
+Miejsca z przybliżoną lokalizacją mają przerywany pin i link „Popraw” w karcie miejsca.
 
 Pinezkę można poprawić na trzy sposoby:
 
@@ -412,7 +497,7 @@ Pinezkę można poprawić na trzy sposoby:
 2. „Ustaw w mojej lokalizacji”, gdy stoi się na miejscu.
 3. Wkleić współrzędne.
 
-Po zapisie miejsce traci oznaczenie przybliżonej lokalizacji, a ręczna korekta jest chroniona: cotygodniowy przegląd jej nie nadpisuje.
+Przy poprawianiu (i w formularzu miejsca) mapę można przełączyć na Satelitę. Po zapisie miejsce traci oznaczenie przybliżonej lokalizacji, a ręczna korekta jest chroniona: cotygodniowy przegląd jej nie nadpisuje.
 
 ### Kryteria akceptacji: korekta lokalizacji
 
@@ -450,7 +535,7 @@ Po zapisie miejsce traci oznaczenie przybliżonej lokalizacji, a ręczna korekta
 
 ## Menu listy i eksporty
 
-Eksporty są schowane w menu „⋯” przy liście, bo używa się ich rzadko.
+Eksporty są schowane w menu „⋯” przy liście, bo używa się ich rzadko. Stan na 9.12.2026: jeszcze niezbudowane (krok 11); działa tylko Import danych z obecnego atlasu (plik JSON).
 
 - **Eksportuj do Google Maps (offline):** plik CSV z widocznymi miejscami do zaimportowania w Moich mapach.
 - **Eksport bazy (JSON):** pełna kopia miejsc i tras.
@@ -459,16 +544,18 @@ Eksporty są schowane w menu „⋯” przy liście, bo używa się ich rzadko.
 
 ## Dane i cotygodniowy przegląd
 
-Decyzje z makiety wymagają trzech zmian w danych i w przeglądzie.
+Cotygodniowy przegląd szuka nowych obiektów i aktualizuje istniejące. Od 8.12.2026 działa jako rutyna Claude Code (środowisko „wszystko-nowe”, sieć ograniczona do `*.supabase.co` i `*.propertydesign.pl`) i zapisuje prosto do Supabase kluczem service_role; instrukcja: docs/przeglad-tygodnia.md.
 
 - **Województwo:** nowe pole, wyliczane ze współrzędnych; przegląd wypełnia je dla nowych miejsc.
 - **Ochrona ręcznych korekt:** przegląd nie zmienia lokalizacji poprawionej ręcznie ani pola sfotografowania.
 - **„Nowy budynek / adaptacja”:** przegląd przestaje je uzupełniać.
-- **Źródło danych:** przegląd zapisuje dziś do starego atlasu; po uruchomieniu nowej aplikacji ma pisać do Supabase.
+- **Źródła:** dotychczasowe serwisy oraz propertydesign.pl (dział Architektura, strony czytane do artykułów starszych niż 8 dni).
+- **Nowe miejsca:** trafiają do skrzynki propozycji, nie prosto do atlasu (sekcja Propozycje z przeglądu); typ tylko z tabeli `categories`.
+- **Ochrona w bazie:** triggery pilnują propozycji (`pending`), województwa i pól poprawionych ręcznie przy każdym zapisie kluczem service_role.
 
 ## Ikony i pinezki
 
-Na mapie jest jeden kształt pinezki dla wszystkich typów; ikony typów pojawiają się tylko w liście, modalu i filtrach.
+Na mapie jest jeden kształt pinezki dla wszystkich typów; ikony typów pojawiają się tylko w liście, karcie miejsca i filtrach.
 
 ### Pinezka na mapie
 
@@ -477,18 +564,18 @@ Na mapie jest jeden kształt pinezki dla wszystkich typów; ikony typów pojawia
 | Kształt | Jeden, wspólny dla wszystkich typów (bez ikony w środku) |
 | Kolor | Status: otwarte, w budowie, zapowiedziane; czwarty, osobny kolor dla sfotografowanych (niezależnie od statusu) |
 | Obrys przerywany | Lokalizacja przybliżona |
-| Zaznaczenie | Pinezka powiększona i z obwódką, gdy miejsce jest otwarte w modalu |
+| Zaznaczenie | Pinezka powiększona i z obwódką, gdy karta miejsca jest otwarta |
 | Przystanek | Numer kolejności obok pinezki |
 | Skupiska | Przy oddaleniu pinezki łączą się w kółko z liczbą |
 
-Sfotografowane miejsca są domyślnie ukryte (zakładka „Do zrobienia”). W zakładkach „Sfotografowane” i „Wszystkie” mają własny, czwarty kolor pinezki, wyraźnie inny od trzech kolorów statusu.
+Sfotografowane miejsca są domyślnie ukryte (zakres „Planowane”). W zakresach „Zrobione” i „Wszystkie” mają własny, czwarty kolor pinezki, wyraźnie inny od trzech kolorów statusu.
 
 ### Zestaw ikon
 
-Propozycja: [Phosphor Icons](https://phosphoricons.com), licencja MIT. Ma kilka grubości kreski (cienka, lekka, zwykła), więc pasuje do szeryfowej typografii i nie kojarzy się z domyślnym wyglądem shadcn/ui (który używa Lucide). Zapasowo: [Iconoir](https://iconoir.com), też MIT.
+Wybrane: [Phosphor Icons](https://phosphoricons.com) w grubości regular, licencja MIT; te same w aplikacji i w design systemie.
 
-- **Grubość:** jedna w całej aplikacji (lekka lub zwykła)
-- **Rozmiary:** 16 px w liście i etykietach filtrów, 20 px w przyciskach i modalu
+- **Grubość:** jedna w całej aplikacji (regular)
+- **Rozmiary:** 16 px w liście i etykietach filtrów, 20 px w przyciskach i karcie miejsca
 - **Kolor:** dziedziczony z tekstu; bez kolorowania według typu
 - **Zakres:** ikona przy każdym typie z listy kategorii oraz ikony akcji (nawigacja, przystanek, aparat, menu, zamknij, lokalizacja, eksport)
 
@@ -498,20 +585,20 @@ Na telefonie lista i mapa to dwa widoki pod jednym, przyklejonym blokiem sterowa
 
 | Element | Zachowanie |
 | --- | --- |
-| Nagłówek | Logo, lupa (wyszukiwarka), menu. W menu: Trasy, Archiwum, statystyki, aplikacja do nawigacji, eksporty, wyloguj |
+| Nagłówek | Logo (29 px), statystyki, lupa (wyszukiwarka), menu. Przewija się razem z treścią; nad logo 12 px odstępu, żeby wyszło spod rozmycia, które iOS 26 dokłada pod paskiem statusu |
 | Pasek „Nadchodzące” | Przewijane karty z datą ostatniej aktualizacji (data ostatniego cotygodniowego przeglądu) |
-| Blok przyklejony do góry | Rząd 1: przycisk „Filtry (n)” i przełącznik Lista / Mapa (domyślnie Mapa). Rząd 2: zakładki Do zrobienia / Sfotografowane / Wszystkie. Rząd 3: przewijane etykiety aktywnych filtrów i licznik „X z 109”. Wspólny dla listy i mapy |
-| Widok Mapa | Mapa wypełnia resztę ekranu, bez przewijania strony; przycisk „moja lokalizacja” |
-| Widok Lista | Karty z oznaczeniem statusu i typu, nazwą, miejscowością, datą otwarcia i ikoną „+” (przystanek) |
+| Blok przyklejony do góry | Rząd 1: przełącznik zakresu Planowane / Zrobione / Wszystkie. Rząd 2: przycisk „Filtry (n)”, przewijane etykiety aktywnych filtrów, licznik „X z 109” i „Wyczyść”. Wspólny dla listy i mapy |
+| Lista / Mapa | Pływający przycisk w prawym dolnym rogu (domyślnie widok Mapa), obok paska przystanków |
+| Widok Mapa | Mapa od krawędzi do krawędzi; po przewinięciu (nagłówek i Nadchodzące chowają się) wypełnia ekran pod przyklejonym blokiem. W prawym górnym rogu mapy: pełny ekran i „moja lokalizacja” |
+| Widok Lista | Karty z etykietami statusu i typu, nazwą, miejscowością, terminem, odległością i ikoną przystanku |
 | Filtry | Pełnoekranowa warstwa otwierana przyciskiem „Filtry (n)”; w nagłówku „Wyczyść”, na dole „Pokaż X wyników” z licznikiem na żywo. Zatwierdzenie wraca do widoku, z którego przyszedłeś |
-| Karta miejsca | Wysuwana od dołu. Stan 1 (połowa ekranu): nazwa, status, typ, odległość i wszystkie trzy przyciski akcji. Stan 2 (pełna wysokość): plus linki, notatka, korekta lokalizacji, sesje zdjęciowe. W obu stanach przyciski akcji są przyklejone do dołu ekranu, a treść nad nimi się przewija (tak samo jak w panelu na desktopie) |
-| Przystanki | Pasek „Przystanki (n) · Nawiguj · Wyczyść” przyklejony do dołu, widoczny nad mapą i listą |
+| Karta miejsca | Wysuwana od dołu. Stan 1 (połowa ekranu): nazwa, status, typ, odległość i wszystkie trzy przyciski akcji. Stan 2 (90% wysokości ekranu): plus linki, notatka, korekta lokalizacji, sesje zdjęciowe. W obu stanach przyciski akcji są przyklejone do dołu ekranu, a treść nad nimi się przewija (tak samo jak w panelu na desktopie) |
+| Przystanki | Pasek-pigułka (liczba · Nawiguj · Wyczyść) przyklejony do dołu, widoczny nad mapą i listą |
+| Przewijanie | Bez pionowego paska przewijania strony (jak w natywnej aplikacji) |
 
 **Propozycje do potwierdzenia:**
 
-- Pasek „Nadchodzące” zwija się w widoku Mapa, żeby mapa miała więcej miejsca.
 - Liczby przy opcjach filtrów uwzględniają pozostałe wybrane filtry (np. „Hotel (4)” zmienia się po zaznaczeniu województwa).
-- Karta na liście pokazuje odległość od Ciebie, gdy lokalizacja jest włączona.
 
 ### Kryteria akceptacji: wersja na telefon
 
@@ -519,9 +606,9 @@ Na telefonie lista i mapa to dwa widoki pod jednym, przyklejonym blokiem sterowa
 
 **KA-T1. Zakładka wspólna dla listy i mapy**
 
-- Zakładając, że w widoku Lista wybrałem zakładkę „Sfotografowane”,
+- Zakładając, że w widoku Lista wybrałem zakres „Zrobione”,
 - kiedy przełączam na Mapa,
-- wtedy mapa pokazuje tylko sfotografowane miejsca, a zakładka „Sfotografowane” jest nadal zaznaczona.
+- wtedy mapa pokazuje tylko sfotografowane miejsca, a zakres „Zrobione” jest nadal zaznaczony.
 
 **KA-T2. Powrót z filtrów**
 
@@ -533,19 +620,19 @@ Na telefonie lista i mapa to dwa widoki pod jednym, przyklejonym blokiem sterowa
 
 - Zakładając, że aktywne są 2 filtry,
 - kiedy patrzę na blok sterowania,
-- wtedy przycisk ma etykietę „Filtry (2)”, a pod zakładkami widzę obie etykiety filtrów.
+- wtedy przycisk ma etykietę „Filtry (2)”, a obok niego widzę obie etykiety filtrów.
 
-**KA-T4. Mapa nie walczy z przewijaniem**
+**KA-T4. Najpierw strona, potem mapa**
 
-- Zakładając, że jestem w widoku Mapa,
-- kiedy przesuwam palcem po mapie,
-- wtedy przesuwa się mapa, a strona stoi w miejscu.
+- Zakładając, że jestem w widoku Mapa na górze strony (widać nagłówek i Nadchodzące),
+- kiedy przesuwam palcem po mapie w górę,
+- wtedy przewija się strona: nagłówek i Nadchodzące chowają się, a gdy blok sterowania przyklei się do góry, kolejne przeciąganie przesuwa mapę. Szczypanie (zoom) działa zawsze.
 
 **KA-T5. Karta po stuknięciu w pinezkę**
 
 - Zakładając, że jestem w widoku Mapa,
 - kiedy stukam w pinezkę,
-- wtedy od dołu wysuwa się karta na połowę ekranu z przyciskami „Nawiguj”, „Dodaj przystanek” i „Oznacz jako sfotografowane”, a mapa nad nią zostaje widoczna.
+- wtedy od dołu wysuwa się karta na połowę ekranu z przyciskami „Nawiguj”, przystanek i oznaczanie, a mapa nad nią zostaje widoczna.
 
 **KA-T6. Podmiana karty**
 
@@ -557,7 +644,7 @@ Na telefonie lista i mapa to dwa widoki pod jednym, przyklejonym blokiem sterowa
 
 - Zakładając, że karta jest w stanie 1,
 - kiedy przeciągam ją w górę,
-- wtedy rozwija się na pełną wysokość, przyciski akcji zostają przyklejone do dołu ekranu, a treść nad nimi się przewija.
+- wtedy rozwija się na 90% wysokości, przyciski akcji zostają przyklejone do dołu ekranu, a treść nad nimi się przewija.
 
 **KA-T8. Karta z listy (propozycja)**
 
@@ -588,12 +675,13 @@ Desktop ma układ trzech kolumn (filtry, lista, mapa) z dwoma stanami zwinięcia
 
 ### Pozostałe ustalenia
 
-- **Karta miejsca:** panel nad prawą częścią mapy; lista i wybrana pinezka zostają widoczne, kliknięcie innego miejsca podmienia panel. Treść (notatka, lokalizacja, miniatury sesji) przewija się, a przyciski akcji są przyklejone do dołu panelu: „Nawiguj” i „Dodaj przystanek” obok siebie, „Oznacz jako sfotografowane” pod nimi.
+- **Karta miejsca:** panel nad prawą częścią mapy; lista i wybrana pinezka zostają widoczne, kliknięcie innego miejsca podmienia panel. Panel ma stałą wysokość (620 px albo cała dostępna); treść (fakty, sesje, notatka) przewija się, a przyciski akcji są przyklejone do dołu panelu w jednym rzędzie (sekcja Karta miejsca).
 - **Podświetlanie:** najechanie na kartę w liście podświetla pinezkę na mapie.
 - **Tryb trasy:** miejsca w kolejności jazdy z pozycją na trasie („km 118”) i odległością od trasy; pas na mapie pokazuje wybrany promień.
-- **Archiwum:** siatka sesji z filtrami rok, typ, województwo; sesja „brak zdjęć” ma skrót „dodaj zdjęcia”; kliknięcie otwiera sesję w dużym widoku.
+- **Archiwum:** opisane w osobnej sekcji Archiwum.
+- **Mapa:** w prawym górnym rogu przyciski pełnego ekranu i „moja lokalizacja”; prawy klik na mapie dodaje miejsce w tym punkcie.
 - **Korekta lokalizacji:** pełny ekran mapy, stara pozycja jako przerywane kółko, nowa jako pinezka; „Zapisz” i „Anuluj” w górnym pasku.
-- **Nawigacja:** bez karty „Jedź” i bez wyboru aplikacji; „Nawiguj” otwiera Google Maps w przeglądarce.
+- **Nawigacja:** „Nawiguj” otwiera wybraną w menu aplikację (domyślnie Google Maps w przeglądarce).
 
 ### Kryteria akceptacji: wersja desktopowa
 
@@ -621,7 +709,7 @@ Desktop ma układ trzech kolumn (filtry, lista, mapa) z dwoma stanami zwinięcia
 
 - Zakładając, że mapa jest na całą szerokość albo lista jest zwinięta,
 - kiedy klikam „Przywróć układ”,
-- wtedy wracam do układu filtry, lista, mapa, a filtry i wybrana zakładka się nie zmieniają.
+- wtedy wracam do układu filtry, lista, mapa, a filtry i wybrany zakres się nie zmieniają.
 
 **KA-D5. Karta miejsca na pełnej mapie**
 
@@ -637,14 +725,14 @@ Desktop ma układ trzech kolumn (filtry, lista, mapa) z dwoma stanami zwinięcia
 
 ## Telefon w samochodzie
 
-Od otwarcia aplikacji do trasy na ekranie CarPlay wystarczają dwa stuknięcia; atlas wyznacza cel, a prowadzi aplikacja nawigacyjna.
+Od otwarcia aplikacji do trasy na ekranie CarPlay wystarczają dwa stuknięcia (pasek przystanków → „Nawiguj”); atlas wyznacza cel, a prowadzi aplikacja nawigacyjna.
 
 - **CarPlay:** atlas nie pojawia się na ekranie samochodu (CarPlay pokazuje tylko natywne aplikacje zatwierdzone przez Apple). „Nawiguj” przekazuje cel do Apple Map albo Google Maps, które same wyświetlają się na CarPlay.
-- **Karta startowa na telefonie:** na górze ekranu, nad paskiem „Nadchodzące”. Z przystankami: „Jedź: 3 przystanki” z przyciskiem „Jedź”. Bez przystanków: „Najbliżej: nazwa, odległość” z przyciskiem „Nawiguj” (najbliższe miejsce z zakładki Do zrobienia). Bez zgody na lokalizację karta się nie pokazuje.
+- **Bez karty startowej:** karta „Jedź / Najbliżej” nad Nadchodzącymi została zbudowana i 4.12.2026 usunięta z telefonu; jej rolę pełni pasek przystanków i lista posortowana „Najbliżej mnie”.
 - **Aplikacja do nawigacji:** ustawiana raz w menu: Apple Mapy albo Google Maps. Apple Mapy prowadzą do jednego miejsca; trasa z kilkoma przystankami zawsze otwiera się w Google Maps, bo oficjalny link Apple nie obsługuje wielu celów.
 - **Przystanki w bazie:** zapisane w Supabase, wspólne dla laptopa i telefonu.
-- **Ikona na ekranie głównym:** aplikacja działa jako PWA: otwiera się na pełnym ekranie i nie wymaga ponownego logowania.
-- **Bez zasięgu:** ostatnio pobrane miejsca są zapisane w telefonie; lista, karty i „Nawiguj” działają offline (mapa w atlasie może być wtedy pusta).
+- **Ikona na ekranie głównym:** otwiera się na pełnym ekranie i nie wymaga ponownego logowania. Pełne PWA (manifest, praca offline) jest jeszcze do zrobienia (krok 11).
+- **Bez zasięgu (do zrobienia):** ostatnio pobrane miejsca mają być zapisane w telefonie; lista, karty i „Nawiguj” działają offline (mapa w atlasie może być wtedy pusta).
 
 ### Kryteria akceptacji: telefon w samochodzie
 
@@ -653,14 +741,14 @@ Od otwarcia aplikacji do trasy na ekranie CarPlay wystarczają dwa stuknięcia; 
 **KA-C1. Start z przystankami**
 
 - Zakładając, że mam 3 przystanki zaplanowane na laptopie,
-- kiedy otwieram aplikację w telefonie i stukam „Jedź”,
+- kiedy otwieram aplikację w telefonie i stukam „Nawiguj” w pasku przystanków,
 - wtedy Google Maps otwiera trasę od mojej lokalizacji przez 3 przystanki, a na podłączonym CarPlay widać ją od razu.
 
 **KA-C2. Start bez przystanków**
 
 - Zakładając, że nie mam przystanków i lokalizacja jest włączona,
-- kiedy otwieram aplikację,
-- wtedy na górze widzę najbliższe miejsce z zakładki Do zrobienia z odległością i przyciskiem „Nawiguj”.
+- kiedy otwieram widok Lista,
+- wtedy lista jest posortowana „Najbliżej mnie”, a najbliższe miejsce z zakresu Planowane jest na górze z odległością.
 
 **KA-C3. Wybrana aplikacja do nawigacji**
 
@@ -671,14 +759,24 @@ Od otwarcia aplikacji do trasy na ekranie CarPlay wystarczają dwa stuknięcia; 
 **KA-C4. Apple Mapy i kilka przystanków**
 
 - Zakładając, że wybrałem Apple Mapy i mam 3 przystanki,
-- kiedy stukam „Jedź”,
+- kiedy stukam „Nawiguj” w pasku przystanków,
 - wtedy widzę informację „Trasa z przystankami otworzy się w Google Maps” i wybór: „Otwórz w Google Maps” albo „Tylko pierwszy przystanek w Apple Mapach”.
 
-**KA-C5. Bez zasięgu**
+**KA-C5. Bez zasięgu (do zrobienia)**
 
 - Zakładając, że telefon nie ma internetu, a aplikacja była otwierana wcześniej,
 - kiedy ją otwieram,
 - wtedy widzę listę i karty miejsc z dopiskiem „Bez internetu, dane z 29.11, 07:40”, a „Nawiguj” otwiera aplikację nawigacyjną.
+
+## Archiwum
+
+Archiwum to siatka sesji zdjęciowych ze wszystkich miejsc (menu → Archiwum), na pełnym ekranie.
+
+- **Kafel sesji:** okładka 4:3, nazwa miejsca, data sesji i liczba zdjęć, miejscowość; sesja bez zdjęć ma kafel „brak zdjęć” ze skrótem „Dodaj zdjęcia”. Menu „⋯” przy kaflu: edycja sesji.
+- **Filtry:** listy wyboru „Rok”, „Typ”, „Województwo” (pierwsza opcja to sama nazwa listy) i „Wyczyść”, gdy któryś jest wybrany.
+- **Sortowanie:** Data sesji (najnowsze), Data oznaczenia (najnowsze), Własna kolejność. Własną kolejność układa się przeciąganiem za uchwyt (pod fotoksiążkę). Na telefonie sortowanie to okrągły przycisk z ikoną strzałek w jednym rzędzie z filtrami; zielona kropka oznacza kolejność inną niż domyślna. Gdy brakuje miejsca, listy Typ i Województwo skracają się wielokropkiem.
+- **Podgląd zdjęć:** duży widok sesji jako taśma przewijana kciukiem (płynnie, bez skoku), z gestami i trybem pełnoekranowym po obróceniu telefonu.
+- **Edycja sesji:** data, zdjęcia z wyborem okładki, notatka, usuwanie sesji; w karcie miejsca jedno „Edytuj” otwiera okno wszystkich sesji z przełącznikiem dat.
 
 ## Kolekcje
 
@@ -697,43 +795,43 @@ Kolekcja to uporządkowana lista zdjęć z Archiwum, z różnych miejsc i sesji,
 
 *Job story: Kiedy chcę komuś pokazać zdjęcia z kilku miejsc albo złożyć fotoksiążkę, chcę mieć je w jednym miejscu i w mojej kolejności, żeby nie szukać ich po albumach w telefonie.*
 
-**KA-C1. Nowa kolekcja z podglądu zdjęcia**
+**KA-KO1. Nowa kolekcja z podglądu zdjęcia**
 
 - Zakładając, że oglądam zdjęcie w Archiwum,
 - kiedy naciskam „Dodaj do kolekcji”, wybieram „Nowa kolekcja” i wpisuję nazwę,
 - wtedy kolekcja powstaje z tym zdjęciem jako pierwszym i widzę ją w menu „Kolekcje”.
 
-**KA-C2. Dodanie do istniejącej kolekcji**
+**KA-KO2. Dodanie do istniejącej kolekcji**
 
 - Zakładając, że kolekcja ma już zdjęcia,
 - kiedy dodaję do niej kolejne zdjęcie,
 - wtedy trafia ono na koniec kolekcji; jeśli już w niej jest, widzę informację i nic się nie dubluje.
 
-**KA-C3. Wybór wielu zdjęć**
+**KA-KO3. Wybór wielu zdjęć**
 
 - Zakładając, że w kolekcji nacisnąłem „Dodaj zdjęcia”,
 - kiedy zaznaczam trzy zdjęcia z różnych miejsc i zatwierdzam,
 - wtedy trafiają na koniec kolekcji w kolejności zaznaczania, a w trakcie wyboru widzę na nich numery 1, 2, 3.
 
-**KA-C4. Zmiana kolejności**
+**KA-KO4. Zmiana kolejności**
 
 - Zakładając, że kolekcja ma co najmniej dwa zdjęcia,
 - kiedy przeciągam zdjęcie na inne miejsce albo wybieram „Na początek” lub „Na koniec”,
 - wtedy numery się przeliczają, a nowa kolejność zostaje po ponownym otwarciu aplikacji.
 
-**KA-C5. Okładka**
+**KA-KO5. Okładka**
 
 - Zakładając, że zmieniam pierwsze zdjęcie kolekcji,
 - kiedy wracam do listy kolekcji,
 - wtedy kafelek pokazuje nowe pierwsze zdjęcie.
 
-**KA-C6. Pokaz bez podpisów**
+**KA-KO6. Pokaz bez podpisów**
 
 - Zakładając, że otwieram kolekcję,
 - kiedy naciskam „Pokaż”,
 - wtedy zdjęcia przewijają się na pełnym ekranie w kolejności kolekcji, bez podpisów, z licznikiem; podpisy mogę włączyć jednym przyciskiem.
 
-**KA-C7. Usunięcia**
+**KA-KO7. Usunięcia**
 
 - Zakładając, że zdjęcie jest w kolekcji,
 - kiedy usuwam je z kolekcji, wtedy zostaje w Archiwum;
@@ -743,10 +841,11 @@ Kolekcja to uporządkowana lista zdjęć z Archiwum, z różnych miejsc i sesji,
 
 - [x] Dorysować na makiecie wersję na telefon
 - [x] Dorysować widok Archiwum
-- [ ] Zbudować interfejs nowej aplikacji według tej specyfikacji
+- [x] Zbudować interfejs nowej aplikacji według tej specyfikacji (kroki 0–10)
 - [x] Dodać pole województwa i nauczyć przegląd je wypełniać (baza wylicza je sama ze współrzędnych, supabase/voivodeships.sql)
-- [x] Przełączyć cotygodniowy przegląd na Supabase (rutyna Claude Code, środowisko wszystko-nowe)
-- [ ] Wrócić do pracy w Figmie po odnowieniu limitu lub przejściu na plan Professional
+- [x] Przełączyć cotygodniowy przegląd na Supabase (rutyna Claude Code, 8.12.2026)
+- [ ] Krok 11: eksporty (CSV do Moich map, JSON) i pełne PWA z pracą offline
 - [ ] Kolekcje: etap 1 (tabele, lista, dodawanie z podglądu, pokaz)
 - [ ] Kolekcje: etap 2 (wybór wielu zdjęć, przeciąganie kolejności)
 - [ ] Kolekcje: etap 3 (eksport ZIP do fotoksiążki)
+- [ ] Wrócić do pracy w Figmie po odnowieniu limitu lub przejściu na plan Professional
