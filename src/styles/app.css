@@ -94,7 +94,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
   /* Nagłówek przewija się z treścią (od 6.12.2026); przy górnej krawędzi zostaje pasek .control
      z pełnym tłem, które Safari 26 na iOS przedłuża pod pasek statusu. */
   padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top));
-  background: var(--ground);
+  background: var(--ground); border-bottom: 0; /* od 9.12.2026: bez linii pod nagłówkiem, jak w natywnej aplikacji */
 }
 /* od 9.12.2026: stały pasek z pełnym tłem przy górnej krawędzi. Safari 26 na iOS przedłuża jego kolor
    pod pasek statusu, zamiast rozmywać przewijaną treść gradientem. */
