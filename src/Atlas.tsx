@@ -132,14 +132,7 @@ export default function Atlas() {
     const ro = new ResizeObserver(() => setControlH(Math.round(el.getBoundingClientRect().height)));
     ro.observe(el);
     controlObs.current = ro;
-    // Safari 26 na iOS: rozmycie przy górnej krawędzi znika dopiero po pierwszym przewinięciu, bo wtedy Safari
-    // zauważa przyklejony pasek z pełnym tłem. Przesuwamy stronę o 1 px i z powrotem raz, gdy pasek się pojawi.
-    if (!nudged.current && window.scrollY === 0) {
-      nudged.current = true;
-      requestAnimationFrame(() => { window.scrollTo(0, 1); requestAnimationFrame(() => { if (window.scrollY <= 1) window.scrollTo(0, 0); }); });
-    }
   }, []);
-  const nudged = useRef(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [phoneSearch, setPhoneSearch] = useState(false);

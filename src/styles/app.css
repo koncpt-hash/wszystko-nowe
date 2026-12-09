@@ -98,12 +98,6 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
   padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top));
   background: var(--ground);
 }
-/* od 9.12.2026: stały pasek z pełnym tłem przy górnej krawędzi. Safari 26 na iOS przedłuża jego kolor
-   pod pasek statusu, zamiast rozmywać przewijaną treść gradientem. */
-/* Safari sprawdza (hit-test) element tuż pod paskiem statusu, więc pasek sięga 8 px niżej i nie ma pointer-events: none
-   (takiego elementu hit-test nie widzi). Te 8 px leży na pustym górnym marginesie nagłówka i paska .control, w kolorze tła. */
-.wn-app.phone::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 7; height: calc(env(safe-area-inset-top) + 8px); background: var(--ground); }
-.wn-app.phone.mapfull::before { display: none; } /* mapa na pełnym ekranie sięga pod pasek statusu */
 .phone-search { padding: var(--space-3) var(--space-4) 0; }
 .phone .wn-band { margin: var(--space-3) var(--space-4) 0; border-radius: var(--radius-m); }
 .control { position: sticky; top: env(safe-area-inset-top); z-index: 4; display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); background: var(--ground); border-bottom: 1px solid var(--line); }
