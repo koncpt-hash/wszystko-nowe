@@ -34,7 +34,7 @@ export function distanceText(place: Place, here: LatLng | null): string | null {
 export function Header(props: { stats: string; onMenu: () => void; onSearch?: () => void; compact: boolean }) {
   return (
     <header className="wn-header">
-      <Logo height={props.compact ? 24 : 22} />
+      <Logo height={props.compact ? 29 : 26} />
       <span className="wn-stat" title="wszystkie / sfotografowane (odsetek)">{props.stats}</span>
       <span className="spacer" />
       {props.compact && props.onSearch && (

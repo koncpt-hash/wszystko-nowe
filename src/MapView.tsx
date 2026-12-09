@@ -103,6 +103,22 @@ export default function MapView(props: Props) {
     m.touchZoomRotate.disableRotation();
     map.current = m;
 
+    // Telefon: dopóki mapa nie wypełnia ekranu pod paskiem filtrów, przeciąganie po mapie przewija stronę
+    // (chowa nagłówek i Nadchodzące), a nie przesuwa mapy. Gdy mapa dojedzie do paska, przeciąganie przesuwa mapę.
+    // Szczypanie (zoom) działa cały czas.
+    const syncPan = () => {
+      const app = box.current?.closest(".wn-app.phone");
+      if (!app || app.classList.contains("mapfull")) { if (!m.dragPan.isEnabled()) m.dragPan.enable(); return; }
+      // Mapa leży tuż pod paskiem, więc „dojechała” = pasek jest już przyklejony do górnej krawędzi.
+      const bar = app.querySelector<HTMLElement>(".control");
+      const docked = !bar || bar.getBoundingClientRect().top <= (parseFloat(getComputedStyle(bar).top) || 0) + 1;
+      if (docked && !m.dragPan.isEnabled()) m.dragPan.enable();
+      if (!docked && m.dragPan.isEnabled()) m.dragPan.disable();
+    };
+    window.addEventListener("scroll", syncPan, { passive: true });
+    window.addEventListener("resize", syncPan);
+    requestAnimationFrame(syncPan);
+
     const addImages = () => {
       const { ring, badge } = pinImages(window.devicePixelRatio || 1);
       const opt = { pixelRatio: window.devicePixelRatio || 1, sdf: true };
@@ -135,10 +151,14 @@ export default function MapView(props: Props) {
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     // Kontener zmienia wysokość bez zmiany okna (telefon: mapa do dołu ekranu pod paskiem filtrów).
-    const ro = new ResizeObserver(() => m.resize());
+    const ro = new ResizeObserver(() => { m.resize(); syncPan(); }); // też po przejściu telefon ↔ desktop
     ro.observe(box.current!);
 
-    return () => { obs.disconnect(); ro.disconnect(); m.remove(); map.current = null; };
+    const fullObs = new MutationObserver(syncPan);
+    const app = box.current!.closest(".wn-app");
+    if (app) fullObs.observe(app, { attributes: true, attributeFilter: ["class"] });
+
+    return () => { obs.disconnect(); ro.disconnect(); fullObs.disconnect(); window.removeEventListener("scroll", syncPan); window.removeEventListener("resize", syncPan); m.remove(); map.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
