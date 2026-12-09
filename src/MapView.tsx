@@ -179,7 +179,7 @@ export default function MapView(props: Props) {
       const b = boundsOf(props.fit.places)!;
       const { right, bottom } = props.inset;
       m.setPadding({ top: 0, left: 0, right, bottom });
-      try { m.fitBounds(b, { padding: 48, maxZoom: 13, duration: 0 }); } catch { /* za mały kadr */ }
+      try { m.fitBounds(b, { padding: visiblePad(m), maxZoom: 13, duration: 0 }); } catch { /* za mały kadr */ }
       return;
     }
     if (props.here) {
@@ -195,6 +195,16 @@ export default function MapView(props: Props) {
 
   // Automatyczny zoom po zmianie karty albo filtrów (KA-W5): wszystkie widoczne miejsca w kadrze.
   // W trybie trasy kadr trzyma trasa. Ukryta mapa (telefon, widok Lista) dopasuje się przy pokazaniu.
+  // Widoczna część mapy: na telefonie mapa sięga pod dolną krawędź ekranu (wypełnia go dopiero po przewinięciu),
+  // a od góry może ją zasłaniać przyklejony pasek .control. Kadr liczymy tylko dla tego, co widać.
+  const visiblePad = (m: maplibregl.Map) => {
+    const r = m.getCanvas().getBoundingClientRect();
+    const bar = document.querySelector(".phone .control");
+    const topEdge = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    const top = Math.max(0, Math.min(topEdge - r.top, r.height / 2));
+    const bottom = Math.max(0, Math.min(r.bottom - window.innerHeight, r.height / 2));
+    return { top: 48 + top, bottom: 48 + bottom, left: 48, right: 48 };
+  };
   const pendingFit = useRef(false);
   const fitPlaces = () => {
     const m = map.current, pts = latest.current.fit?.places ?? [];
@@ -205,7 +215,7 @@ export default function MapView(props: Props) {
     if (!b) return;
     const { right, bottom } = latest.current.inset;
     m.setPadding({ top: 0, left: 0, right, bottom });
-    try { m.fitBounds(b, { padding: 48, maxZoom: 13, duration: 700 }); } catch { /* za mały kadr */ }
+    try { m.fitBounds(b, { padding: visiblePad(m), maxZoom: 13, duration: 700 }); } catch { /* za mały kadr */ }
   };
   useEffect(() => { if (props.fit?.n) fitPlaces(); }, [props.fit?.n]);
   useEffect(() => {
