@@ -95,8 +95,8 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone .wn-header {
   /* Nagłówek przewija się z treścią (od 6.12.2026); przy górnej krawędzi zostaje pasek .control
      z pełnym tłem, które Safari 26 na iOS przedłuża pod pasek statusu. */
-  /* od 9.12.2026: +8 px nad logo, żeby wyjść spod rozmycia, które iOS 26 dokłada pod paskiem statusu. */
-  padding-top: calc(env(safe-area-inset-top) + 8px); height: calc(64px + env(safe-area-inset-top));
+  /* od 9.12.2026: +12 px nad logo, żeby wyjść spod rozmycia, które iOS 26 dokłada pod paskiem statusu. */
+  padding-top: calc(env(safe-area-inset-top) + 12px); height: calc(68px + env(safe-area-inset-top));
   background: var(--ground);
 }
 .phone-search { padding: var(--space-3) var(--space-4) 0; }
