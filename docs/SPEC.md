@@ -11,7 +11,7 @@ Aplikacja to osobisty atlas projektu fotograficznego „Wszystko nowe”: mapa n
 - **Mapa:** MapLibre z jasnym stylem MapTiler lub OpenFreeMap; nazwy dzielnic bez wersalików
 - **Kierunek wizualny:** mapa w stylu Placeme (pełny ekran, lista z boku, wyciszone tło); typografia i paleta w duchu harvey.ai / jackandjill.ai (szeryfowe nagłówki, ciepłe kolory, przeplot jasnych i ciemnych sekcji)
 - **Zasady stałe:** bez tekstu wersalikami, minimum 12 px
-- **Poza zakresem tej specyfikacji:** nic; wersja na telefon, desktop i Archiwum są opisane niżej.
+- **Poza zakresem tej specyfikacji:** nic; wersja na telefon, desktop, Archiwum i Kolekcje są opisane niżej.
 
 **Jak czytać kryteria akceptacji.** Sekcje z logiką warunkową mają job story (po co to jest) i kryteria w formacie Zakładając / Kiedy / Wtedy (jak sprawdzić, że działa). Kryterium oznaczone „propozycja” to założenie, które wyszło przy pisaniu i czeka na decyzję.
 
@@ -680,11 +680,73 @@ Od otwarcia aplikacji do trasy na ekranie CarPlay wystarczają dwa stuknięcia; 
 - kiedy ją otwieram,
 - wtedy widzę listę i karty miejsc z dopiskiem „Bez internetu, dane z 29.11, 07:40”, a „Nawiguj” otwiera aplikację nawigacyjną.
 
+## Kolekcje
+
+Kolekcja to uporządkowana lista zdjęć z Archiwum, z różnych miejsc i sesji, w kolejności ustalonej ręcznie. Służy do pokazywania zdjęć komuś na pełnym ekranie i do przygotowania fotoksiążki, w której kolejność ma znaczenie.
+
+- **Dane:** tabele `collections` (nazwa, kolejność na liście) i `collection_items` (kolekcja, zdjęcie, pozycja). Kolekcja wskazuje zdjęcia, nie kopiuje ich. Jedno zdjęcie może być w wielu kolekcjach, w jednej kolekcji najwyżej raz. Usunięcie zdjęcia z Archiwum usuwa je z kolekcji; usunięcie kolekcji nie usuwa zdjęć.
+- **Wejście:** osobna pozycja „Kolekcje” w menu, obok Archiwum. Lista kolekcji to kafelki z okładką, nazwą i liczbą zdjęć.
+- **Okładka:** zawsze pierwsze zdjęcie kolekcji.
+- **Dodawanie:** z podglądu zdjęcia w Archiwum („Dodaj do kolekcji”, z opcją „Nowa kolekcja”) albo w kolekcji przez „Dodaj zdjęcia”: siatka wszystkich zdjęć z filtrami Archiwum, wybór wielu naraz z numerami w kolejności zaznaczania.
+- **Układanie:** siatka miniatur z numerami; przeciąganie (na telefonie po przytrzymaniu) oraz w menu zdjęcia „Na początek”, „Na koniec”, „Usuń z kolekcji”.
+- **Pokaz:** „Pokaż” otwiera podgląd na pełnym ekranie (ten sam co w Archiwum), z licznikiem „12 / 48”. Podpisy (miejsce, miejscowość, data sesji) są domyślnie ukryte i można je włączyć.
+- **Kolejność ciągła:** na razie jedna lista bez podziału na strony. Rozkładówki (pary, strony fotoksiążki) mogą dojść później.
+- **Etapy:** 1) tabele, lista kolekcji, dodawanie z podglądu, pokaz; 2) wybór wielu zdjęć i przeciąganie kolejności; 3) eksport ZIP z plikami `001_…`, `002_…` w pełnej rozdzielczości.
+
+### Kryteria akceptacji: kolekcje
+
+*Job story: Kiedy chcę komuś pokazać zdjęcia z kilku miejsc albo złożyć fotoksiążkę, chcę mieć je w jednym miejscu i w mojej kolejności, żeby nie szukać ich po albumach w telefonie.*
+
+**KA-C1. Nowa kolekcja z podglądu zdjęcia**
+
+- Zakładając, że oglądam zdjęcie w Archiwum,
+- kiedy naciskam „Dodaj do kolekcji”, wybieram „Nowa kolekcja” i wpisuję nazwę,
+- wtedy kolekcja powstaje z tym zdjęciem jako pierwszym i widzę ją w menu „Kolekcje”.
+
+**KA-C2. Dodanie do istniejącej kolekcji**
+
+- Zakładając, że kolekcja ma już zdjęcia,
+- kiedy dodaję do niej kolejne zdjęcie,
+- wtedy trafia ono na koniec kolekcji; jeśli już w niej jest, widzę informację i nic się nie dubluje.
+
+**KA-C3. Wybór wielu zdjęć**
+
+- Zakładając, że w kolekcji nacisnąłem „Dodaj zdjęcia”,
+- kiedy zaznaczam trzy zdjęcia z różnych miejsc i zatwierdzam,
+- wtedy trafiają na koniec kolekcji w kolejności zaznaczania, a w trakcie wyboru widzę na nich numery 1, 2, 3.
+
+**KA-C4. Zmiana kolejności**
+
+- Zakładając, że kolekcja ma co najmniej dwa zdjęcia,
+- kiedy przeciągam zdjęcie na inne miejsce albo wybieram „Na początek” lub „Na koniec”,
+- wtedy numery się przeliczają, a nowa kolejność zostaje po ponownym otwarciu aplikacji.
+
+**KA-C5. Okładka**
+
+- Zakładając, że zmieniam pierwsze zdjęcie kolekcji,
+- kiedy wracam do listy kolekcji,
+- wtedy kafelek pokazuje nowe pierwsze zdjęcie.
+
+**KA-C6. Pokaz bez podpisów**
+
+- Zakładając, że otwieram kolekcję,
+- kiedy naciskam „Pokaż”,
+- wtedy zdjęcia przewijają się na pełnym ekranie w kolejności kolekcji, bez podpisów, z licznikiem; podpisy mogę włączyć jednym przyciskiem.
+
+**KA-C7. Usunięcia**
+
+- Zakładając, że zdjęcie jest w kolekcji,
+- kiedy usuwam je z kolekcji, wtedy zostaje w Archiwum;
+- kiedy usuwam je z Archiwum, wtedy znika też z kolekcji, a pozostałe zdjęcia zachowują kolejność.
+
 ## Otwarte punkty i następne kroki
 
 - [x] Dorysować na makiecie wersję na telefon
 - [x] Dorysować widok Archiwum
 - [ ] Zbudować interfejs nowej aplikacji według tej specyfikacji
 - [x] Dodać pole województwa i nauczyć przegląd je wypełniać (baza wylicza je sama ze współrzędnych, supabase/voivodeships.sql)
-- [ ] Przełączyć cotygodniowy przegląd na Supabase
+- [x] Przełączyć cotygodniowy przegląd na Supabase (rutyna Claude Code, środowisko wszystko-nowe)
 - [ ] Wrócić do pracy w Figmie po odnowieniu limitu lub przejściu na plan Professional
+- [ ] Kolekcje: etap 1 (tabele, lista, dodawanie z podglądu, pokaz)
+- [ ] Kolekcje: etap 2 (wybór wielu zdjęć, przeciąganie kolejności)
+- [ ] Kolekcje: etap 3 (eksport ZIP do fotoksiążki)
