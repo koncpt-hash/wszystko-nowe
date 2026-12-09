@@ -4,6 +4,8 @@
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--ground); color-scheme: light; }
 [data-theme="dark"] body { color-scheme: dark; }
+/* od 9.12.2026: na ekranach dotykowych bez pionowego paska przewijania strony, jak w natywnej aplikacji. */
+@media (pointer: coarse) { html { scrollbar-width: none; } html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; } }
 .wn-app { min-height: 100%; padding: 0; }
 .wn-app.center { display: grid; place-items: center; padding: var(--space-6); text-align: center; }
 .wn-app .err { color: var(--danger); }
@@ -94,7 +96,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
   /* Nagłówek przewija się z treścią (od 6.12.2026); przy górnej krawędzi zostaje pasek .control
      z pełnym tłem, które Safari 26 na iOS przedłuża pod pasek statusu. */
   padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top));
-  background: var(--ground); border-bottom: 0; /* od 9.12.2026: bez linii pod nagłówkiem, jak w natywnej aplikacji */
+  background: var(--ground);
 }
 /* od 9.12.2026: stały pasek z pełnym tłem przy górnej krawędzi. Safari 26 na iOS przedłuża jego kolor
    pod pasek statusu, zamiast rozmywać przewijaną treść gradientem. */
