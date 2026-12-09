@@ -34,10 +34,11 @@ const POLAND: LngLatBoundsLike = [[14.07, 49.0], [24.15, 54.9]];
 
 /** Pochylenie mapy zależne od przybliżenia (od 9.12.2026): płasko do zoomu 14, potem łagodnie do 50° przy zoomie 16,
  *  żeby budynki w 3D było widać jako bryły. Przy oddaleniu mapa sama wraca do widoku z góry. */
-export function pitchForZoom(z: number): number {
+export function pitchForZoom(z: number, max = typeof window !== "undefined" && window.innerWidth < 600 ? 40 : 50): number {
+  // Telefon: najwyżej 40°, bo mniejsze pochylenie to mniej kafli i brył przy horyzoncie (lżej dla telefonu).
   if (z <= 14) return 0;
-  if (z >= 16) return 50;
-  return Math.round(((z - 14) / 2) * 50);
+  if (z >= 16) return max;
+  return Math.round(((z - 14) / 2) * max);
 }
 
 type Props = {
@@ -139,10 +140,23 @@ export default function MapView(props: Props) {
     m.on("load", () => { addImages(); applyFilters(m); applyRoute(m); });
     m.on("style.load", () => { addImages(); applyFilters(m); applyRoute(m); });
 
-    // Po każdym ruchu (zoom kółkiem, szczypanie, przelot) mapa dochyla się do kąta pasującego do przybliżenia.
-    m.on("moveend", () => {
-      const want = pitchForZoom(m.getZoom());
-      if (Math.abs(m.getPitch() - want) > 1) m.easeTo({ pitch: want, duration: 600 });
+    // Po ruchu (zoom kółkiem, szczypanie, przelot) mapa dochyla się do kąta pasującego do przybliżenia.
+    // Tylko gdy nikt nie dotyka mapy i nic się nie rusza: dochylanie w trakcie gestu walczyło z palcami
+    // i na telefonie potrafiło zablokować mapę (poprawka 9.12.2026). Własne dochylenie nie uruchamia kolejnego.
+    let touching = 0, pitchTimer = 0;
+    const cv = m.getCanvasContainer();
+    const onTouch = (e: TouchEvent) => { touching = e.touches.length; if (touching) window.clearTimeout(pitchTimer); };
+    cv.addEventListener("touchstart", onTouch, { passive: true });
+    cv.addEventListener("touchend", onTouch, { passive: true });
+    cv.addEventListener("touchcancel", onTouch, { passive: true });
+    m.on("moveend", (e: { autoPitch?: boolean }) => {
+      if (e.autoPitch) return;
+      window.clearTimeout(pitchTimer);
+      pitchTimer = window.setTimeout(() => {
+        if (touching || m.isMoving() || m.isZooming() || m.isRotating()) return;
+        const want = pitchForZoom(m.getZoom());
+        if (Math.abs(m.getPitch() - want) > 1) m.easeTo({ pitch: want, duration: 500 }, { autoPitch: true });
+      }, 250);
     });
 
     m.on("contextmenu", (e) => { latest.current.onAddAt?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }); });
