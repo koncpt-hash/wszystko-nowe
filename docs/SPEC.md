@@ -65,7 +65,7 @@ Ekran składa się z mapy i listy miejsc, nad którą stoi przełącznik zakresu
 
 | Element | Zachowanie |
 | --- | --- |
-| Nagłówek | Logo i statystyki w formacie „100/10 (10%)”: wszystkie miejsca / sfotografowane (odsetek). Więcej nie trzeba. |
+| Nagłówek | Logo po lewej, po prawej statystyka „10% 10/99”: odsetek sfotografowanych (zielony, accent-text, 700), obok sfotografowane / wszystkie (ink). Dolna krawędź nagłówka to pasek postępu: zielony odcinek 3 px o długości równej odsetkowi, dalej zwykła linia (od 9.12.2026). Więcej nie trzeba. |
 | Przełącznik zakresu nad listą | Planowane (domyślny), Zrobione, Wszystkie; każdy z licznikiem. Segmenty równej szerokości, aktywny biały i pogrubiony (styl trezor.io) |
 | Pasek „Nadchodzące” | Zawsze 6 najbliższych otwarć w całej bazie, niezależnie od filtrów; obok tytułu plakietka propozycji z przeglądu („1 nowa”, „3 nowe”, „16 nowych”) i data ostatniego przeglądu |
 | Lista | Karty miejsc: etykiety statusu i typu, nazwa, miejscowość, termin, odległość i ikona przystanku (map-pin-area); klik otwiera kartę miejsca |
@@ -585,7 +585,7 @@ Na telefonie lista i mapa to dwa widoki pod jednym, przyklejonym blokiem sterowa
 
 | Element | Zachowanie |
 | --- | --- |
-| Nagłówek | Logo (29 px), statystyki, lupa (wyszukiwarka), menu. Przewija się razem z treścią; nad logo 12 px odstępu, żeby wyszło spod rozmycia, które iOS 26 dokłada pod paskiem statusu |
+| Nagłówek | Logo (29 px), statystyka „10% 10/99” wyrównana do prawej, lupa (wyszukiwarka), menu; u dołu pasek postępu jak na desktopie. Przewija się razem z treścią; nad logo 12 px odstępu, żeby wyszło spod rozmycia, które iOS 26 dokłada pod paskiem statusu |
 | Pasek „Nadchodzące” | Przewijane karty z datą ostatniej aktualizacji (data ostatniego cotygodniowego przeglądu) |
 | Blok przyklejony do góry | Rząd 1: przełącznik zakresu Planowane / Zrobione / Wszystkie. Rząd 2: przycisk „Filtry (n)”, przewijane etykiety aktywnych filtrów, licznik „X z 109” i „Wyczyść”. Wspólny dla listy i mapy |
 | Lista / Mapa | Pływający przycisk w prawym dolnym rogu (domyślnie widok Mapa), obok paska przystanków |
