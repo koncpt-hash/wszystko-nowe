@@ -1,6 +1,6 @@
 // Komponenty interfejsu na klasach design systemu (src/styles/components.css).
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Place, Route } from "./supabase";
 import Icon from "./Icon";
 import Logo from "./Logo";
@@ -31,11 +31,17 @@ export function distanceText(place: Place, here: LatLng | null): string | null {
 
 // ---------- nagłówek ----------
 
-export function Header(props: { stats: string; onMenu: () => void; onSearch?: () => void; compact: boolean }) {
+export function Header(props: { progress: { total: number; shot: number; pct: number }; onMenu: () => void; onSearch?: () => void; compact: boolean }) {
+  const { total, shot, pct } = props.progress;
+  const label = `Sfotografowane: ${shot} z ${total} (${pct}%)`;
   return (
-    <header className="wn-header">
+    <header className="wn-header" style={{ "--progress": `${pct}%` } as CSSProperties}>
       <Logo height={props.compact ? 29 : 26} />
-      <span className="wn-stat" title="wszystkie / sfotografowane (odsetek)">{props.stats}</span>
+      {/* od 9.12.2026: odsetek na zielono, w nawiasie wszystkie/sfotografowane; dolna krawędź nagłówka to pasek postępu */}
+      <span className="wn-stat" title="odsetek sfotografowanych (wszystkie/sfotografowane)" aria-label={label}>
+        <b className="pct">{pct}%</b> ({total}/{shot})
+      </span>
+      <span className="wn-progress" role="progressbar" aria-label="Postęp projektu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} />
       <span className="spacer" />
       {props.compact && props.onSearch && (
         <button className="wn-btn-icon" aria-label="Szukaj" onClick={props.onSearch}><Icon name="szukaj" l /></button>

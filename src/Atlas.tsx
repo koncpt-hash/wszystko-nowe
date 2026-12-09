@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { supabase, VOIVODESHIPS, type Place, type Route } from "./supabase";
 import { NAV_APP_LABEL, navigateUrl, routeUrl, useAtlasData, useLocation, type NavApp } from "./data";
 import {
-  activeCount, chips as chipsOf, facetCounts, headerStats, openingYears, resultCount, tabCounts,
+  activeCount, chips as chipsOf, facetCounts, headerProgress, openingYears, resultCount, tabCounts,
   upcomingBar, visiblePlaces, ROUTE_RADII, type Context, type Filters, type RouteRadius,
 } from "./logic/filters";
 import { routeEnds, routeLengthKm, routeLine, routePositions, sortByRoute, type Direction } from "./logic/route";
@@ -425,7 +425,7 @@ export default function Atlas() {
   if (phone) {
     return (
       <div className={`wn-app phone${phoneView === "map" ? " mapview" : ""}${mapFull && phoneView === "map" ? " mapfull" : ""}`} style={{ "--control-h": `${controlH}px` } as React.CSSProperties}>
-        <Header stats={headerStats(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
+        <Header progress={headerProgress(places)} compact onMenu={() => setMenuOpen((o) => !o)} onSearch={() => setPhoneSearch((o) => !o)} />
         {menuPop}
         {phoneSearch && <div className="phone-search">{search}</div>}
         <UpcomingStrip places={upcomingBar(places, now)} reviewed={reviewed} onPick={open} proposals={proposals.length} onProposals={() => setProposalsOpen(true)} />
@@ -478,7 +478,7 @@ export default function Atlas() {
   // ---------------- desktop ----------------
   return (
     <div className={`wn-app desk${mapFull ? " mapfull" : ""}`}>
-      <Header stats={headerStats(places)} compact={false} onMenu={() => setMenuOpen((o) => !o)} />
+      <Header progress={headerProgress(places)} compact={false} onMenu={() => setMenuOpen((o) => !o)} />
       {menuPop}
       <div className="cols">
         <aside className="col-filters" aria-label="Filtry">

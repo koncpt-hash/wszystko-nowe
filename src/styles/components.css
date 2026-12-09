@@ -119,7 +119,11 @@
   background: var(--ground); border-bottom: 1px solid var(--line);
 }
 .wn-wordmark { font: 700 22px/1 var(--font-display); font-variation-settings: "wdth" 120; letter-spacing: -0.22px; color: var(--ink); white-space: nowrap; }
-.wn-header .wn-stat { font: 600 16px/20px var(--font-data); color: var(--ink-muted); }
+.wn-header { position: relative; }
+.wn-header .wn-stat { font: 600 16px/20px var(--font-data); color: var(--ink); white-space: nowrap; }
+.wn-header .wn-stat .pct { font-weight: 700; color: var(--accent-text); }
+/* Dolna krawędź nagłówka jako pasek postępu (od 9.12.2026): zielony odcinek = odsetek sfotografowanych, reszta to zwykła linia. */
+.wn-progress { position: absolute; left: 0; bottom: -1px; height: 3px; width: var(--progress, 0%); background: var(--accent); border-radius: 0 2px 2px 0; pointer-events: none; }
 .wn-header .spacer { flex: 1; }
 .wn-shortcut {
   display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;

@@ -128,6 +128,13 @@ export function resultCount(places: Place[], tab: Tab, f: Filters, ctx: Context)
 }
 
 /** Nagłówek „100/10 (10%)”: wszystkie / sfotografowane (odsetek), bez względu na filtry. */
+/** Postęp do nagłówka: liczby i odsetek osobno, żeby pokazać je graficznie (pasek u dołu nagłówka, od 9.12.2026). */
+export function headerProgress(places: Place[]): { total: number; shot: number; pct: number } {
+  const total = places.length;
+  const shot = places.filter((p) => p.shot).length;
+  return { total, shot, pct: total ? Math.round((shot / total) * 100) : 0 };
+}
+
 export function headerStats(places: Place[]): string {
   const total = places.length;
   const shot = places.filter((p) => p.shot).length;
