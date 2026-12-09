@@ -292,7 +292,18 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone .wn-viewer .nav.prev { transform: rotate(90deg); }
 .phone .wn-viewer .nav.next { transform: rotate(-90deg); }
 .wn-archive .filters .sort { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto; order: 9; font: 500 14px/20px var(--font-text); color: var(--ink-muted); }
-.phone .wn-archive .filters .sort { margin-left: 0; }
+.wn-archive .filters .sort > .wn-i, .wn-archive .filters .sort > .dot { display: none; }
+/* od 9.12.2026: na telefonie sortowanie jako okrągły przycisk z ikoną (systemowa lista wyboru pod spodem, niewidoczna),
+   żeby zmieściło się w jednej linii z trzema filtrami. Kropka = inna kolejność niż domyślna. */
+.phone .wn-archive .filters { flex-wrap: nowrap; }
+.phone .wn-archive .filters > select { flex: 0 1 auto; min-width: 0; text-overflow: ellipsis; }
+.phone .wn-archive .filters > select:first-child { flex: none; } /* rok: krótki, nie skracamy */
+.phone .wn-archive .filters > .wn-link { flex: none; }
+.phone .wn-archive .filters .sort { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink); }
+.phone .wn-archive .filters .sort > .wn-i { display: block; }
+.phone .wn-archive .filters .sort > .dot { display: block; position: absolute; top: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-strong); box-shadow: 0 0 0 2px var(--ground); }
+.phone .wn-archive .filters .sort > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.phone .wn-archive .filters .sort > select { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; }
 
 /* Karta wjeżdża od dołu przy otwarciu; przy podmianie miejsca (KA-T6) zostaje na miejscu. */
 @keyframes wn-sheet-in { from { transform: translateY(100%); } to { transform: none; } }

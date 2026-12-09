@@ -316,6 +316,7 @@ export function Archive(props: {
           <option value="">Województwo</option>{voivs.map((v) => <option key={v} value={v}>{v}</option>)}
         </select>
         <span className="sort">
+          <Icon name="sortuj" />{sort !== "shot_on" && <span className="dot" aria-hidden="true" />}
           <label htmlFor="archive-sort">Sortuj:</label>
           <select id="archive-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
             <option value="shot_on">Data sesji (najnowsze)</option>
