@@ -307,13 +307,13 @@ export function Archive(props: {
       </header>
       {all.length > 0 && <div className="filters">
         <select aria-label="Rok sesji" value={year} onChange={(e) => setYear(e.target.value)}>
-          <option value="">Każdy rok</option>{years.map((y) => <option key={y} value={y}>{y}</option>)}
+          <option value="">Rok</option>{years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
         <select aria-label="Typ" value={cat} onChange={(e) => setCat(e.target.value)}>
-          <option value="">Każdy typ</option>{cats.map((c) => <option key={c} value={c}>{categoryLabel(c)}</option>)}
+          <option value="">Typ</option>{cats.map((c) => <option key={c} value={c}>{categoryLabel(c)}</option>)}
         </select>
         <select aria-label="Województwo" value={voiv} onChange={(e) => setVoiv(e.target.value)}>
-          <option value="">Każde województwo</option>{voivs.map((v) => <option key={v} value={v}>{v}</option>)}
+          <option value="">Województwo</option>{voivs.map((v) => <option key={v} value={v}>{v}</option>)}
         </select>
         <span className="sort">
           <label htmlFor="archive-sort">Sortuj:</label>
