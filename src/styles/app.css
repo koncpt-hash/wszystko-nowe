@@ -229,7 +229,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .sortrow .archive-link { margin-left: auto; }
 
 /* ---------- Archiwum ---------- */
-.wn-archive { position: fixed; inset: 0; z-index: 45; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); background: var(--ground); }
+.wn-archive { position: fixed; inset: 0; z-index: 45; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); background: var(--ground); }
 .wn-archive > .body { grid-row-end: -1; } /* bez podpowiedzi i filtrów lista zajmuje resztę wysokości */
 .wn-archive .head { display: flex; align-items: center; gap: var(--space-3); padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) var(--space-3) var(--space-6); border-bottom: 1px solid var(--line); }
 .wn-archive .head h2 { margin: 0; font: 400 22px/28px var(--font-display); }
