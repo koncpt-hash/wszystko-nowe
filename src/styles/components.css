@@ -124,7 +124,7 @@
 .wn-header .wn-stat .pct { font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; } /* cyfry równej szerokości: licznik nie skacze podczas odliczania */
 /* Dolna krawędź nagłówka jako pasek postępu (od 9.12.2026): zielony odcinek = odsetek sfotografowanych, reszta to zwykła linia. */
 .wn-progress { position: absolute; left: 0; bottom: -1px; height: 3px; width: var(--progress, 0%); background: var(--accent); border-radius: 0 2px 2px 0; pointer-events: none; 
-  animation: wn-progress-in 1.4s cubic-bezier(.16, 1, .3, 1) .25s both; /* na start wysuwa się z lewej: szybko rusza i łagodnie zwalnia przy swojej wartości (ease-out expo) */
+  animation: wn-progress-in 1.4s cubic-bezier(.16, 1, .3, 1) 2s both; /* na start wysuwa się z lewej: szybko rusza i łagodnie zwalnia przy swojej wartości (ease-out expo) */
   transition: width 1.4s cubic-bezier(.16, 1, .3, 1); /* dane doszły później albo oznaczono miejsce: dojeżdża tym samym ruchem */
 }
 @keyframes wn-progress-in { from { width: 0; } }

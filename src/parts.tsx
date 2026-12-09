@@ -31,19 +31,18 @@ export function distanceText(place: Place, here: LatLng | null): string | null {
 
 // ---------- nagłówek ----------
 
-/** Liczba „dojeżdża” do wartości tym samym ruchem co pasek postępu (ease-out expo ≈ cubic-bezier(.16,1,.3,1), 1,4 s po 0,25 s). */
-function useCountUp(target: number, duration = 1400, delay = 250): number {
+/** Liczba „dojeżdża” do wartości tym samym ruchem co pasek postępu (ease-out expo ≈ cubic-bezier(.16,1,.3,1), 1,4 s po 2 s od startu). */
+function useCountUp(target: number, duration = 1400, delay = 2000): number {
   const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [value, setValue] = useState(reduce ? target : 0);
   const from = useRef(reduce ? target : 0);
-  const first = useRef(true);
+  // Start liczony od pojawienia się nagłówka, jak opóźnienie animacji paska w CSS: gdy dane dojdą w trakcie czekania, oba ruszają razem.
+  const mounted = useRef(performance.now());
   useEffect(() => {
     if (reduce) { setValue(target); return; }
     const start0 = from.current;
-    const wait = first.current ? delay : 0;
-    first.current = false;
     let raf = 0;
-    const t0 = performance.now() + wait;
+    const t0 = Math.max(performance.now(), mounted.current + delay);
     const tick = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - t0) / duration));
       const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
