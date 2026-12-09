@@ -38,9 +38,9 @@ export function Header(props: { progress: { total: number; shot: number; pct: nu
     <header className="wn-header" style={{ "--progress": `${pct}%` } as CSSProperties}>
       <Logo height={props.compact ? 29 : 26} />
       <span className="spacer" />
-      {/* od 9.12.2026: odsetek na zielono, w nawiasie wszystkie/sfotografowane; dolna krawędź nagłówka to pasek postępu */}
-      <span className="wn-stat" title="odsetek sfotografowanych (wszystkie/sfotografowane)" aria-label={label}>
-        <b className="pct">{pct}%</b> ({total}/{shot})
+      {/* od 9.12.2026: odsetek na zielono, po kropce środkowej sfotografowane/wszystkie; dolna krawędź nagłówka to pasek postępu */}
+      <span className="wn-stat" title="odsetek sfotografowanych · sfotografowane/wszystkie" aria-label={label}>
+        <b className="pct">{pct}%</b> · {shot}/{total}
       </span>
       <span className="wn-progress" role="progressbar" aria-label="Postęp projektu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} />
       {props.compact && props.onSearch && (
