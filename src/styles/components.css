@@ -150,10 +150,10 @@
 .wn-suggest mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--status-build); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 /* ---------- przełącznik segmentowy (Lista / Mapa, zakres listy, status) ---------- */
-.wn-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--surface-sunken); } /* od 8.12.2026: jak trezor.io, zaokrąglony prostokąt zamiast pigułki */
+.wn-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: var(--radius-m); background: var(--surface-sunken); } /* od 8.12.2026: jak trezor.io, zaokrąglony prostokąt zamiast pigułki */
 .wn-seg button {
   display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px;
-  border: 0; border-radius: 10px; background: none; cursor: pointer;
+  border: 0; border-radius: var(--radius-s); background: none; cursor: pointer;
   font: 500 14px/20px var(--font-text); color: var(--ink-muted);
 }
 .wn-seg button:hover { color: var(--ink); }
@@ -226,7 +226,7 @@
 /* ---------- karta miejsca w liście ---------- */
 .wn-card {
   display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3);
-  padding: var(--space-4) var(--space-5); border-radius: var(--radius-l);
+  padding: var(--space-4) var(--space-5); border-radius: var(--radius-m);
   background: var(--surface);
   transition: box-shadow var(--duration-fast);
   cursor: pointer; text-align: left;
