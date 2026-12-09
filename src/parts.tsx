@@ -148,7 +148,7 @@ export function Chips({ chips, shown, total, onRemove, onClear, onMap }: { chips
         </span>
       ))}
       <span className="wn-count">{shown} z {total}</span>
-      {chips.length > 0 && <button className="wn-link" onClick={onClear}>Wyczyść filtry</button>}
+      {chips.length > 0 && <button className="wn-link" onClick={onClear} aria-label="Wyczyść filtry">Wyczyść</button>}
     </div>
   );
 }

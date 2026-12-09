@@ -323,7 +323,7 @@ export function Archive(props: {
             <option value="custom">Własna kolejność</option>
           </select>
         </span>
-        {(year || cat || voiv) && <button className="wn-link" onClick={() => { setYear(""); setCat(""); setVoiv(""); }}>Wyczyść filtry</button>}
+        {(year || cat || voiv) && <button className="wn-link" onClick={() => { setYear(""); setCat(""); setVoiv(""); }} aria-label="Wyczyść filtry">Wyczyść</button>}
       </div>}
       {custom && shown.length > 1 && (
         <p className="order-hint">{orderErr || "Przeciągnij kafel za uchwyt, żeby ułożyć sesje w swojej kolejności, na przykład pod fotoksiążkę."}</p>
