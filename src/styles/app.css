@@ -68,7 +68,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 
 /* menu w nagłówku */
 .menupop { position: absolute; top: 52px; right: var(--space-3); z-index: 30; display: grid; min-width: 200px; padding: 6px; border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--shadow-panel); }
-.menupop button { display: flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius-s); background: none; font: 500 14px/20px var(--font-text); color: var(--ink); cursor: pointer; text-align: left; }
+.menupop button { display: flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 12px; border: 0; border-radius: calc(var(--radius-m) - 6px); background: none; font: 500 14px/20px var(--font-text); color: var(--ink); cursor: pointer; text-align: left; }
 .menupop button:hover { background: var(--surface-sunken); }
 .menupop .menu-sep { height: 1px; margin: 6px 0; background: var(--line); }
 .menupop .menu-label { padding: 4px 12px 2px; font: 500 12px/16px var(--font-text); color: var(--ink-muted); }
@@ -340,7 +340,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .fix-map .maplibregl-ctrl-attrib { background: color-mix(in oklab, var(--surface) 85%, transparent); color: var(--ink-muted); font: 500 12px/16px var(--font-text); }
 .fix-panel {
   position: fixed; left: var(--space-4); bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 2; width: min(400px, calc(100% - 2 * var(--space-4)));
-  display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow-panel);
+  display: grid; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow-panel);
 }
 .fix-panel .hint { margin: 0; font: 400 16px/24px var(--font-text); }
 .fix-panel .readout { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
@@ -418,7 +418,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .rt-field input::placeholder, .rt-panel .field input::placeholder { color: var(--ink-muted); }
 .rt-field input:focus, .rt-panel .field input:focus { outline: 0; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .rt-suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; margin: 0; padding: 6px; list-style: none; border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--shadow-panel); max-height: 280px; overflow: auto; }
-.rt-suggest li { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--radius-s); cursor: pointer; }
+.rt-suggest li { display: grid; gap: 2px; padding: 8px 10px; border-radius: calc(var(--radius-m) - 6px); cursor: pointer; }
 .rt-suggest li[aria-selected="true"] { background: var(--surface-sunken); }
 .rt-suggest .l { font: 400 16px/24px var(--font-text); color: var(--ink); }
 .rt-suggest .s { font: 500 12px/16px var(--font-text); color: var(--ink-muted); }
@@ -467,7 +467,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .pf-row { display: grid; grid-template-columns: minmax(0, 1fr) 176px; gap: var(--space-3); }
 .pf-search { position: relative; }
 .pf-hits { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 3; margin: 0; padding: 6px; list-style: none; border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--shadow-panel); }
-.pf-hits button { display: grid; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-s); background: none; text-align: left; cursor: pointer; }
+.pf-hits button { display: grid; width: 100%; padding: 8px 10px; border: 0; border-radius: calc(var(--radius-m) - 6px); background: none; text-align: left; cursor: pointer; }
 .pf-hits button:hover { background: var(--surface-sunken); }
 .pf-hits b { font: 500 14px/20px var(--font-text); color: var(--ink); }
 .pf-hits span { font: 500 12px/16px var(--font-text); color: var(--ink-muted); }
