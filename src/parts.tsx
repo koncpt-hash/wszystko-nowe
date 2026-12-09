@@ -37,12 +37,12 @@ export function Header(props: { progress: { total: number; shot: number; pct: nu
   return (
     <header className="wn-header" style={{ "--progress": `${pct}%` } as CSSProperties}>
       <Logo height={props.compact ? 29 : 26} />
+      <span className="spacer" />
       {/* od 9.12.2026: odsetek na zielono, w nawiasie wszystkie/sfotografowane; dolna krawędź nagłówka to pasek postępu */}
       <span className="wn-stat" title="odsetek sfotografowanych (wszystkie/sfotografowane)" aria-label={label}>
         <b className="pct">{pct}%</b> ({total}/{shot})
       </span>
       <span className="wn-progress" role="progressbar" aria-label="Postęp projektu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} />
-      <span className="spacer" />
       {props.compact && props.onSearch && (
         <button className="wn-btn-icon" aria-label="Szukaj" onClick={props.onSearch}><Icon name="szukaj" l /></button>
       )}

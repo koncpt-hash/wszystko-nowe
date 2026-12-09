@@ -19,7 +19,7 @@ body { margin: 0; background: var(--ground); color-scheme: light; }
 .phone .wn-header .wn-btn-icon { width: var(--size-tap); height: var(--size-tap); margin-right: -6px; }
 /* od 9.12.2026: większe logo (29 px) — bez odstępu wokół spacera i między ikonami, żeby menu nie wypadało za ekran. */
 .phone .wn-header .spacer { display: none; }
-.phone .wn-header .wn-stat + .wn-btn-icon, .phone .wn-header .spacer + .wn-btn-icon { margin-left: auto; }
+.phone .wn-header .wn-stat { margin-left: auto; } /* od 9.12.2026: statystyka wyrównana do prawej, przy ikonach */
 .phone .wn-header .wn-btn-icon + .wn-btn-icon { margin-left: -8px; }
 
 /* ---------- desktop: filtry | lista | mapa ---------- */
